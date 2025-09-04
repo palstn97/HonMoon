@@ -83,3 +83,7 @@
 
 - D-day어플처럼 카운팅
 - 일정 완료 시 지출액 입력 후 예산 관리에 연동 → 초과액, 잔액 계산
+
+### 노션
+
+[노션링크](https://www.notion.so/A606-25a33dfdc2fe80cfa14eef653d704336?source=copy_link)

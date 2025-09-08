@@ -1,0 +1,6 @@
+services:
+  ec-server:
+    image: ${DOCKER_IMAGE}:${TAG}
+    container_name: ec-server
+    ports:
+      - "8081:8080"

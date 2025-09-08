@@ -33,7 +33,7 @@ pipeline {
     stage('Build and Push Docker Image') {
       agent any
       steps {
-        dir('frontend') {
+        dir('FE') {
           withCredentials([
             usernamePassword(
               credentialsId: 'dockerhub-creds',

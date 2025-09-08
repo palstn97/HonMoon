@@ -5,7 +5,7 @@ pipeline {
     DOCKER_IMAGE = 'dlsqja3436/frontend'
     TAG = 'latest'
     CONTAINER_NAME = 'frontend'
-    EC2_HOST = 'i13a409.p.ssafy.io'
+    EC2_HOST = 'j13a606.p.ssafy.io/'
   }
 
   stages {
@@ -16,7 +16,7 @@ pipeline {
         }
       }
       steps {
-        dir('frontend') {
+        dir('FE') {
           // .env 내용 주입
           withCredentials([file(credentialsId: 'frontend-env', variable: 'FRONT_ENV_FILE')]) {
           sh '''

@@ -4,7 +4,7 @@ pipeline {
   environment {
     DOCKER_IMAGE = 'dlsqja3436/honmoon-backend'
     TAG = 'latest'
-    EC2_HOST = 'i13a409.p.ssafy.io'
+    EC2_HOST = 'j13a606.p.ssafy.io'
     COMPOSE_DIR = './hon-moon' 
   }
 

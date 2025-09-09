@@ -37,7 +37,7 @@ public class SecurityConfig { // Spring Security 설정 - 인증/인가 정책, 
     }
 
     @Bean
-    public PasswordEncoder passwordEncoder() {
+    public BCryptPasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder(); // BCryptPasswordEncoder를 사용하여 비밀번호 암호화
     }
 

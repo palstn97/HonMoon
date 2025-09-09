@@ -1,0 +1,27 @@
+#version: '3.9'
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: honmoon_mysql
+    env_file:
+      - .env
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  backend-service:
+    build:
+      context: ./
+      dockerfile: Dockerfile
+    container_name: backend-service
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    depends_on:
+      - mysql
+    restart: always
+
+volumes:
+  mysql_data:

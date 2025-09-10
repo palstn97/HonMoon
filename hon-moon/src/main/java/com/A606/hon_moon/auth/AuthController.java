@@ -85,7 +85,7 @@ public class AuthController {
                 .body(ApiResponse.success(ErrorCode.LOGIN_SUCCESS,responseDto));
     }
 
-    @GetMapping("/{username}")
+    @GetMapping("/{email}")
     public UserResponseDto getUser(@PathVariable String email) {
         Optional<User> user = userService.getUser(email);
         return user.map(u -> UserResponseDto.builder()

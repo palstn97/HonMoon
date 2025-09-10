@@ -1,4 +1,4 @@
-package com.A606.hon_moon.user.dto;
+package com.A606.hon_moon.user.service.request;
 
 import lombok.*;
 
@@ -7,8 +7,7 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class UserRequestDto {
-    private Long id;
+public class LoginRequestDto {
     private String email;
     private String password;
 }

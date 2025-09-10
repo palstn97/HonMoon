@@ -1,8 +1,8 @@
 
 package com.A606.hon_moon.user.controller;
 
-import com.A606.hon_moon.user.dto.UserRequestDto;
-import com.A606.hon_moon.user.dto.UserResponseDto;
+import com.A606.hon_moon.user.service.request.UserRequestDto;
+import com.A606.hon_moon.user.service.response.UserResponseDto;
 import com.A606.hon_moon.user.entity.User;
 import com.A606.hon_moon.user.service.UserService;
 import lombok.RequiredArgsConstructor;

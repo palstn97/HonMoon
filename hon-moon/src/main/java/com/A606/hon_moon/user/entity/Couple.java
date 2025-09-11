@@ -21,6 +21,9 @@ public class Couple extends BaseEntity {  // BaseEntity 상속
     @Column(name = "representative_email", length = 255, nullable = false)
     private String representativeEmail;
 
+    @Column(name = "user_key",length = 50)
+    private String userKey;
+
     @Column(length = 50)
     private String card;
 }

@@ -1,6 +1,6 @@
 package com.A606.hon_moon.user.entity;
 
-import com.A606.hon_moon.common.entity.BaseEntity;
+import com.A606.hon_moon.global.common.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
 import java.util.List;
@@ -23,7 +23,4 @@ public class Couple extends BaseEntity {  // BaseEntity 상속
 
     @Column(length = 50)
     private String card;
-
-    @OneToMany(mappedBy = "couple", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<User> users;
 }

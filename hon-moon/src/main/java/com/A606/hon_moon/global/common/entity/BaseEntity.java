@@ -1,4 +1,4 @@
-package com.A606.hon_moon.common.entity;
+package com.A606.hon_moon.global.common.entity;
 
 import jakarta.persistence.*;
 import lombok.Getter;

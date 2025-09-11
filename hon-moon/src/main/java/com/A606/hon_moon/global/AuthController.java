@@ -1,10 +1,10 @@
-package com.A606.hon_moon.auth;
+package com.A606.hon_moon.global.auth;
 
 import com.A606.hon_moon.user.dto.UserRequestDto;
 import com.A606.hon_moon.user.dto.UserResponseDto;
 import com.A606.hon_moon.user.entity.User;
 import com.A606.hon_moon.user.service.UserService;
-import com.A606.hon_moon.common.config.JwtUtil;
+import com.A606.hon_moon.global.common.config.JwtUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.*;

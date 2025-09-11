@@ -1,4 +1,4 @@
-package com.A606.hon_moon.common.config;
+package com.A606.hon_moon.global.common.config;
 
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;

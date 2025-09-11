@@ -1,6 +1,6 @@
 package com.A606.hon_moon.user.entity;
 
-import com.A606.hon_moon.common.entity.BaseEntity;
+import com.A606.hon_moon.global.common.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
 import java.util.List;
@@ -12,18 +12,18 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Couple extends BaseEntity {  // BaseEntity 상속
+public class Couple {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "representative_email", length = 255, nullable = false)
+    @Column(name = "representative_email", nullable = false)
     private String representativeEmail;
 
     @Column(length = 50)
     private String card;
 
-    @OneToMany(mappedBy = "couple", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<User> users;
+    @Column(name = "user_key",length = 50)
+    private String userKey;
 }

@@ -1,4 +1,4 @@
-package com.A606.hon_moon.auth;
+package com.A606.hon_moon.global.auth;
 
 import com.A606.hon_moon.user.entity.User;
 import org.springframework.security.core.GrantedAuthority;

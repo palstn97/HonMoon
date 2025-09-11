@@ -1,4 +1,4 @@
-package com.A606.hon_moon.auth;
+package com.A606.hon_moon.global.auth;
 
 import com.A606.hon_moon.common.util.JwtUtil;
 import lombok.RequiredArgsConstructor;

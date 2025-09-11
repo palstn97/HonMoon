@@ -1,4 +1,4 @@
-package com.A606.hon_moon.auth;
+package com.A606.hon_moon.global.auth;
 
 import com.A606.hon_moon.common.dto.ApiResponse;
 import com.A606.hon_moon.common.exception.ErrorCode;
@@ -8,6 +8,7 @@ import com.A606.hon_moon.user.service.response.LoginResponseDto;
 import com.A606.hon_moon.user.service.response.UserResponseDto;
 import com.A606.hon_moon.user.entity.User;
 import com.A606.hon_moon.user.service.UserService;
+import com.A606.hon_moon.global.common.config.JwtUtil;
 import com.A606.hon_moon.common.util.JwtUtil;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;

@@ -1,6 +1,6 @@
 package com.A606.hon_moon.common.util;
 
-import com.A606.hon_moon.auth.CustomUserDetails;
+import com.A606.hon_moon.global.auth.CustomUserDetails;
 import io.jsonwebtoken.*;
 //import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.io.Decoders;

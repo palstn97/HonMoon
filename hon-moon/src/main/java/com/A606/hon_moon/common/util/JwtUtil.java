@@ -25,14 +25,14 @@ import java.util.Date;
 public class JwtUtil {
 
     @Value("${jwt.secret}")
-    private static String SECRET_KEY;
+    private String SECRET_KEY;
 
     @Value("${jwt.expiration}")
-    private static long EXPIRATION;
+    private long EXPIRATION;
 
     @Getter
     @Value("${jwt.refresh-token-validity-in-milliseconds}")
-    private static long REFRESH_TOKEN_EXPIRATION;
+    private long REFRESH_TOKEN_EXPIRATION;
 
     private static Key key;  // 서명에 사용될 Secret Key 객체
 
@@ -44,13 +44,11 @@ public class JwtUtil {
 
     @PostConstruct // 의존성 주입이 완료된 후 실행 (초기화 메서드)
     public void init() {
-        // Base64로 인코딩된 Secret Key를 디코딩하여 Key 객체로 변환
-        byte[] keyBytes = Decoders.BASE64.decode(SECRET_KEY);
-        this.key = Keys.hmacShaKeyFor(keyBytes);
+        this.key = Keys.hmacShaKeyFor(SECRET_KEY.getBytes(StandardCharsets.UTF_8));
     }
 
     // Access Token 생성
-    public static String generateToken(CustomUserDetails userDetails) {
+    public String generateToken(CustomUserDetails userDetails) {
         Date now = new Date();
         Date expiryDate = new Date(now.getTime() + EXPIRATION);
 
@@ -66,7 +64,7 @@ public class JwtUtil {
 
 
     // Refresh Token 생성
-    public static String generateRefreshToken() {
+    public String generateRefreshToken() {
         Date now = new Date();
         Date expiryDate = new Date(now.getTime() + REFRESH_TOKEN_EXPIRATION);
 
@@ -77,7 +75,7 @@ public class JwtUtil {
                 .compact();
     }
 
-    public static boolean validateToken(String token) {
+    public boolean validateToken(String token) {
         try {
             // Jwts.parser()로 파서 빌더를 얻고, verifyWith(key)로 서명 검증 키 설정
             // parseSignedClaims(token)으로 토큰을 파싱하고 유효성 검증까지 수행
@@ -102,7 +100,7 @@ public class JwtUtil {
     }
 
     // Request Header에서 JWT 토큰 추출 (Bearer 접두사 제거)
-    public static String resolveToken(HttpServletRequest request) {
+    public String resolveToken(HttpServletRequest request) {
         String bearerToken = request.getHeader(AUTHORIZATION_HEADER);
         if (StringUtils.hasText(bearerToken) && bearerToken.startsWith(BEARER_PREFIX)) {
             return bearerToken.substring(BEARER_PREFIX.length());
@@ -111,12 +109,12 @@ public class JwtUtil {
     }
 
     // Refresh Token 만료 시간 getter (밀리초 단위 반환)
-    public static long getRefreshTokenExpiration() {
+    public long getRefreshTokenExpiration() {
         return REFRESH_TOKEN_EXPIRATION;
     }
 
     // 이메일 추출
-    public static String getEmail(String token) {
+    public String getEmail(String token) {
         try {
             Claims claims = Jwts.parserBuilder()
                     .setSigningKey(key)
@@ -130,7 +128,7 @@ public class JwtUtil {
     }
 
     // coupleId 추출
-    public static Long getCoupleId(String token) {
+    public Long getCoupleId(String token) {
         try {
             Object coupleIdObj = Jwts.parserBuilder()
                     .setSigningKey(key)

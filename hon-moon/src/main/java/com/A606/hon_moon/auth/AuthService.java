@@ -44,8 +44,8 @@ public class AuthService {
         CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
 
         // 5. JWT Access Token 및 Refresh Token 생성
-        String accessToken = JwtUtil.generateToken(userDetails); // Access Token 생성
-        String refreshToken = JwtUtil.generateRefreshToken(); // Refresh Token 생성
+        String accessToken = jwtUtil.generateToken(userDetails); // Access Token 생성
+        String refreshToken = jwtUtil.generateRefreshToken(); // Refresh Token 생성
 
         // TODO: (선택 사항) Refresh Token을 DB나 Redis에 저장하여 재발급 로직에 활용할 수 있습니다.
         // 예를 들어: memberRepository.saveRefreshToken(userDetails.getMember().getId(), refreshToken);

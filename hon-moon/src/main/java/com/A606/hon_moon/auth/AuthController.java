@@ -21,12 +21,13 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/auth")
-@RequiredArgsConstructor
+@RequiredArgsConstructor  // final 필드들을 주입받는 생성자 자동 생성
 public class AuthController {
 
     private final UserService userService;
     private final BCryptPasswordEncoder passwordEncoder;
     private final AuthService authService;
+    private final JwtUtil jwtUtil; // Refresh Token 만료 시간 조회를 위해 JwtUtil 주입
 
     @PostMapping("/signup")
     public String signup(@RequestBody UserRequestDto dto) {
@@ -67,7 +68,7 @@ public class AuthController {
                 .secure(true) // TODO: 개발 환경에서는 false로 설정하고, 운영 환경에서는 true로 설정
                 .path("/")
                 .sameSite("Lax") // "Strict"는 더 강력하나, 일부 cross-site 요청에 제약이 있을 수 있음
-                .maxAge(JwtUtil.getRefreshTokenExpiration() / 1000) // 밀리초를 초로 변환
+                .maxAge(jwtUtil.getRefreshTokenExpiration() / 1000) // 밀리초를 초로 변환
                 .build();
 
         // 응답 헤더에 Set-Cookie 헤더를 추가하여 클라이언트에 쿠키를 설정

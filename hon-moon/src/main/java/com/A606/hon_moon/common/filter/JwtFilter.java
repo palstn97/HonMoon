@@ -30,12 +30,12 @@ public class JwtFilter extends OncePerRequestFilter {
         Long coupleId = null;
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
             token = authHeader.substring(7);
-            email = JwtUtil.getEmail(token);
-            coupleId = JwtUtil.getCoupleId(token); // coupleId 추출
+            email = jwtUtil.getEmail(token);
+            coupleId = jwtUtil.getCoupleId(token); // coupleId 추출
         }
 
         if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-            if (JwtUtil.validateToken(token)) {
+            if (jwtUtil.validateToken(token)) {
                 UsernamePasswordAuthenticationToken authToken =
                         new UsernamePasswordAuthenticationToken(email, null, null);
 

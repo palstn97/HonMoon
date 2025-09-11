@@ -1,6 +1,6 @@
 package com.A606.hon_moon.global.common.config;
 
-import com.A606.hon_moon.common.util.JwtUtil;
+import com.A606.hon_moon.global.common.config.JwtUtil;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

@@ -1,6 +1,6 @@
 package com.A606.hon_moon.global.auth;
 
-import com.A606.hon_moon.common.util.JwtUtil;
+import com.A606.hon_moon.global.common.config.JwtUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;

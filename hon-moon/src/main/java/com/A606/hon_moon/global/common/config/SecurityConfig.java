@@ -1,7 +1,6 @@
 package com.A606.hon_moon.global.common.config;
 
-import com.A606.hon_moon.common.filter.JwtFilter;
-import com.A606.hon_moon.common.util.JwtUtil;
+import com.A606.hon_moon.global.common.config.JwtUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

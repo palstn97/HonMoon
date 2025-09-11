@@ -28,8 +28,6 @@ public class UserController {
         return UserResponseDto.builder()
                 .id(saved.getId())
                 .email(saved.getEmail())
-                .createdAt(saved.getCreatedAt())
-                .updatedAt(saved.getUpdatedAt())
                 .build();
     }
 
@@ -39,8 +37,6 @@ public class UserController {
         return user.map(u -> UserResponseDto.builder()
                         .id(u.getId())
                         .email(u.getEmail())
-                        .createdAt(u.getCreatedAt())
-                        .updatedAt(u.getUpdatedAt())
                         .build())
                    .orElse(null);
     }

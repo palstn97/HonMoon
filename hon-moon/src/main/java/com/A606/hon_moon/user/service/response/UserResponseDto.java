@@ -20,8 +20,6 @@ public class UserResponseDto {
         UserResponseDto dto = UserResponseDto.builder()
                 .id(user.getId())
                 .email(user.getEmail())
-                .createdAt(user.getCreatedAt())
-                .updatedAt(user.getUpdatedAt())
                 .build();
         return dto;
     }

@@ -25,7 +25,6 @@ public class UserController {
     @PostMapping("/signup")
     public ResponseEntity<ApiResponse<?>> signup(@RequestBody UserRequestDto dto) {
         userService.saveUser(dto);
-        System.out.println(dto);
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(ApiResponse.success(ErrorCode.CREATED));
@@ -40,4 +39,5 @@ public class UserController {
                         .build())
                    .orElse(null);
     }
+
 }

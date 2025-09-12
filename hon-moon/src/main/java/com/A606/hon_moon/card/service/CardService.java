@@ -11,6 +11,4 @@ public class CardService {
 
     private final CardRepository cardRepository;
     private final TransactionRepository transactionRepository;
-
-
 }

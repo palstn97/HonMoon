@@ -2,8 +2,10 @@ package com.A606.hon_moon.global.auth;
 
 import com.A606.hon_moon.user.entity.User;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import java.util.Collection;
+import java.util.List;
 
 public class CustomUserDetails implements UserDetails {
 
@@ -19,7 +21,7 @@ public class CustomUserDetails implements UserDetails {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return null; // 나중에 ROLE 추가 가능
+        return List.of(new SimpleGrantedAuthority("ROLE_USER")); // 최소 권한 하나는 꼭 리턴해야 함
     }
 
     @Override

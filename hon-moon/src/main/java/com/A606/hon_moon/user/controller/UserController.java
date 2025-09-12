@@ -21,7 +21,7 @@ public class UserController {
 
     private final UserService userService;
 
-
+    // 회원가입
     @PostMapping("/signup")
     public ResponseEntity<ApiResponse<?>> signup(@RequestBody UserRequestDto dto) {
         userService.saveUser(dto);
@@ -30,6 +30,7 @@ public class UserController {
                 .body(ApiResponse.success(ErrorCode.CREATED));
     }
 
+    // 사용자 정보 조회
     @GetMapping("/{email}")
     public UserResponseDto getUser(@PathVariable String email) {
         Optional<User> user = userService.getUser(email);
@@ -39,5 +40,26 @@ public class UserController {
                         .build())
                    .orElse(null);
     }
+
+
+    // 커플 생성
+    @PostMapping("/couple")
+    public ResponseEntity<ApiResponse<?>> createCouple(@RequestBody UserRequestDto dto) {
+        userService.saveUser(dto);
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(ApiResponse.success(ErrorCode.CREATED));
+    }
+
+    // 커플 생성
+    @PatchMapping("/couple")
+    public ResponseEntity<ApiResponse<?>> udpateCouple(@RequestBody UserRequestDto dto) {
+        userService.saveUser(dto);
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(ApiResponse.success(ErrorCode.CREATED));
+    }
+
+
 
 }

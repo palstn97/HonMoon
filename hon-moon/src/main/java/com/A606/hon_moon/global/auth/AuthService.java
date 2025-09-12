@@ -6,6 +6,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional; // 트랜잭션 관리를 위해 임포트
 
@@ -14,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional; // 트랜잭션
 @Transactional(readOnly = true) // 서비스 클래스의 기본 트랜잭션을 읽기 전용으로 설정
 public class AuthService {
 
+    private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager; // Spring Security의 인증 관리자 주입
     private final JwtUtil jwtUtil; // JWT 토큰 생성 및 관리를 위한 JwtUtil 주입
 
@@ -48,7 +50,6 @@ public class AuthService {
         String refreshToken = jwtUtil.generateRefreshToken(); // Refresh Token 생성
 
         // TODO: (선택 사항) Refresh Token을 DB나 Redis에 저장하여 재발급 로직에 활용할 수 있습니다.
-        // 예를 들어: memberRepository.saveRefreshToken(userDetails.getMember().getId(), refreshToken);
 
         // 6. 생성된 토큰들을 담아 반환
         return new LoginResult(accessToken, refreshToken, email, userDetails.getCoupleId());

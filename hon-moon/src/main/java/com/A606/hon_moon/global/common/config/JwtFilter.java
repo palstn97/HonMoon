@@ -1,5 +1,6 @@
 package com.A606.hon_moon.global.common.config;
 
+import com.A606.hon_moon.global.common.config.JwtUtil;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -26,17 +27,24 @@ public class JwtFilter extends OncePerRequestFilter {
 
         String email = null;
         String token = null;
-
+        Long coupleId = null;
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
             token = authHeader.substring(7);
             email = jwtUtil.getEmail(token);
+            coupleId = jwtUtil.getCoupleId(token); // coupleId 추출
         }
 
         if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
             if (jwtUtil.validateToken(token)) {
                 UsernamePasswordAuthenticationToken authToken =
                         new UsernamePasswordAuthenticationToken(email, null, null);
+
+                // coupleId를 details에 저장
+                authToken.setDetails(coupleId);
+
+                // request info 설정
                 authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+
                 SecurityContextHolder.getContext().setAuthentication(authToken);
             }
         }

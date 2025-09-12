@@ -1,0 +1,16 @@
+package com.A606.hon_moon.common.exception;
+
+public class CoupleException extends BaseException {
+    
+    public CoupleException(ErrorCode errorCode) {
+        super(errorCode);
+    }
+    
+    public CoupleException(ErrorCode errorCode, String message) {
+        super(errorCode, message);
+    }
+
+    public CoupleException(ErrorCode errorCode, Throwable cause) {
+        super(errorCode, cause);
+    }
+} 

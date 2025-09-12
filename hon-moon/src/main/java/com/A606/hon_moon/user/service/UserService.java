@@ -1,9 +1,16 @@
 package com.A606.hon_moon.user.service;
 
+import com.A606.hon_moon.common.exception.ErrorCode;
+import com.A606.hon_moon.common.exception.UserException;
 import com.A606.hon_moon.user.entity.User;
 import com.A606.hon_moon.user.repository.UserRepository;
+import com.A606.hon_moon.user.service.request.UserRequestDto;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
@@ -11,11 +18,29 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class UserService {
 
+    private final PasswordEncoder passwordEncoder;
     private final UserRepository userRepository;
 
-    public User saveUser(User user) {
-        return userRepository.save(user);
+    @Transactional
+    public User saveUser(UserRequestDto dto) {
+        userRepository.findByEmail(dto.getEmail()).ifPresent(user -> {
+            throw new UserException(ErrorCode.DUPLICATE_EMAIL);
+        });
+
+        if (!isValid(dto.getPassword())) {
+            throw new UserException(ErrorCode.INVALID_INPUT);
+        }
+
+        dto.encodePassword(passwordEncoder.encode(dto.getPassword()));
+
+        return userRepository.save(User.of(dto));
     }
+
+    // 8글자 이상인지만 확인합니다.
+    private boolean isValid(@NonNull String password) {
+        return password.matches("^.{8,}$");
+    }
+
 
     public Optional<User> getUser(String email) {
         return userRepository.findByEmail(email);

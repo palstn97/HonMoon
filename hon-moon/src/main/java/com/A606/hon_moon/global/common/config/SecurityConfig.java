@@ -58,7 +58,7 @@ public class SecurityConfig { // Spring Security 설정 - 인증/인가 정책, 
                 .csrf(csrf -> csrf.disable()) // REST API에서는 CSRF 비활성화
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/login").permitAll() // /auth/login 로그인 요청 허용
-                        .requestMatchers("/api/auth/signup").permitAll() // /auth/signup 회원가입 요청 허용
+                        .requestMatchers("/api/users/signup").permitAll() // /auth/signup 회원가입 요청 허용
                         .anyRequest().authenticated() // 나머지 모든 요청은 인증 필요
 
                 )

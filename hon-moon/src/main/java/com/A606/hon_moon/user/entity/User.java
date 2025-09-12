@@ -1,6 +1,7 @@
 package com.A606.hon_moon.user.entity;
 
 import com.A606.hon_moon.global.common.entity.BaseEntity;
+import com.A606.hon_moon.user.service.request.UserRequestDto;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -28,5 +29,12 @@ public class User {
     private String password;
 
 
+    public static User of(UserRequestDto dto) {
+        return User.builder()
+                .id(dto.getId())
+                .email(dto.getEmail())
+                .password(dto.getPassword())
+                .build();
+    }
 
 }

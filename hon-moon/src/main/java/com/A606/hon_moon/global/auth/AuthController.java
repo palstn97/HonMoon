@@ -29,19 +29,6 @@ public class AuthController {
     private final AuthService authService;
     private final JwtUtil jwtUtil; // Refresh Token 만료 시간 조회를 위해 JwtUtil 주입
 
-    @PostMapping("/signup")
-    public String signup(@RequestBody UserRequestDto dto) {
-        if (userService.getUser(dto.getEmail()).isPresent()) {
-            return "이미 존재하는 이메일입니다.";
-        }
-        User user = User.builder()
-                .email(dto.getEmail())
-                .password(passwordEncoder.encode(dto.getPassword()))
-                .build();
-        userService.saveUser(user);
-        return "회원가입 완료";
-    }
-
     @PostMapping("/login")
     public ResponseEntity<ApiResponse<LoginResponseDto>> login(
             @Valid @RequestBody LoginRequestDto loginRequestDto,

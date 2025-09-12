@@ -1,5 +1,7 @@
 package com.A606.hon_moon.user.service.request;
 
+import com.A606.hon_moon.common.exception.ErrorCode;
+import com.A606.hon_moon.common.exception.UserException;
 import lombok.*;
 
 @Getter
@@ -11,4 +13,12 @@ public class UserRequestDto {
     private Long id;
     private String email;
     private String password;
+
+    public void encodePassword(String encodedPassword) {
+        if (this.password.equals(encodedPassword)) {
+            throw new UserException(ErrorCode.PASSWORD_ENCODING_REQUIRED);
+        }
+
+        this.password = encodedPassword;
+    }
 }

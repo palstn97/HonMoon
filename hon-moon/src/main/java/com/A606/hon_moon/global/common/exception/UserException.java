@@ -1,6 +1,7 @@
 package com.A606.hon_moon.global.common.exception;
 
 import com.A606.hon_moon.global.common.enums.ErrorCode;
+import com.A606.hon_moon.global.common.exception.BaseException;
 
 public class UserException extends BaseException {
     

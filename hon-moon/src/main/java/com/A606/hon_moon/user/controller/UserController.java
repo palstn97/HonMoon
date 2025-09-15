@@ -1,8 +1,8 @@
 
 package com.A606.hon_moon.user.controller;
 
+
 import com.A606.hon_moon.global.common.dto.ApiResponse;
-import com.A606.hon_moon.global.common.enums.ErrorCode;
 import com.A606.hon_moon.user.service.request.UserRequestDto;
 import com.A606.hon_moon.user.service.response.UserResponseDto;
 import com.A606.hon_moon.user.entity.User;
@@ -23,26 +23,22 @@ public class UserController {
 
     // 회원가입
     @PostMapping("/signup")
-    public ResponseEntity<ApiResponse<?>> signup(@RequestBody UserRequestDto dto) {
-//        userService.saveUser(dto);
-//        return ResponseEntity
-//                .status(HttpStatus.CREATED)
-//                .body(ApiResponse.success(ErrorCode.CREATED));
-        userService.saveUser(dto);
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(ApiResponse.success(ErrorCode.CREATED));
+    public UserResponseDto signup(@RequestBody UserRequestDto user) {
+        User saved = userService.saveUser(user);
+        return UserResponseDto.builder()
+                .id(saved.getId())
+                .email(saved.getEmail())
+                .build();
     }
 
-    // 사용자 정보 조회
     @GetMapping("/{email}")
-    public ResponseEntity<ApiResponse<?>> getUser(@PathVariable String email) {
+    public UserResponseDto getUser(@PathVariable String email) {
         Optional<User> user = userService.getUser(email);
-        UserResponseDto responseDto = UserResponseDto.from(user.get());
-
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body(ApiResponse.success(ErrorCode.SUCCESS, responseDto));
+        return user.map(u -> UserResponseDto.builder()
+                        .id(u.getId())
+                        .email(u.getEmail())
+                        .build())
+                   .orElse(null);
     }
 
 }

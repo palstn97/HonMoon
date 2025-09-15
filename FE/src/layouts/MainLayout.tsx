@@ -26,7 +26,9 @@ export default function MainLayout({ children }: Props) {
         onLoginClick={() => setIsLoggedIn(true)}
         onLogout={() => setIsLoggedIn(false)}
       />
-      <main className="flex-1">{children}</main>
+      <main className="flex-1">
+        {children}
+      </main>
       <div>
         <Footer />
       </div>

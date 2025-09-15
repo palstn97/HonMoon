@@ -13,8 +13,6 @@ import java.time.LocalDateTime;
 public class UserResponseDto {
     private Long id;
     private String email;
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
 
     public static UserResponseDto from(User user) {
         UserResponseDto dto = UserResponseDto.builder()

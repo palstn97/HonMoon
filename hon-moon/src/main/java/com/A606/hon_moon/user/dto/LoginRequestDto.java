@@ -1,4 +1,4 @@
-package com.A606.hon_moon.user.service.request;
+package com.A606.hon_moon.user.dto;
 
 import lombok.*;
 

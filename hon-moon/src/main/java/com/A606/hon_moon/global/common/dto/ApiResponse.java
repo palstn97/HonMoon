@@ -1,6 +1,6 @@
 package com.A606.hon_moon.global.common.dto;
 
-import com.A606.hon_moon.global.common.exception.ErrorCode;
+import com.A606.hon_moon.global.common.enums.ErrorCode;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

@@ -7,44 +7,41 @@ import org.springframework.http.HttpStatus;
 @Getter
 @RequiredArgsConstructor
 public enum ErrorCode {
+    // 정상응답 (1000번대)
+    SUCCESS(HttpStatus.OK, "1000", "조회에 성공했습니다."),
+    CREATED(HttpStatus.CREATED, "1000", "생성되었습니다."),
+    UPDATED(HttpStatus.OK, "1000", "수정되었습니다."),
+    DELETED(HttpStatus.NO_CONTENT, "1000", "삭제되었습니다."),
 
-    INVALID_ERROR(HttpStatus.BAD_REQUEST,  "알 수 없는 오류가 발생했습니다"),
-    ACCESS_DENIED(HttpStatus.FORBIDDEN,  "조회 권한이 없습니다."),
-    CONTENT_NOT_FOUND(HttpStatus.NOT_FOUND,  "해당 정보를 찾을 수 없습니다."),
+    // 회원 관련 성공 응답
+    SIGNUP_SUCCESS(HttpStatus.CREATED, "1000", "회원가입에 성공하였습니다."),
+    LOGIN_SUCCESS(HttpStatus.CREATED, "1000", "로그인에 성공하였습니다."),
+    TOKEN_REFRESH_SUCCESS(HttpStatus.CREATED, "1000", "토큰 재발급에 성공했습니다."),
+    MEMBER_UPDATE_SUCCESS(HttpStatus.NO_CONTENT, "1000", "내 정보 수정에 성공하였습니다."),
+    MEMBER_INFO_SUCCESS(HttpStatus.OK, "1000", "내 정보 조회에 성공하였습니다."),
+    EMAIL_AVAILABLE(HttpStatus.OK, "1000", "사용 가능한 이메일입니다."),
+    EMAIL_UNAVAILABLE(HttpStatus.OK, "1000", "사용 불가능한 이메일입니다."),
 
-    INVALID_INPUT_VALUE(HttpStatus.BAD_REQUEST,  "유효하지 않은 입력 값입니다."),
-    METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED,  "지원하지 않는 HTTP 메서드입니다."),
-    INTERNAL_SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR,  "서버 내부 오류가 발생했습니다."),
-    INVALID_TYPE_VALUE(HttpStatus.BAD_REQUEST,  "유효하지 않은 타입 값입니다."),
+    // 인증/회원 에러 (4000번대)
+    INVALID_INPUT_VALUE(HttpStatus.BAD_REQUEST, "4001", "유효하지 않은 입력값입니다."),
+    DUPLICATE_EMAIL(HttpStatus.CONFLICT, "4002", "이미 존재하는 이메일입니다."),
+    INVALID_EMAIL(HttpStatus.BAD_REQUEST, "4003", "유효하지 않은 이메일입니다."),
+    LOGIN_FAILED(HttpStatus.FORBIDDEN, "4004", "로그인에 실패하였습니다."),
+    REFRESH_TOKEN_EXPIRED(HttpStatus.FORBIDDEN, "4007", "리프레시 토큰이 만료되었습니다."),
+    INVALID_INPUT(HttpStatus.BAD_REQUEST, "4008", "잘못된 입력입니다."),
+    PASSWORD_ENCODING_REQUIRED(HttpStatus.BAD_REQUEST, "4009", "비밀번호 암호화가 필요합니다."),
+    INSECURE_PASSWORD(HttpStatus.BAD_REQUEST, "4010", "비밀번호는 8글자 이상이어야 합니다."),
 
-    AUTH_INVALID_TOKEN(HttpStatus.UNAUTHORIZED,  "유효하지 않은 토큰입니다."),
-    AUTH_TOKEN_EXPIRED(HttpStatus.UNAUTHORIZED,  "만료된 토큰입니다."),
-    AUTH_ACCESS_DENIED(HttpStatus.FORBIDDEN,  "접근 권한이 없습니다."),
-    AUTH_TOKEN_NOT_FOUND(HttpStatus.UNAUTHORIZED,  "헤더에서 토큰을 찾을 수 없습니다."),
+    // 서버 에러 (9000번대)
+    INTERNAL_SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "9000", "내부 서버 에러입니다."),
 
-    AUTH_TOKEN_UNSUPPORTED(HttpStatus.BAD_REQUEST, "지원되지 않는 토큰 형식입니다."),
-    AUTH_TOKEN_MALFORMED(HttpStatus.BAD_REQUEST, "올바르지 않은 토큰입니다."),
-    AUTH_TOKEN_INVALID_SIGNATURE(HttpStatus.UNAUTHORIZED, "토큰 서명이 유효하지 않습니다."),
+    // 기타 에러 (8000번대)
+    INVALID_TYPE_VALUE(HttpStatus.BAD_REQUEST, "8001", "잘못된 타입의 값입니다."),
+    METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "8002", "지원하지 않는 HTTP 메서드입니다."),
+    HANDLE_ACCESS_DENIED(HttpStatus.FORBIDDEN, "8003", "접근이 거부되었습니다."),
+    UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "8004", "인증이 필요합니다.");
 
-    USER_NOT_FOUND(HttpStatus.NOT_FOUND,  "해당 사용자를 찾을 수 없습니다."),
-    USER_EMAIL_DUPLICATED(HttpStatus.CONFLICT,  "이미 가입된 이메일입니다."),
-    USER_INVALID_PASSWORD(HttpStatus.BAD_REQUEST,  "비밀번호가 일치하지 않습니다."),
-
-    HOSPITAL_NOT_FOUND(HttpStatus.NOT_FOUND, "해당 병원을 찾을 수 없습니다."),
-
-    RESOURCE_NOT_FOUND(HttpStatus.NOT_FOUND,  "해당 리소스를 찾을 수 없습니다."),
-
-    INVALID_ROLE(HttpStatus.BAD_REQUEST, "유효하지 않은 사용자 역할(Role) 값입니다."),
-    INVALID_STATUS(HttpStatus.BAD_REQUEST, "유효하지 않은 예약 상태(status) 값입니다."),
-
-    USER_PET_DUPLICATED(HttpStatus.CONFLICT, "이미 등록한 Pet 입니다."),
-
-    PAYMENT_NOT_FOUND(HttpStatus.NOT_FOUND, "해당 결제 건을 찾을 수 없습니다."),
-    PAYMENT_FAIL(HttpStatus.UNPROCESSABLE_ENTITY, "결제 요청이 실패했습니다."),
-    SESSION_NOT_FOUND(HttpStatus.NOT_FOUND, "세션이 존재하지 않습니다.");
-
-
-
-    private final HttpStatus status;
+    private final HttpStatus httpStatus;
+    private final String code;
     private final String message;
-}
+} 

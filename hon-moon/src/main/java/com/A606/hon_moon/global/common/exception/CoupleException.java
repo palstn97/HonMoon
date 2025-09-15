@@ -1,5 +1,7 @@
 package com.A606.hon_moon.global.common.exception;
 
+import com.A606.hon_moon.global.common.enums.ErrorCode;
+
 public class CoupleException extends BaseException {
     
     public CoupleException(ErrorCode errorCode) {

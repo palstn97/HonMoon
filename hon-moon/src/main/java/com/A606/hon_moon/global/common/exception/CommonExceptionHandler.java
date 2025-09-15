@@ -1,6 +1,7 @@
 package com.A606.hon_moon.global.common.exception;
 
 import com.A606.hon_moon.global.common.dto.ApiResponse;
+import com.A606.hon_moon.global.common.enums.ErrorCode;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindException;

@@ -3,6 +3,7 @@ package com.A606.hon_moon.user.controller;
 
 import com.A606.hon_moon.global.common.dto.ApiResponse;
 import com.A606.hon_moon.global.common.enums.ErrorCode;
+import com.A606.hon_moon.global.common.exception.CoupleException;
 import com.A606.hon_moon.global.common.util.JwtUtil;
 import com.A606.hon_moon.user.entity.User;
 import com.A606.hon_moon.user.service.CoupleService;
@@ -65,7 +66,7 @@ public class CoupleController {
             User loginUser = userService.getUser(jwtUtil.getId(token)).orElseThrow(() -> new RuntimeException("사용자 없음"));
             coupleId = loginUser.getCouple().getId();
             if(coupleId == null) { // 해당 사용자 아이디에 연동된 커플 정보가 없는 경우
-                throw new RuntimeException("연동된 커플이 없습니다.");
+                throw new CoupleException(ErrorCode.INVALID_COUPLE);
             }
         }
 

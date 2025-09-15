@@ -1,6 +1,6 @@
 package com.A606.hon_moon.user.service;
 
-import com.A606.hon_moon.global.common.config.JwtUtil;
+import com.A606.hon_moon.global.common.util.JwtUtil;
 import com.A606.hon_moon.user.entity.Couple;
 import com.A606.hon_moon.user.entity.User;
 import com.A606.hon_moon.user.repository.CoupleRepository;

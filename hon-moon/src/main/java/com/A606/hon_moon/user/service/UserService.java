@@ -1,17 +1,17 @@
 package com.A606.hon_moon.user.service;
 
-import com.A606.hon_moon.common.exception.ErrorCode;
-import com.A606.hon_moon.common.exception.UserException;
+import com.A606.hon_moon.global.common.enums.ErrorCode;
+import com.A606.hon_moon.global.common.exception.UserException;
 import com.A606.hon_moon.user.entity.User;
 import com.A606.hon_moon.user.repository.UserRepository;
 import com.A606.hon_moon.user.service.request.UserRequestDto;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -48,5 +48,9 @@ public class UserService {
 
     public Optional<User> getUser(long id) {
         return userRepository.findById(id);
+    }
+
+    public Optional<List<User>> getUserListByCoupleId(long coupleId) {
+        return userRepository.findAllByCoupleId(coupleId);
     }
 }

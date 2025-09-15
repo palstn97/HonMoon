@@ -1,7 +1,7 @@
 package com.A606.hon_moon.user.service;
 
-import com.A606.hon_moon.common.exception.CoupleException;
 import com.A606.hon_moon.common.exception.ErrorCode;
+import com.A606.hon_moon.global.common.exception.CoupleException;
 import com.A606.hon_moon.user.entity.Couple;
 import com.A606.hon_moon.user.entity.User;
 import com.A606.hon_moon.user.repository.CoupleRepository;

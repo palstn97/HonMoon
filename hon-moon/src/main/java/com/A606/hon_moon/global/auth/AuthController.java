@@ -2,10 +2,10 @@ package com.A606.hon_moon.global.auth;
 
 import com.A606.hon_moon.global.common.dto.ApiResponse;
 import com.A606.hon_moon.global.common.exception.ErrorCode;
-import com.A606.hon_moon.user.service.request.LoginRequestDto;
-import com.A606.hon_moon.user.service.request.UserRequestDto;
-import com.A606.hon_moon.user.service.response.LoginResponseDto;
-import com.A606.hon_moon.user.service.response.UserResponseDto;
+import com.A606.hon_moon.user.dto.LoginRequestDto;
+import com.A606.hon_moon.user.dto.UserRequestDto;
+import com.A606.hon_moon.user.dto.LoginResponseDto;
+import com.A606.hon_moon.user.dto.UserResponseDto;
 import com.A606.hon_moon.user.entity.User;
 import com.A606.hon_moon.user.service.UserService;
 import com.A606.hon_moon.global.common.config.JwtUtil;

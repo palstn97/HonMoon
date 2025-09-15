@@ -1,6 +1,6 @@
 package com.A606.hon_moon.global.common.dto;
 
-import com.A606.hon_moon.common.exception.ErrorCode;
+import com.A606.hon_moon.global.common.enums.ErrorCode;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -26,7 +26,7 @@ public class ApiResponse<T> {
     }
 
     // ErrorCode, T를 인자로 받아 code와 message, result를 설정
-    public static <T> ApiResponse<T> success(com.A606.hon_moon.common.exception.ErrorCode errorCode) {
+    public static <T> ApiResponse<T> success(ErrorCode errorCode) {
         return ApiResponse.<T>builder()
                 .status(String.valueOf(errorCode.getHttpStatus()))
                 .code(errorCode.getCode()) // ErrorCode에서 code 가져오기 (예: "1000")
@@ -36,7 +36,7 @@ public class ApiResponse<T> {
     }
 
     // ErrorCode, T를 인자로 받아 code와 message, result를 설정
-    public static <T> ApiResponse<T> success(com.A606.hon_moon.common.exception.ErrorCode errorCode, T result) {
+    public static <T> ApiResponse<T> success(ErrorCode errorCode, T result) {
         return ApiResponse.<T>builder()
                 .status(String.valueOf(errorCode.getHttpStatus()))
                 .code(errorCode.getCode()) // ErrorCode에서 code 가져오기 (예: "1000")
@@ -46,7 +46,7 @@ public class ApiResponse<T> {
     }
 
     // ErrorCode를 인자로 받아 code와 message를 설정
-    public static ApiResponse<Object> error(com.A606.hon_moon.common.exception.ErrorCode errorCode) { // T result를 받지 않고, result는 null로 고정
+    public static ApiResponse<Object> error(ErrorCode errorCode) { // T result를 받지 않고, result는 null로 고정
         return ApiResponse.builder() // <Object>는 추론되므로 생략 가능
                 .status(String.valueOf(errorCode.getHttpStatus()))
                 .code(errorCode.getCode()) // ErrorCode에서 code 가져오기 (예: "4004")

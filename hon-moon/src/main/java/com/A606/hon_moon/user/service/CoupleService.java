@@ -1,13 +1,11 @@
 package com.A606.hon_moon.user.service;
 
-import com.A606.hon_moon.common.exception.ErrorCode;
+import com.A606.hon_moon.global.common.enums.ErrorCode;
 import com.A606.hon_moon.global.common.exception.CoupleException;
 import com.A606.hon_moon.user.entity.Couple;
-import com.A606.hon_moon.user.entity.User;
 import com.A606.hon_moon.user.repository.CoupleRepository;
 import com.A606.hon_moon.user.repository.UserRepository;
 import com.A606.hon_moon.user.service.request.UserRequestDto;
-import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;

@@ -1,25 +1,19 @@
 
 package com.A606.hon_moon.user.controller;
 
-import com.A606.hon_moon.common.exception.ErrorCode;
 import com.A606.hon_moon.global.common.dto.ApiResponse;
+import com.A606.hon_moon.global.common.enums.ErrorCode;
 import com.A606.hon_moon.global.common.util.JwtUtil;
-import com.A606.hon_moon.user.entity.Couple;
 import com.A606.hon_moon.user.entity.User;
 import com.A606.hon_moon.user.service.CoupleService;
 import com.A606.hon_moon.user.service.InviteService;
 import com.A606.hon_moon.user.service.UserService;
-import com.A606.hon_moon.user.service.request.UserRequestDto;
-import com.A606.hon_moon.user.service.response.UserResponseDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/couple")

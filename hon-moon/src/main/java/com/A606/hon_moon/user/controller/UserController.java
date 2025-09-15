@@ -1,8 +1,8 @@
 
 package com.A606.hon_moon.user.controller;
 
-import com.A606.hon_moon.common.dto.ApiResponse;
-import com.A606.hon_moon.common.exception.ErrorCode;
+import com.A606.hon_moon.global.common.dto.ApiResponse;
+import com.A606.hon_moon.global.common.enums.ErrorCode;
 import com.A606.hon_moon.user.service.request.UserRequestDto;
 import com.A606.hon_moon.user.service.response.UserResponseDto;
 import com.A606.hon_moon.user.entity.User;

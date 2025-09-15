@@ -13,6 +13,7 @@ public class UserRequestDto {
     private Long id;
     private String email;
     private String password;
+    private Long coupleId;
 
     public void encodePassword(String encodedPassword) {
         if (this.password.equals(encodedPassword)) {

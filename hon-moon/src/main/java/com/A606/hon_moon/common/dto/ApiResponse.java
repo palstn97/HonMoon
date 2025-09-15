@@ -25,16 +25,17 @@ public class ApiResponse<T> {
                 .build();
     }
 
-    public static <T> ApiResponse<T> success(String message, T result) {
+    // ErrorCode, T를 인자로 받아 code와 message, result를 설정
+    public static <T> ApiResponse<T> success(ErrorCode errorCode) {
         return ApiResponse.<T>builder()
-                .status("SUCCESS")
-                .code("200")
-                .message(message)
-                .result(result)
+                .status(String.valueOf(errorCode.getHttpStatus()))
+                .code(errorCode.getCode()) // ErrorCode에서 code 가져오기 (예: "1000")
+                .message(errorCode.getMessage()) // ErrorCode에서 message 가져오기 (예: "로그인에 성공하였습니다.")
+                .result(null)
                 .build();
     }
 
-    // **새로 추가 : ErrorCode를 인자로 받아 code와 message를 설정**
+    // ErrorCode, T를 인자로 받아 code와 message, result를 설정
     public static <T> ApiResponse<T> success(ErrorCode errorCode, T result) {
         return ApiResponse.<T>builder()
                 .status(String.valueOf(errorCode.getHttpStatus()))
@@ -44,14 +45,23 @@ public class ApiResponse<T> {
                 .build();
     }
 
-    // **새로 추가할 메서드: ErrorCode를 직접 인자로 받아 에러 응답을 생성**
-    // GlobalExceptionHandler에서 모든 에러 응답의 result가 null이므로, T를 Void로 명시하거나 Object로 유연하게 처리
+    // ErrorCode를 인자로 받아 code와 message를 설정
     public static ApiResponse<Object> error(ErrorCode errorCode) { // T result를 받지 않고, result는 null로 고정
         return ApiResponse.builder() // <Object>는 추론되므로 생략 가능
                 .status(String.valueOf(errorCode.getHttpStatus()))
-                .code(errorCode.getCode())
-                .message(errorCode.getMessage())
+                .code(errorCode.getCode()) // ErrorCode에서 code 가져오기 (예: "4004")
+                .message(errorCode.getMessage()) // ErrorCode에서 message 가져오기 (예: "로그인 되지 않았습니다.")
                 .result(null)
+                .build();
+    }
+
+    // ErrorCode, T를 인자로 받아 code와 message, result를 설정
+    public static <T> ApiResponse<T> error(ErrorCode errorCode, T result) {
+        return ApiResponse.<T>builder()
+                .status(String.valueOf(errorCode.getHttpStatus()))
+                .code(errorCode.getCode()) // ErrorCode에서 code 가져오기 (예: "4004")
+                .message(errorCode.getMessage()) // ErrorCode에서 message 가져오기 (예: "로그인 되지 않았습니다.")
+                .result(result)
                 .build();
     }
 } 

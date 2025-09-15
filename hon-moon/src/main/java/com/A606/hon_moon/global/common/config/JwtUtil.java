@@ -1,6 +1,7 @@
 package com.A606.hon_moon.global.common.config;
 
 import com.A606.hon_moon.global.auth.CustomUserDetails;
+import com.A606.hon_moon.user.entity.User;
 import io.jsonwebtoken.*;
 //import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.io.Decoders;
@@ -55,6 +56,23 @@ public class JwtUtil {
         return Jwts.builder()
                 .setSubject(userDetails.getUsername())// 사용자 식별자
                 .claim("coupleId", userDetails.getCoupleId())
+                .claim("id", userDetails.getId())
+                .setIssuedAt(now) // 토큰 발급 시간
+                .setExpiration(expiryDate) // 토큰 만료 시간
+//                .signWith(key, SignatureAlgorithm.HS256)
+                .signWith(key) // 서명 (Key 객체만 전달, 알고리즘은 Key에 내장)
+                .compact(); // JWT 생성 및 문자열로 변환
+    }
+
+    // Access Token 생성
+    public String generateToken(User user) {
+        Date now = new Date();
+        Date expiryDate = new Date(now.getTime() + EXPIRATION);
+
+        return Jwts.builder()
+                .setSubject(user.getEmail())// 사용자 식별자
+                .claim("coupleId", user.getCouple().getId())
+                .claim("id", user.getId())
                 .setIssuedAt(now) // 토큰 발급 시간
                 .setExpiration(expiryDate) // 토큰 만료 시간
 //                .signWith(key, SignatureAlgorithm.HS256)
@@ -100,10 +118,9 @@ public class JwtUtil {
     }
 
     // Request Header에서 JWT 토큰 추출 (Bearer 접두사 제거)
-    public String resolveToken(HttpServletRequest request) {
-        String bearerToken = request.getHeader(AUTHORIZATION_HEADER);
-        if (StringUtils.hasText(bearerToken) && bearerToken.startsWith(BEARER_PREFIX)) {
-            return bearerToken.substring(BEARER_PREFIX.length());
+    public String resolveToken(String authHeader) {
+        if (StringUtils.hasText(authHeader) && authHeader.startsWith(BEARER_PREFIX)) {
+            return authHeader.substring(BEARER_PREFIX.length());
         }
         return null;
     }
@@ -139,6 +156,23 @@ public class JwtUtil {
                 return ((Integer) coupleIdObj).longValue();
             }
             return (Long) coupleIdObj;
+        } catch (JwtException e) {
+            return null;
+        }
+    }
+
+    // id 추출
+    public Long getId(String token) {
+        try {
+            Object idObj = Jwts.parserBuilder()
+                    .setSigningKey(key)
+                    .build().parseClaimsJws(token)
+                    .getBody()
+                    .get("id");
+            if(idObj instanceof Integer) { // json parser는 기본 int로 처리
+                return ((Integer) idObj).longValue();
+            }
+            return (Long) idObj;
         } catch (JwtException e) {
             return null;
         }

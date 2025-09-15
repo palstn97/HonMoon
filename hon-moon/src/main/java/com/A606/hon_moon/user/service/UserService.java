@@ -45,4 +45,8 @@ public class UserService {
     public Optional<User> getUser(String email) {
         return userRepository.findByEmail(email);
     }
+
+    public Optional<User> getUser(long id) {
+        return userRepository.findById(id);
+    }
 }

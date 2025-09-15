@@ -32,34 +32,13 @@ public class UserController {
 
     // 사용자 정보 조회
     @GetMapping("/{email}")
-    public UserResponseDto getUser(@PathVariable String email) {
+    public ResponseEntity<ApiResponse<?>> getUser(@PathVariable String email) {
         Optional<User> user = userService.getUser(email);
-        return user.map(u -> UserResponseDto.builder()
-                        .id(u.getId())
-                        .email(u.getEmail())
-                        .build())
-                   .orElse(null);
-    }
+        UserResponseDto responseDto = UserResponseDto.from(user.get());
 
-
-    // 커플 생성
-    @PostMapping("/couple")
-    public ResponseEntity<ApiResponse<?>> createCouple(@RequestBody UserRequestDto dto) {
-        userService.saveUser(dto);
         return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(ApiResponse.success(ErrorCode.CREATED));
+                .status(HttpStatus.OK)
+                .body(ApiResponse.success(ErrorCode.SUCCESS, responseDto));
     }
-
-    // 커플 생성
-    @PatchMapping("/couple")
-    public ResponseEntity<ApiResponse<?>> udpateCouple(@RequestBody UserRequestDto dto) {
-        userService.saveUser(dto);
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(ApiResponse.success(ErrorCode.CREATED));
-    }
-
-
 
 }

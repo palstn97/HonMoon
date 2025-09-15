@@ -65,6 +65,7 @@ public class AuthController {
         LoginResponseDto responseDto = LoginResponseDto.builder()
                 .email(loginResult.email())
                 .coupleId(loginResult.coupleId())
+                .id(loginResult.id())
                 .build();
 
         // 4. 공통 응답 시스템(ApiResponse)을 사용하여 성공 응답을 반환 (HTTP 200 OK)

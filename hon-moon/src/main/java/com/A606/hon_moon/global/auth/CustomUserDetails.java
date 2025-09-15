@@ -15,6 +15,10 @@ public class CustomUserDetails implements UserDetails {
         this.user = user;
     }
 
+    public Long getId() {
+        return user.getId();
+    }
+
     public Long getCoupleId() {
         return user.getCouple() != null ? user.getCouple().getId() : null;
     }

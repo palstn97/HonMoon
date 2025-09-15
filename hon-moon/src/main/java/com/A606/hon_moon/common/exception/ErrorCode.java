@@ -26,11 +26,12 @@ public enum ErrorCode {
     INVALID_INPUT_VALUE(HttpStatus.BAD_REQUEST, "4001", "유효하지 않은 입력값입니다."),
     DUPLICATE_EMAIL(HttpStatus.CONFLICT, "4002", "이미 존재하는 이메일입니다."),
     INVALID_EMAIL(HttpStatus.BAD_REQUEST, "4003", "유효하지 않은 이메일입니다."),
-    LOGIN_FAILED(HttpStatus.FORBIDDEN, "4004", "로그인에 실패하였습니다."),
+    LOGIN_FAILED(HttpStatus.FORBIDDEN, "4004", "로그인 되지 않았습니다."),
     REFRESH_TOKEN_EXPIRED(HttpStatus.FORBIDDEN, "4007", "리프레시 토큰이 만료되었습니다."),
     INVALID_INPUT(HttpStatus.BAD_REQUEST, "4008", "잘못된 입력입니다."),
     PASSWORD_ENCODING_REQUIRED(HttpStatus.BAD_REQUEST, "4009", "비밀번호 암호화가 필요합니다."),
     INSECURE_PASSWORD(HttpStatus.BAD_REQUEST, "4010", "비밀번호는 8글자 이상이어야 합니다."),
+    DUPLICATE_COUPLE(HttpStatus.BAD_REQUEST, "4011", "이미 속한 커플이 존재합니다."),
 
     // 서버 에러 (9000번대)
     INTERNAL_SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "9000", "내부 서버 에러입니다."),

@@ -34,7 +34,7 @@ public class APIUtil {
 
         String date = now.format(DateTimeFormatter.ofPattern("yyyyMMdd"));
         String time = now.format(DateTimeFormatter.ofPattern("HHmmss"));
-        String uniqueNo = date + time;
+        String uniqueNo = date + time+"000000";
 
         Map<String, Object> header = new HashMap<>();
         header.put("apiName", apiName);

@@ -1,10 +1,9 @@
-package com.A606.hon_moon.global.common.config;
+package com.A606.hon_moon.global.common.util;
 
 import com.A606.hon_moon.global.auth.CustomUserDetails;
 import com.A606.hon_moon.user.entity.User;
 import io.jsonwebtoken.*;
 //import io.jsonwebtoken.SignatureAlgorithm;
-import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import io.jsonwebtoken.security.SecurityException;
 import jakarta.annotation.PostConstruct;
@@ -15,7 +14,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
-import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.security.Key;
 import java.util.Date;

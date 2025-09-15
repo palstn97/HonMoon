@@ -1,10 +1,11 @@
 package com.A606.hon_moon.user.service;
 
-import com.A606.hon_moon.common.exception.ErrorCode;
-import com.A606.hon_moon.common.exception.UserException;
+
+import com.A606.hon_moon.global.common.enums.ErrorCode;
+import com.A606.hon_moon.global.common.exception.UserException;
+import com.A606.hon_moon.user.dto.UserRequestDto;
 import com.A606.hon_moon.user.entity.User;
 import com.A606.hon_moon.user.repository.UserRepository;
-import com.A606.hon_moon.user.service.request.UserRequestDto;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;

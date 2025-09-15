@@ -1,7 +1,6 @@
 package com.A606.hon_moon.user.entity;
 
-import com.A606.hon_moon.global.common.entity.BaseEntity;
-import com.A606.hon_moon.user.service.request.UserRequestDto;
+import com.A606.hon_moon.user.dto.UserRequestDto;
 import jakarta.persistence.*;
 import lombok.*;
 

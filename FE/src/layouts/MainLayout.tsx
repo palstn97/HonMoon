@@ -1,5 +1,6 @@
 import { type ReactNode, useState } from "react";
 import Header from "../components/common/Header";
+import Footer from "../components/common/Footer";
 
 type Props = {
   children: ReactNode;
@@ -26,6 +27,9 @@ export default function MainLayout({ children }: Props) {
         onLogout={() => setIsLoggedIn(false)}
       />
       <main className="flex-1">{children}</main>
+      <div>
+        <Footer />
+      </div>
     </div>
   );
 }

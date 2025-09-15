@@ -11,12 +11,5 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class CartController {
 
-    @GetMapping
-    public APIResponse<?> getCarts(Long userId){
-
-
-
-        return APIResponse.ofSuccess("");
-    }
 
 }

@@ -92,8 +92,6 @@ public class AuthController {
         return user.map(u -> UserResponseDto.builder()
                         .id(u.getId())
                         .email(u.getEmail())
-                        .createdAt(u.getCreatedAt())
-                        .updatedAt(u.getUpdatedAt())
                         .build())
                 .orElse(null);
     }

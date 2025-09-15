@@ -1,4 +1,4 @@
-package com.A606.hon_moon.common.util;
+package com.A606.hon_moon.global.common.util;
 
 import com.A606.hon_moon.global.auth.CustomUserDetails;
 import io.jsonwebtoken.*;

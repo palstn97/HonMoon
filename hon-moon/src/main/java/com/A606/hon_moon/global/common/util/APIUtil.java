@@ -1,4 +1,4 @@
-package com.A606.hon_moon.common.util;
+package com.A606.hon_moon.global.common.util;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;

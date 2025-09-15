@@ -1,4 +1,4 @@
-package com.A606.hon_moon.common.exception;
+package com.A606.hon_moon.global.common.exception;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;

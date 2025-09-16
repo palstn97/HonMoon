@@ -1,5 +1,15 @@
 // src/components/card/JourneySimple.tsx
-export default function JourneySimple() {
+interface JourneySimpleProps {
+  title: string;
+  subtitle: string;
+  badge: string;
+  items: Array<{
+    label: string;
+    done: boolean;
+  }>;
+}
+
+export default function JourneySimple({ title, subtitle, badge, items }: JourneySimpleProps) {
   return (
     <div
       className="
@@ -13,16 +23,16 @@ export default function JourneySimple() {
       <div className="w-full flex flex-col md:flex-row justify-between items-start md:items-center gap-2">
         <div className="flex flex-col">
           <h3 className="text-yellow-800 text-lg font-bold leading-7">
-            웨딩 컨셉 & 예산 설정
+            {title}
           </h3>
           <p className="text-gray-600 text-sm leading-tight">
-            웨딩 스타일 결정 및 전체 예산 계획
+            {subtitle}
           </p>
         </div>
 
         <div className="px-3 py-1 bg-yellow-100 rounded-full flex items-center">
           <span className="text-yellow-800 text-xs font-medium leading-none">
-            2024년 1월
+            {badge}
           </span>
         </div>
       </div>
@@ -35,17 +45,21 @@ export default function JourneySimple() {
             gap-x-6 gap-y-2 w-full
           "
         >
-          {[
-            "컨셉 결정 완료",
-            "예산 배분 완료",
-            "기본 계획 수립",
-          ].map((label) => (
+          {items.map((item) => (
             <li
-              key={label}
+              key={item.label}
               className="flex items-center gap-2 w-full sm:w-1/2 lg:w-1/3"
             >
-              <span className="w-2 h-2 bg-green-500 rounded-full" />
-              <span className="text-gray-600 text-sm">{label}</span>
+              <span 
+                className={`w-2 h-2 rounded-full ${
+                  item.done ? 'bg-green-500' : 'bg-gray-300'
+                }`} 
+              />
+              <span className={`text-sm ${
+                item.done ? 'text-gray-600' : 'text-gray-400'
+              }`}>
+                {item.label}
+              </span>
             </li>
           ))}
         </ul>

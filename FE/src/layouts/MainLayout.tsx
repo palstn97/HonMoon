@@ -27,7 +27,7 @@ export default function MainLayout({ children }: Props) {
         onLogout={() => setIsLoggedIn(false)}
       />
       <main className="flex-1">
-        {children}
+          {children}
       </main>
       <div>
         <Footer />

@@ -1,3 +1,4 @@
+// FE/src/components/card/JourneySimple.tsx
 interface JourneySimpleProps {
   title?: string;
   subtitle?: string;
@@ -7,52 +8,75 @@ interface JourneySimpleProps {
     completed: boolean;
   }>;
   theme?: 'yellow' | 'orange' | 'green' | 'blue';
+  index?: number;
+  status?: 'completed' | 'in-progress' | 'upcoming' | 'cancelled';
+  progress?: number;
 }
 
-export default function JourneySimple({ 
-  title = "제목 없음", 
-  subtitle = "설명 없음", 
-  badge = "날짜 미정", 
-  items = [], 
-  theme = 'yellow' 
-}: JourneySimpleProps = {} as JourneySimpleProps) {
-  
-  // 테마별 색상 정의
+export default function JourneySimple(
+  {
+    title = '제목 없음',
+    subtitle = '설명 없음',
+    badge = '날짜 미정',
+    items = [],
+    theme = 'yellow',
+    index = 0,
+    status = 'upcoming',
+    progress = 0,
+  }: JourneySimpleProps = {} as JourneySimpleProps,
+) {
+  // 인덱스별 색상 (제공된 디자인에 맞게)
+  const getIndexColor = (index: number) => {
+    const colors = [
+      'bg-yellow-400',
+      'bg-yellow-400',
+      'bg-orange-400',
+      'bg-gray-400',
+      'bg-gray-400',
+      'bg-gray-400',
+      'bg-gray-400',
+      'bg-gray-400',
+      'bg-gray-400',
+    ];
+    return colors[index] || 'bg-gray-400';
+  };
+
+  // 테마별 배경색 (원본 디자인 유지하되 조금 더 밝게)
   const themes = {
     yellow: {
       bg: '#fefce8',
-      border: '#d1d5db',
+      border: '#fde047',
       title: '#000000',
       completedDot: '#10b981',
-      incompleteDot: '#d1d5db'
+      incompleteDot: '#d1d5db',
     },
     orange: {
-      bg: '#fef7ed',
-      border: '#fed7aa',
+      bg: '#fff7ed',
+      border: '#fb923c',
       title: '#9a3412',
       completedDot: '#ea580c',
-      incompleteDot: '#fed7aa'
+      incompleteDot: '#fed7aa',
     },
     green: {
       bg: '#f0fdf4',
-      border: '#bbf7d0',
+      border: '#4ade80',
       title: '#166534',
       completedDot: '#16a34a',
-      incompleteDot: '#bbf7d0'
+      incompleteDot: '#bbf7d0',
     },
     blue: {
       bg: '#eff6ff',
-      border: '#bfdbfe',
+      border: '#3b82f6',
       title: '#1e40af',
       completedDot: '#2563eb',
-      incompleteDot: '#bfdbfe'
-    }
+      incompleteDot: '#bfdbfe',
+    },
   };
 
   const currentTheme = themes[theme];
 
   return (
-    <div 
+    <div
       style={{
         width: '100%',
         maxWidth: '1142px',
@@ -60,61 +84,155 @@ export default function JourneySimple({
         border: `1px solid ${currentTheme.border}`,
         borderRadius: '12px',
         padding: '24px',
-        boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.1)'
+        boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.1)',
+        marginBottom: '12px',
       }}
     >
-      {/* 헤더 */}
-      <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px' }}>
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <h3 style={{ 
-            color: currentTheme.title,
-            fontSize: '18px', 
-            fontWeight: '600', 
-            marginBottom: '8px',
-            margin: '0 0 8px 0'
-          }}>
-            {title}
-          </h3>
-          <p style={{ 
-            color: '#6b7280',
+      <div style={{ display: 'flex', alignItems: 'flex-start', gap: '16px' }}>
+        {/* 인덱스 번호 원 */}
+        <div
+          className={`${getIndexColor(
+            index,
+          )} rounded-full flex items-center justify-center text-white font-bold`}
+          style={{
+            width: '32px',
+            height: '32px',
             fontSize: '14px',
-            margin: '0 0 16px 0'
-          }}>
+            flexShrink: 0,
+          }}
+        >
+          {index + 1}
+        </div>
+
+        {/* 메인 콘텐츠 */}
+        <div style={{ flex: 1 }}>
+          {/* 헤더 */}
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'flex-start',
+              marginBottom: '8px',
+            }}
+          >
+            <h3
+              style={{
+                color: currentTheme.title,
+                fontSize: '18px',
+                fontWeight: '600',
+                margin: '0',
+                lineHeight: '24px',
+              }}
+            >
+              {title}
+            </h3>
+            <span
+              style={{
+                color: '#6b7280',
+                fontSize: '14px',
+                whiteSpace: 'nowrap',
+                marginLeft: '16px',
+              }}
+            >
+              {badge}
+            </span>
+          </div>
+
+          {/* 설명 */}
+          <p
+            style={{
+              color: '#6b7280',
+              fontSize: '14px',
+              margin: '0 0 12px 0',
+              lineHeight: '20px',
+            }}
+          >
             {subtitle}
           </p>
-        </div>
 
-        <span style={{ 
-          color: currentTheme.title,
-          fontSize: '14px'
-        }}>
-          {badge}
-        </span>
-      </div>
-
-      {/* 구분선 */}
-      <hr style={{ 
-        border: 'none',
-        borderTop: `1px solid ${currentTheme.border}`,
-        margin: '0 0 16px 0'
-      }} />
-
-      {/* 체크리스트 */}
-      {items.length > 0 && (
-        <div style={{ width: '100%', display: 'flex', alignItems: 'center', gap: '32px' }}>
-          {items.map((item) => (
-            <div key={item.label} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <div style={{
-                width: '8px',
-                height: '8px',
-                borderRadius: '50%',
-                backgroundColor: item.completed ? currentTheme.completedDot : currentTheme.incompleteDot
-              }}></div>
-              <span style={{ color: '#000000', fontSize: '14px' }}>{item.label}</span>
+          {/* 태그들 (items를 태그처럼 표시) */}
+          {items.length > 0 && (
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: '8px',
+                marginBottom: status === 'in-progress' ? '12px' : '0',
+              }}
+            >
+              {items.map((item, idx) => (
+                <span
+                  key={idx}
+                  style={{
+                    padding: '4px 8px',
+                    backgroundColor: 'white',
+                    borderRadius: '4px',
+                    fontSize: '12px',
+                    color: '#6b7280',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                  }}
+                >
+                  <div
+                    style={{
+                      width: '8px',
+                      height: '8px',
+                      borderRadius: '50%',
+                      backgroundColor: item.completed
+                        ? currentTheme.completedDot
+                        : currentTheme.incompleteDot,
+                    }}
+                  ></div>
+                  <span
+                    style={{
+                      textDecoration: item.completed ? 'line-through' : 'none',
+                    }}
+                  >
+                    {item.label}
+                  </span>
+                </span>
+              ))}
             </div>
-          ))}
+          )}
+
+          {/* 진행률 바 (상태가 in-progress일 때만) */}
+          {status === 'in-progress' && progress > 0 && (
+            <div style={{ marginTop: '8px' }}>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  fontSize: '12px',
+                  color: '#6b7280',
+                  marginBottom: '4px',
+                }}
+              >
+                <span>진행률</span>
+                <span>{progress}%</span>
+              </div>
+              <div
+                style={{
+                  width: '100%',
+                  backgroundColor: '#e5e7eb',
+                  borderRadius: '9999px',
+                  height: '8px',
+                }}
+              >
+                <div
+                  style={{
+                    backgroundColor: '#fb923c',
+                    height: '8px',
+                    borderRadius: '9999px',
+                    transition: 'all 0.3s ease',
+                    width: `${progress}%`,
+                  }}
+                />
+              </div>
+            </div>
+          )}
         </div>
-      )}
+      </div>
     </div>
   );
 }

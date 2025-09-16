@@ -9,12 +9,15 @@ import com.A606.hon_moon.user.entity.User;
 import com.A606.hon_moon.user.service.CoupleService;
 import com.A606.hon_moon.user.service.InviteService;
 import com.A606.hon_moon.user.service.UserService;
+import com.A606.hon_moon.user.service.response.UserResponseDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/couple")
@@ -53,6 +56,8 @@ public class CoupleController {
         long id = jwtUtil.getId(token); // JwtUtil로 id 추출
         String generatedToken = JwtUtil.BEARER_PREFIX+inviteService.acceptInvite(inviteCode, id); // 커플 연동 처리 및 receiver의 JWT 재발급
 
+        //TODO 커플 계좌, 카드 생성(SSAFY 금융망 API 사용-APIUtil)
+
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(ApiResponse.success(ErrorCode.CREATED, generatedToken)); // 재발급된 JWT 리턴 -> 프론트에서 JWT 바꿔서 저장하기
@@ -65,15 +70,18 @@ public class CoupleController {
         if (coupleId == null) { // JWT에 coupleId가 없는 경우, DB에서 조회
             User loginUser = userService.getUser(jwtUtil.getId(token)).orElseThrow(() -> new RuntimeException("사용자 없음"));
             coupleId = loginUser.getCouple().getId();
-            if(coupleId == null) { // 해당 사용자 아이디에 연동된 커플 정보가 없는 경우
-                throw new CoupleException(ErrorCode.INVALID_COUPLE);
-            }
+            if(coupleId == null) throw new CoupleException(ErrorCode.INVALID_COUPLE); // 해당 사용자 아이디에 연동된 커플 정보가 없는 경우 exception 처리
         }
 
-        List<User> coupleUsers = userService.getUserListByCoupleId(coupleId).orElseThrow(() -> new RuntimeException("커플 정보 없음"));
+        String loginUserEmail = jwtUtil.getEmail(token); // 로그인 유저의 이메일
+        List<User> coupleUsers = userService.getUserListByCoupleId(coupleId).orElseThrow(() -> new RuntimeException("커플 정보 없음")); // 커플의 유저정보
+        Map<String, UserResponseDto> map = new HashMap<String, UserResponseDto>();
+        for  (User coupleUser : coupleUsers) {
+            map.put(!loginUserEmail.equals(coupleUser.getEmail())? "partner" : "me", UserResponseDto.from(coupleUser)); // key값 로그인 유저면 me, 상대방이면 partner
+        }
+
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(ApiResponse.success(ErrorCode.CREATED, coupleUsers)); // 재발급된 JWT 리턴 -> 프론트에서 JWT 바꿔서 저장하기
+                .body(ApiResponse.success(ErrorCode.CREATED, map)); //key값 로그인 유저면 me, 상대방이면 partner으로 UserResponseDto 값 담아서 리턴
     }
-       
 }

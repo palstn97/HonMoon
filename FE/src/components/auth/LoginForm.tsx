@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { X, Eye, EyeOff } from 'lucide-react';
 
 interface LoginFormProps {
@@ -12,8 +12,15 @@ export default function LoginForm({ isOpen, onClose, onLogin }: LoginFormProps) 
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
+  const [isClosing, setIsClosing] = useState(false);
 
-  if (!isOpen) return null;
+  useEffect(() => {
+    if (isOpen) {
+      setIsClosing(false);
+    }
+  }, [isOpen]);
+
+  if (!isOpen && !isClosing) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -43,15 +50,18 @@ export default function LoginForm({ isOpen, onClose, onLogin }: LoginFormProps) 
   };
 
   const handleClose = () => {
-    setEmail('');
-    setPassword('');
-    setErrors({});
-    onClose();
+    setIsClosing(true);
+    setTimeout(() => {
+      setEmail('');
+      setPassword('');
+      setErrors({});
+      onClose();
+    }, 200);
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-2xl p-8 w-full max-w-md mx-4 relative">
+    <div className={`modal-overlay ${isClosing ? 'closing' : ''}`}>
+      <div className={`modal-content w-full max-w-md ${isClosing ? 'closing' : ''}`}>
         <button
           onClick={handleClose}
           className="absolute top-4 right-4 text-gray-400 hover:text-gray-600"

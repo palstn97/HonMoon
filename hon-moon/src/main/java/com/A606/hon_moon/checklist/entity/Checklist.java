@@ -4,8 +4,9 @@ import com.A606.hon_moon.user.entity.Couple;
 
 import jakarta.persistence.*;
 
-import jakarta.persistence.*;
 import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -15,6 +16,8 @@ import lombok.NoArgsConstructor;
 @Entity
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor
+@Builder
 @Table(name = "user_checklist")
 public class Checklist {
     @Id
@@ -48,4 +51,10 @@ public class Checklist {
     @Enumerated(EnumType.STRING)
     @Column(name = "importance")
     private Importance importance;
+
+    public void update(Category category, Boolean isCompleted, Importance importance) {
+        this.category = category;
+        this.isCompleted = isCompleted;
+        this.importance = importance;
+    }
 }

@@ -59,6 +59,7 @@ public class SecurityConfig { // Spring Security 설정 - 인증/인가 정책, 
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/login").permitAll() // /auth/login 로그인 요청 허용
                         .requestMatchers("/api/users/signup").permitAll() // /auth/signup 회원가입 요청 허용
+                        .requestMatchers("/api/checklist/**").permitAll() // 체크리스트 엔드포인트 허용
                         .anyRequest().authenticated() // 나머지 모든 요청은 인증 필요
 
                 )

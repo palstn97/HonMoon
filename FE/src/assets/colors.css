@@ -1,23 +1,23 @@
 /**
- * 결혼 준비 자금 관리 서비스 - 컬러 팔레트
- * 브랜드 컬러: #3b82f6 기반
- * 생성일: 2025-09-10
+ * 혼문 - 웨딩 플래너 서비스 컬러 팔레트
+ * 브랜드 컬러: 핑크/로즈 기반
+ * 생성일: 2025-09-17
  */
 
 :root {
   /* =============================================
-     PRIMARY COLORS - 메인 브랜드 컬러
+     PRIMARY COLORS - 메인 브랜드 컬러 (핑크/로즈)
      ============================================= */
-  --color-primary-50: #ecf1f9;
-  --color-primary-100: #d6e2f5;
-  --color-primary-200: #a8c4f0;
-  --color-primary-300: #75a4f0;
-  --color-primary-400: #4185f1;
-  --color-primary-500: #0b64f4; /* 메인 브랜드 컬러 */
-  --color-primary-600: #044fc8;
-  --color-primary-700: #003b99;
-  --color-primary-800: #002766;
-  --color-primary-900: #001433;
+  --color-primary-50: #fdf2f8;
+  --color-primary-100: #fce7f3;
+  --color-primary-200: #fbcfe8;
+  --color-primary-300: #f9a8d4;
+  --color-primary-400: #f472b6;
+  --color-primary-500: #ec4899; /* 메인 브랜드 컬러 */
+  --color-primary-600: #db2777;
+  --color-primary-700: #be185d;
+  --color-primary-800: #9d174d;
+  --color-primary-900: #831843;
 
   /* =============================================
      NEUTRAL COLORS - 중성 색상
@@ -90,29 +90,29 @@
      ============================================= */
 
   /* 웨딩 테마 색상 - 로맨틱한 기능들 */
-  --color-wedding: #146af4;
-  --color-wedding-light: #ecf1f9;
-  --color-wedding-dark: #003b99;
+  --color-wedding: #ec4899;
+  --color-wedding-light: #fdf2f8;
+  --color-wedding-dark: #be185d;
 
   /* 금융 관리 색상 - 예산, 지출 관리 */
-  --color-finance: #3b82f6;
-  --color-finance-light: #d6e2f5;
-  --color-finance-dark: #002766;
+  --color-finance: #8b5cf6;
+  --color-finance-light: #f3f4f6;
+  --color-finance-dark: #6d28d9;
 
   /* 커플 색상 - 공유 기능, 협업 */
-  --color-couple: #2f7bf5;
-  --color-couple-light: #a8c4f0;
-  --color-couple-dark: #001433;
+  --color-couple: #f472b6;
+  --color-couple-light: #fce7f3;
+  --color-couple-dark: #db2777;
 
   /* 절약 성취 색상 - 목표 달성 표시 */
-  --color-savings: #0d65f4;
-  --color-savings-light: #ecf1f9;
-  --color-savings-dark: #003b99;
+  --color-savings: #10b981;
+  --color-savings-light: #d1fae5;
+  --color-savings-dark: #059669;
 
   /* 목표 달성 색상 - 마일스톤 */
-  --color-milestone: #2877f5;
-  --color-milestone-light: #d6e2f5;
-  --color-milestone-dark: #002766;
+  --color-milestone: #f59e0b;
+  --color-milestone-light: #fef3c7;
+  --color-milestone-dark: #d97706;
 
   /* =============================================
      LAYOUT & COMPONENT COLORS - 레이아웃 색상
@@ -154,10 +154,10 @@
      BUTTON SYSTEM - 버튼 시스템
      ============================================= */
 
-  /* Primary Button */
-  --color-button-primary: var(--color-primary-500);
-  --color-button-primary-hover: var(--color-primary-600);
-  --color-button-primary-active: var(--color-primary-700);
+  /* Primary Button - 핑크 그라디언트 */
+  --color-button-primary: linear-gradient(90deg, #ec4899 0%, #f43f5e 100%);
+  --color-button-primary-hover: linear-gradient(90deg, #db2777 0%, #e11d48 100%);
+  --color-button-primary-active: linear-gradient(90deg, #be185d 0%, #dc2626 100%);
   --color-button-primary-text: #ffffff;
   --color-button-primary-disabled: var(--color-neutral-300);
 

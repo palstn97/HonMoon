@@ -1,7 +1,16 @@
-import { useEffect, useRef, useState, type JSX } from "react";
-import { Sun, Moon, Cloud, Home, Wallet, Heart, LogOut, ChevronDown } from "lucide-react";
+import { useEffect, useRef, useState, type JSX } from 'react';
+import {
+  Sun,
+  Moon,
+  Cloud,
+  Home,
+  Wallet,
+  Heart,
+  LogOut,
+  ChevronDown,
+} from 'lucide-react';
 
-export type ThemeKey = "bright" | "dark" | "outdoor";
+export type ThemeKey = 'bright' | 'dark' | 'outdoor';
 
 type Props = {
   isLoggedIn: boolean;
@@ -10,19 +19,21 @@ type Props = {
   currentTheme?: ThemeKey;
   onChangeTheme?: (t: ThemeKey) => void;
   onLoginClick?: () => void;
+  onSignupClick?: () => void;
   onLogout?: () => void;
 };
 
-const NAV_TEXT = "#374151";
-const NAV_HOVER = "#e81a72";
+const NAV_TEXT = '#374151';
+const NAV_HOVER = '#e81a72';
 
 export default function Header({
-  isLoggedIn,
+  isLoggedIn = false,
   userName,
   profileImgUrl,
-  currentTheme = "bright",
+  currentTheme = 'bright',
   onChangeTheme,
   onLoginClick,
+  onSignupClick,
   onLogout,
 }: Props) {
   const [themeOpen, setThemeOpen] = useState(false);
@@ -32,17 +43,19 @@ export default function Header({
 
   useEffect(() => {
     const onDoc = (e: MouseEvent) => {
-      if (themeRef.current && !themeRef.current.contains(e.target as Node)) setThemeOpen(false);
-      if (userRef.current && !userRef.current.contains(e.target as Node)) setUserOpen(false);
+      if (themeRef.current && !themeRef.current.contains(e.target as Node))
+        setThemeOpen(false);
+      if (userRef.current && !userRef.current.contains(e.target as Node))
+        setUserOpen(false);
     };
-    document.addEventListener("mousedown", onDoc);
-    return () => document.removeEventListener("mousedown", onDoc);
+    document.addEventListener('mousedown', onDoc);
+    return () => document.removeEventListener('mousedown', onDoc);
   }, []);
 
   const themes: { key: ThemeKey; label: string; icon: JSX.Element }[] = [
-    { key: "bright", label: "밝은 홀", icon: <Sun size={16} /> },
-    { key: "dark", label: "어두운 홀", icon: <Moon size={16} /> },
-    { key: "outdoor", label: "야외 웨딩", icon: <Cloud size={16} /> },
+    { key: 'bright', label: '밝은 홀', icon: <Sun size={16} /> },
+    { key: 'dark', label: '어두운 홀', icon: <Moon size={16} /> },
+    { key: 'outdoor', label: '야외 웨딩', icon: <Cloud size={16} /> },
   ];
 
   return (
@@ -62,19 +75,23 @@ export default function Header({
               <nav>
                 <ul className="w-96 h-6 flex justify-start items-center gap-[48px] list-none m-0 p-0">
                   {[
-                    { label: "홈", href: "/" },
-                    { label: "예산관리", href: "/budget" },
-                    { label: "업체관리", href: "/vendors" },
-                    { label: "커플관리", href: "/couple" },
-                    { label: "최종 선택", href: "/final" },
+                    { label: '홈', href: '/' },
+                    { label: '예산관리', href: '/budget' },
+                    { label: '업체관리', href: '/vendors' },
+                    { label: '커플관리', href: '/couple' },
+                    { label: '최종 선택', href: '/final' },
                   ].map((item) => (
                     <li key={item.label} className="h-6 flex items-center">
                       <a
                         href={item.href}
                         className="text-base font-medium leading-normal font-['Roboto'] no-underline"
                         style={{ color: NAV_TEXT }}
-                        onMouseOver={(e) => (e.currentTarget.style.color = NAV_HOVER)}
-                        onMouseOut={(e) => (e.currentTarget.style.color = NAV_TEXT)}
+                        onMouseOver={(e) =>
+                          (e.currentTarget.style.color = NAV_HOVER)
+                        }
+                        onMouseOut={(e) =>
+                          (e.currentTarget.style.color = NAV_TEXT)
+                        }
                       >
                         {item.label}
                       </a>
@@ -84,7 +101,7 @@ export default function Header({
               </nav>
 
               {/* 우측 래퍼 h-12 → h-16 */}
-              <div className="w-52 h-16 flex justify-start items-center gap-4">
+              <div className="w-80 h-16 flex justify-start items-center gap-4">
                 {isLoggedIn && (
                   <div className="w-12 h-12" ref={themeRef}>
                     <button
@@ -102,7 +119,7 @@ export default function Header({
                         className="absolute right-20 mt-2 w-44 rounded-2xl bg-white shadow-[0_10px_25px_rgba(0,0,0,0.08)] ring-1 ring-black/5 overflow-hidden"
                       >
                         {themes.map((t) => {
-                          const active = (currentTheme ?? "bright") === t.key;
+                          const active = (currentTheme ?? 'bright') === t.key;
                           return (
                             <button
                               key={t.key}
@@ -112,10 +129,18 @@ export default function Header({
                                 setThemeOpen(false);
                               }}
                               className={`w-full flex items-center gap-3 px-3 py-2.5 text-[15px] hover:bg-black/5 ${
-                                active ? "text-pink-600 bg-pink-50" : "text-slate-700"
+                                active
+                                  ? 'text-pink-600 bg-pink-50'
+                                  : 'text-slate-700'
                               }`}
                             >
-                              <span className={active ? "text-pink-600" : "text-gray-500"}>{t.icon}</span>
+                              <span
+                                className={
+                                  active ? 'text-pink-600' : 'text-gray-500'
+                                }
+                              >
+                                {t.icon}
+                              </span>
                               {t.label}
                             </button>
                           );
@@ -135,14 +160,20 @@ export default function Header({
                     >
                       {profileImgUrl ? (
                         <span className="w-8 h-8 rounded-full overflow-hidden flex justify-center items-center">
-                          <img src={profileImgUrl} alt="프로필" className="w-full h-full object-cover" />
+                          <img
+                            src={profileImgUrl}
+                            alt="프로필"
+                            className="w-full h-full object-cover"
+                          />
                         </span>
                       ) : (
                         <span className="w-8 h-8 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 text-white text-sm font-bold grid place-items-center">
-                          {userName?.[0] ?? ""}
+                          {userName?.[0] ?? ''}
                         </span>
                       )}
-                      <span className="text-gray-700 text-base font-medium font-['Roboto'] leading-normal">{userName}</span>
+                      <span className="text-gray-700 text-base font-medium font-['Roboto'] leading-normal">
+                        {userName}
+                      </span>
                       <ChevronDown size={16} className="text-gray-500" />
                     </button>
 
@@ -151,44 +182,55 @@ export default function Header({
                         role="menu"
                         className="absolute right-0 mt-2 w-48 rounded-2xl bg-white shadow-[0_10px_25px_rgba(0,0,0,0.08)] ring-1 ring-black/5 overflow-hidden"
                       >
-                        <a href="/" role="menuitem" className="flex items-center gap-3 px-3 py-2.5 text-[15px] text-slate-700 hover:bg-black/5">
+                        <a
+                          href="/"
+                          role="menuitem"
+                          className="flex items-center gap-3 px-3 py-2.5 text-[15px] text-slate-700 hover:bg-black/5"
+                        >
                           <Home size={16} className="text-gray-600" /> 홈
                         </a>
-                        <a href="/budget" role="menuitem" className="flex items-center gap-3 px-3 py-2.5 text-[15px] text-slate-700 hover:bg-black/5">
-                          <Wallet size={16} className="text-gray-600" /> 예산 관리
+                        <a
+                          href="/budget"
+                          role="menuitem"
+                          className="flex items-center gap-3 px-3 py-2.5 text-[15px] text-slate-700 hover:bg-black/5"
+                        >
+                          <Wallet size={16} className="text-gray-600" /> 예산
+                          관리
                         </a>
-                        <a href="/couple" role="menuitem" className="flex items-center gap-3 px-3 py-2.5 text-[15px] text-slate-700 hover:bg-black/5">
-                          <Heart size={16} className="text-gray-600" /> 커플 관리
+                        <a
+                          href="/couple"
+                          role="menuitem"
+                          className="flex items-center gap-3 px-3 py-2.5 text-[15px] text-slate-700 hover:bg-black/5"
+                        >
+                          <Heart size={16} className="text-gray-600" /> 커플
+                          관리
                         </a>
                         <div className="my-1 h-px bg-black/5" />
-                        <button role="menuitem" onClick={onLogout} className="w-full flex items-center gap-3 px-3 py-2.5 text-[15px] text-rose-600 hover:bg-black/5">
+                        <button
+                          role="menuitem"
+                          onClick={onLogout}
+                          className="w-full flex items-center gap-3 px-3 py-2.5 text-[15px] text-rose-600 hover:bg-black/5"
+                        >
                           <LogOut size={16} /> 로그아웃
                         </button>
                       </div>
                     )}
                   </div>
                 ) : (
-                  <button
-                    onClick={onLoginClick}
-                    style={{
-                            color: "#fff",
-                            background: "linear-gradient(90deg,#FF5BB7 0%,#FF4F6B 100%)",
-                            height: "32px",
-                            padding: "0 20px",
-                            lineHeight: 1,
-                            borderRadius: "32px",
-                            fontSize: "16px",
-                            fontWeight: 600,
-                          }}
-                          className="inline-flex items-center justify-center 
-                                    !h-14 sm:!h-16 md:!h-[56px]   /* 강제 높이 */
-                                    !px-7 md:!px-8 lg:!px-[28px]  /* 강제 패딩 */
-                                    !rounded-[32px] !text-[16px]
-                                    border-0 shadow-none outline-none no-underline
-                                    hover:brightness-[1.05] active:brightness-95 active:scale-[0.99] transition"
-                  >
-                    로그인
-                  </button>
+                  <div className="flex gap-3">
+                    <button
+                      onClick={onLoginClick}
+                      className="btn-primary"
+                    >
+                      로그인
+                    </button>
+                    <button
+                      onClick={onSignupClick}
+                      className="btn-primary"
+                    >
+                      회원가입
+                    </button>
+                  </div>
                 )}
               </div>
             </div>

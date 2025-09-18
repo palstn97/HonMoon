@@ -57,8 +57,11 @@ public class APIUtil {
 
         payload.put("Header", buildCommonHeader("edu/"+path));
         HttpEntity<Map<String, Object>> entity = new HttpEntity<>(payload, commonHeaders());
-
-        return getResponseMap(restTemplate.postForEntity(BASE_URL + path, entity, String.class));
+        try {
+            return getResponseMap(restTemplate.postForEntity(BASE_URL + path, entity, String.class));
+        } catch (HttpClientErrorException e) {
+            return getErrorMap(e);
+        }
     }
 
     public <T> Map<String, Object> get(String path) {
@@ -68,7 +71,11 @@ public class APIUtil {
 
         HttpEntity<Map<String, Object>> entity = new HttpEntity<>(payload, commonHeaders());
 
-        return getResponseMap(restTemplate.postForEntity(BASE_URL + path, entity, String.class));
+        try {
+            return getResponseMap(restTemplate.postForEntity(BASE_URL + path, entity, String.class));
+        } catch (HttpClientErrorException e) {
+            return getErrorMap(e);
+        }
     }
 
     // API 요청응답 response의 JSON String을 Map으로 바꿔서 return
@@ -103,7 +110,11 @@ public class APIUtil {
         payload.put("apiKey", apiKey);
         HttpEntity<Map<String, Object>> entity = new HttpEntity<>(payload, commonHeaders());
 
-        return getResponseMap(restTemplate.postForEntity(BASE_URL + path, entity, String.class));
+        try {
+            return getResponseMap(restTemplate.postForEntity(BASE_URL + path, entity, String.class));
+        } catch (HttpClientErrorException e) {
+            return getErrorMap(e);
+        }
     }
 
 }

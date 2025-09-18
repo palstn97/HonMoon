@@ -33,6 +33,7 @@ public enum ErrorCode {
     INSECURE_PASSWORD(HttpStatus.BAD_REQUEST, "4010", "비밀번호는 8글자 이상이어야 합니다."),
     DUPLICATE_COUPLE(HttpStatus.CONFLICT, "4011", "매칭된 커플이 이미 존재합니다."),
     INVALID_COUPLE(HttpStatus.BAD_REQUEST, "4012", "매칭된 커플이 없습니다."),
+    SSAFY_USERKEY_ERROR(HttpStatus.BAD_REQUEST, "4013", "SSAFY userKey 관련 오류입니다."),
 
     // 서버 에러 (9000번대)
     INTERNAL_SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "9000", "내부 서버 에러입니다."),

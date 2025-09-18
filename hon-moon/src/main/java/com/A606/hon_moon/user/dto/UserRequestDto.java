@@ -1,4 +1,4 @@
-package com.A606.hon_moon.user.service.request;
+package com.A606.hon_moon.user.dto;
 
 import com.A606.hon_moon.global.common.enums.ErrorCode;
 import com.A606.hon_moon.global.common.exception.UserException;
@@ -14,6 +14,7 @@ public class UserRequestDto {
     private String email;
     private String password;
     private Long coupleId;
+    private String inviteCode;
 
     public void encodePassword(String encodedPassword) {
         if (this.password.equals(encodedPassword)) {

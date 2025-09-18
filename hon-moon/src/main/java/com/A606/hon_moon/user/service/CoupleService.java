@@ -5,7 +5,7 @@ import com.A606.hon_moon.global.common.exception.CoupleException;
 import com.A606.hon_moon.user.entity.Couple;
 import com.A606.hon_moon.user.repository.CoupleRepository;
 import com.A606.hon_moon.user.repository.UserRepository;
-import com.A606.hon_moon.user.service.request.UserRequestDto;
+import com.A606.hon_moon.user.dto.UserRequestDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;

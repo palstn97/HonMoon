@@ -1,8 +1,12 @@
 package com.A606.hon_moon.global.common.util;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
 import java.time.LocalDateTime;
@@ -17,7 +21,7 @@ public class APIUtil {
     @Value("${api.key}")
     private String apiKey;
 
-    private static final String BASE_URL = "https://finopenapi.ssafy.io/ssafy/api/v1/edu/";
+    private static final String BASE_URL = "https://finopenapi.ssafy.io/ssafy/api/v1/";
 
     private final RestTemplate restTemplate;
 
@@ -51,8 +55,7 @@ public class APIUtil {
 
     public <T> ResponseEntity<String> post(String path, Map<String,Object> payload) {
 
-        payload.put("Header", buildCommonHeader(path));
-
+        payload.put("Header", buildCommonHeader("edu/"+path));
         HttpEntity<Map<String, Object>> entity = new HttpEntity<>(payload, commonHeaders());
 
         return restTemplate.postForEntity(BASE_URL + path, entity, String.class);
@@ -63,6 +66,43 @@ public class APIUtil {
         Map<String, Object> payload = new HashMap<>();
         payload.put("Header", buildCommonHeader(path));
 
+        HttpEntity<Map<String, Object>> entity = new HttpEntity<>(payload, commonHeaders());
+
+        return restTemplate.postForEntity(BASE_URL + path, entity, String.class);
+    }
+
+    // API 요청응답 response의 JSON String을 Map으로 바꿔서 return
+    public Map<String, Object> getResponseMap(ResponseEntity<String> responseEntity) {
+        ObjectMapper mapper = new ObjectMapper();
+        try {
+            Map<String, Object> responseMap = mapper.readValue(responseEntity.getBody(), new TypeReference<>() {});
+
+            System.out.println("파싱 성공 - 전체 Map: " + responseMap);
+            System.out.println("특정 값: " + responseMap.get("message"));
+            return responseMap;
+        } catch (JsonProcessingException e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+    
+    // API 요청 중 HttpClientErrorException 발생시 exception의 JSON String을 Map으로 바꿔서 return
+    public Map<String, Object> getErrorMap(HttpClientErrorException error) {
+        ObjectMapper mapper = new ObjectMapper();
+        try {
+            return mapper.readValue(error.getResponseBodyAsString(), new TypeReference<>() {});
+        } catch (JsonProcessingException e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+
+    // ssafy api 중 사용자 관련 요청은 body 형식이 달라서 새로 만듬
+    public <T> ResponseEntity<String> postForSsafyMember(String path, Map<String,Object> payload) {
+
+        payload.put("Header", buildCommonHeader(path));
+        payload.put("apiKey", apiKey);
         HttpEntity<Map<String, Object>> entity = new HttpEntity<>(payload, commonHeaders());
 
         return restTemplate.postForEntity(BASE_URL + path, entity, String.class);

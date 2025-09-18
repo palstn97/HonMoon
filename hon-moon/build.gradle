@@ -30,6 +30,8 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     implementation 'org.springframework.boot:spring-boot-starter-data-redis'// Redis
 
+    // .env 파일 local에서 사용
+    implementation 'me.paulschwarz:spring-dotenv:4.0.0'
 
     developmentOnly 'org.springframework.boot:spring-boot-devtools'
 

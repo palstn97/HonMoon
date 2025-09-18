@@ -113,103 +113,35 @@ const Landing: React.FC = () => {
             시작하기
           </button>
         </div>
-
-        {/* 좌측 소셜 아이콘들 */}
-        <div
-          style={{
-            position: 'absolute',
-            left: '2rem',
-            bottom: '50%',
-            transform: 'translateY(50%)',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '1rem',
-          }}
-        >
-          {[1, 2, 3, 4].map((item) => (
-            <div
-              key={item}
-              style={{
-                width: '40px',
-                height: '40px',
-                borderRadius: '50%',
-                background: 'rgba(255,255,255,0.2)',
-                border: '1px solid rgba(255,255,255,0.3)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-                transition: 'all 0.3s ease',
-                backdropFilter: 'blur(10px)',
-              }}
-              onMouseOver={(e) => {
-                (e.target as HTMLElement).style.background =
-                  'rgba(255,255,255,0.3)';
-                (e.target as HTMLElement).style.transform = 'scale(1.1)';
-              }}
-              onMouseOut={(e) => {
-                (e.target as HTMLElement).style.background =
-                  'rgba(255,255,255,0.2)';
-                (e.target as HTMLElement).style.transform = 'scale(1)';
-              }}
-            >
-              <div
-                style={{
-                  width: '16px',
-                  height: '16px',
-                  background: 'white',
-                  borderRadius: '50%',
-                  opacity: 0.8,
-                }}
-              />
-            </div>
-          ))}
-        </div>
       </section>
 
       {/* 반응형 스타일 */}
       <style>{`
         @media (max-width: 768px) {
-          section {
-            background-attachment: scroll !important;
-            background-size: cover !important;
-            background-position: center center !important;
-          }
-
           section h1 {
             font-size: 2.5rem !important;
             letter-spacing: 2px !important;
           }
-
+          
           .login-btn {
             top: 1rem !important;
             right: 1rem !important;
             font-size: 12px !important;
             padding: 6px 12px !important;
           }
-
+          
           .social-icons {
             display: none !important;
           }
         }
-
+        
         @media (max-width: 480px) {
           section {
-            padding: 2rem 1rem !important;
-            background-size: cover !important;
-            min-height: 100vh !important;
+            padding: 3rem 1rem !important;
           }
-
+          
           section h1 {
             font-size: 2rem !important;
-            margin-bottom: 1.5rem !important;
-          }
-        }
-
-        @media (orientation: landscape) and (max-height: 600px) {
-          section {
-            background-attachment: scroll !important;
-            background-size: cover !important;
           }
         }
       `}</style>

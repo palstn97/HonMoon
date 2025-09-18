@@ -2,6 +2,7 @@
 import JourneySimple from "../components/card/JourneySimple";
 import JourneyDetail from "../components/card/JourneyDetail";  
 import StoresLists from "../components/selection/StoresLists";
+import ContentsCards from "../components/card/ContentsCards";
 
 export default function Budget() {
   return (
@@ -27,6 +28,7 @@ export default function Budget() {
         
         <JourneyDetail title="테스트 제목" progress={56} />  
         <StoresLists></StoresLists>
+        <ContentsCards></ContentsCards>
       </div>
     </div>
   );

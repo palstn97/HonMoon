@@ -12,7 +12,7 @@ const Landing: React.FC = () => {
   };
 
   const handleStartClick = () => {
-    console.log('시작하기 클릭');
+    navigate('/checklist'); // 체크리스트 페이지로 이동
   };
 
   const handleLoginSuccess = () => {

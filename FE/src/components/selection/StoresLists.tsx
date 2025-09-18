@@ -67,3 +67,4 @@ export default function StoresLists({
     </div>
   );
 }
+// 테일윈드가 먹혔으면 좋겠다

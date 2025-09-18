@@ -40,7 +40,7 @@ public class UserController {
         payload.put("userId", user.getEmail());
         User saved = null;
         try {
-            apiUtil.getResponseMap(apiUtil.postForSsafyMember("/member", payload)); // SSAFY 금융망 userKey 발급요청
+            apiUtil.postForSsafyMember("/member", payload); // SSAFY 금융망 userKey 발급요청
         } catch (HttpClientErrorException e) {
             Map<String, Object> errorMap = apiUtil.getErrorMap(e);
             String responseMessage = errorMap.get("responseMessage").toString();

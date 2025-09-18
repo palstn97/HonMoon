@@ -57,7 +57,7 @@ public class InviteService {
         Map<String,Object> payload = new HashMap<>();
         payload.put("userId", sender.getEmail()); // sender(초대자)가 대표이메일임
         try {
-            Map<String, Object> res = apiUtil.getResponseMap(apiUtil.postForSsafyMember("/member/search", payload)); // SSAFY 금융망 userKey 조회 요청
+            Map<String, Object> res = apiUtil.postForSsafyMember("/member/search", payload); // SSAFY 금융망 userKey 조회 요청
             userKey = String.valueOf(res.get("userKey"));
         } catch (HttpClientErrorException e) {
             Map<String, Object> errorMap = apiUtil.getErrorMap(e);

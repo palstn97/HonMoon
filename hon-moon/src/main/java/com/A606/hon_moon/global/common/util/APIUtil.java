@@ -53,22 +53,22 @@ public class APIUtil {
         return header;
     }
 
-    public <T> ResponseEntity<String> post(String path, Map<String,Object> payload) {
+    public <T> Map<String, Object> post(String path, Map<String,Object> payload) {
 
         payload.put("Header", buildCommonHeader("edu/"+path));
         HttpEntity<Map<String, Object>> entity = new HttpEntity<>(payload, commonHeaders());
 
-        return restTemplate.postForEntity(BASE_URL + path, entity, String.class);
+        return getResponseMap(restTemplate.postForEntity(BASE_URL + path, entity, String.class));
     }
 
-    public <T> ResponseEntity<String> get(String path) {
+    public <T> Map<String, Object> get(String path) {
 
         Map<String, Object> payload = new HashMap<>();
         payload.put("Header", buildCommonHeader(path));
 
         HttpEntity<Map<String, Object>> entity = new HttpEntity<>(payload, commonHeaders());
 
-        return restTemplate.postForEntity(BASE_URL + path, entity, String.class);
+        return getResponseMap(restTemplate.postForEntity(BASE_URL + path, entity, String.class));
     }
 
     // API 요청응답 response의 JSON String을 Map으로 바꿔서 return
@@ -77,8 +77,7 @@ public class APIUtil {
         try {
             Map<String, Object> responseMap = mapper.readValue(responseEntity.getBody(), new TypeReference<>() {});
 
-            System.out.println("파싱 성공 - 전체 Map: " + responseMap);
-            System.out.println("특정 값: " + responseMap.get("message"));
+            System.out.println("특정 값: " + responseMap.get("REC"));
             return responseMap;
         } catch (JsonProcessingException e) {
             e.printStackTrace();
@@ -99,13 +98,13 @@ public class APIUtil {
 
 
     // ssafy api 중 사용자 관련 요청은 body 형식이 달라서 새로 만듬
-    public <T> ResponseEntity<String> postForSsafyMember(String path, Map<String,Object> payload) {
+    public <T> Map<String, Object> postForSsafyMember(String path, Map<String,Object> payload) {
 
         payload.put("Header", buildCommonHeader(path));
         payload.put("apiKey", apiKey);
         HttpEntity<Map<String, Object>> entity = new HttpEntity<>(payload, commonHeaders());
 
-        return restTemplate.postForEntity(BASE_URL + path, entity, String.class);
+        return getResponseMap(restTemplate.postForEntity(BASE_URL + path, entity, String.class));
     }
 
 }

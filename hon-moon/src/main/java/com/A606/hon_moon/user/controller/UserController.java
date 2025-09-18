@@ -2,7 +2,8 @@
 package com.A606.hon_moon.user.controller;
 
 
-import com.A606.hon_moon.global.common.dto.ApiResponse;
+import com.A606.hon_moon.global.common.dto.APIResponse;
+import com.A606.hon_moon.global.common.dto.ApiResponse_legacy;
 import com.A606.hon_moon.global.common.enums.ErrorCode;
 import com.A606.hon_moon.global.common.exception.BaseException;
 import com.A606.hon_moon.global.common.util.APIUtil;
@@ -12,13 +13,9 @@ import com.A606.hon_moon.user.dto.UserResponseDto;
 import com.A606.hon_moon.user.entity.User;
 import com.A606.hon_moon.user.service.InviteService;
 import com.A606.hon_moon.user.service.UserService;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.core.type.TypeReference;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.HttpClientErrorException;
 
@@ -38,7 +35,7 @@ public class UserController {
 
     // 회원가입
     @PostMapping("/signup")
-    public ResponseEntity<ApiResponse<?>> signup(@RequestBody UserRequestDto user) {
+    public APIResponse<?> signup(@RequestBody UserRequestDto user) {
         Map<String,Object> payload = new HashMap<>();
         payload.put("userId", user.getEmail());
         User saved = null;
@@ -54,22 +51,21 @@ public class UserController {
                 inviteService.acceptInvite(user.getInviteCode(), saved.getId()); // 커플 연동 처리
             }
         }
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(ApiResponse.success(ErrorCode.CREATED, UserResponseDto.builder()
-                        .id(saved.getId())
-                        .email(saved.getEmail())
-                        .build()));
+        UserResponseDto userResponseDto = UserResponseDto.builder()
+                .id(saved.getId())
+                .email(saved.getEmail())
+                .build();
 
+        return APIResponse.ofSuccess(userResponseDto);
     }
 
     @GetMapping("/me")
-    public ResponseEntity<ApiResponse<?>> getUser(@RequestHeader(value = "Authorization", required = false) String authHeader) {
+    public ResponseEntity<ApiResponse_legacy<?>> getUser(@RequestHeader(value = "Authorization", required = false) String authHeader) {
         String email = jwtUtil.getEmail(jwtUtil.resolveToken(authHeader));
         Optional<User> user = userService.getUser(email);
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(ApiResponse.success(ErrorCode.SUCCESS, user.map(u -> UserResponseDto.builder()
+                .body(ApiResponse_legacy.success(ErrorCode.SUCCESS, user.map(u -> UserResponseDto.builder()
                                 .id(u.getId())
                                 .email(u.getEmail())
                                 .build())

@@ -1,6 +1,6 @@
 package com.A606.hon_moon.global.auth;
 
-import com.A606.hon_moon.global.common.dto.ApiResponse;
+import com.A606.hon_moon.global.common.dto.ApiResponse_legacy;
 import com.A606.hon_moon.global.common.enums.ErrorCode;
 import com.A606.hon_moon.user.dto.LoginRequestDto;
 import com.A606.hon_moon.user.dto.LoginResponseDto;
@@ -29,7 +29,7 @@ public class AuthController {
     private final JwtUtil jwtUtil; // Refresh Token 만료 시간 조회를 위해 JwtUtil 주입
 
     @PostMapping("/login")
-    public ResponseEntity<ApiResponse<LoginResponseDto>> login(
+    public ResponseEntity<ApiResponse_legacy<LoginResponseDto>> login(
             @Valid @RequestBody LoginRequestDto loginRequestDto,
             HttpServletResponse response
     ) {
@@ -70,7 +70,7 @@ public class AuthController {
         // 4. 공통 응답 시스템(ApiResponse)을 사용하여 성공 응답을 반환 (HTTP 200 OK)
         return ResponseEntity
                 .status(ErrorCode.LOGIN_SUCCESS.getHttpStatus())
-                .body(ApiResponse.success(ErrorCode.LOGIN_SUCCESS,responseDto));
+                .body(ApiResponse_legacy.success(ErrorCode.LOGIN_SUCCESS,responseDto));
     }
 
     @GetMapping("/{email}")

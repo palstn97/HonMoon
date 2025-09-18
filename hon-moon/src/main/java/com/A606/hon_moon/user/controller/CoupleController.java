@@ -1,9 +1,8 @@
 
 package com.A606.hon_moon.user.controller;
 
-import com.A606.hon_moon.global.common.dto.ApiResponse;
+import com.A606.hon_moon.global.common.dto.ApiResponse_legacy;
 import com.A606.hon_moon.global.common.enums.ErrorCode;
-import com.A606.hon_moon.global.common.exception.BaseException;
 import com.A606.hon_moon.global.common.exception.CoupleException;
 import com.A606.hon_moon.global.common.util.APIUtil;
 import com.A606.hon_moon.global.common.util.JwtUtil;
@@ -11,16 +10,12 @@ import com.A606.hon_moon.user.entity.User;
 import com.A606.hon_moon.user.service.CoupleService;
 import com.A606.hon_moon.user.service.InviteService;
 import com.A606.hon_moon.user.service.UserService;
-import com.A606.hon_moon.user.dto.UserResponseDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.client.HttpClientErrorException;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/couple")
@@ -35,7 +30,7 @@ public class CoupleController {
 
     // 초대 링크 생성
     @PostMapping("/invite")
-    public ResponseEntity<ApiResponse<?>> generateInviteCode(@RequestHeader(value = "Authorization", required = false) String authHeader) {
+    public ResponseEntity<ApiResponse_legacy<?>> generateInviteCode(@RequestHeader(value = "Authorization", required = false) String authHeader) {
         String token = jwtUtil.resolveToken(authHeader); // 헤더의 JWT에서 token 추출
         long id = jwtUtil.getId(token); // JwtUtil로 사용자(sender)의 id 추출
         User sender = userService.getUser(id).orElseThrow(() -> new RuntimeException("사용자 없음")); // 사용자(sender)의 id로 사용자 조회
@@ -43,16 +38,16 @@ public class CoupleController {
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(ApiResponse.success(ErrorCode.CREATED, inviteCode));
+                .body(ApiResponse_legacy.success(ErrorCode.CREATED, inviteCode));
     }
 
     // 초대 수락 및 커플 정보 수정, 수락한 사용자의 JWT 재발급(coupleId값 넣어서)
     @GetMapping("/invite/accept/{inviteCode}")
-    public ResponseEntity<ApiResponse<?>> acceptInvite(@PathVariable("inviteCode") String inviteCode, @RequestHeader(value = "Authorization", required = false) String authHeader) {
+    public ResponseEntity<ApiResponse_legacy<?>> acceptInvite(@PathVariable("inviteCode") String inviteCode, @RequestHeader(value = "Authorization", required = false) String authHeader) {
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {// 로그인 안 된(JWT 없는) 경우
             return ResponseEntity
                     .status(HttpStatus.CREATED)
-                    .body(ApiResponse.error(ErrorCode.LOGIN_FAILED, "/login?requestUrl=/api/couple/invite/accept/" + inviteCode));
+                    .body(ApiResponse_legacy.error(ErrorCode.LOGIN_FAILED, "/login?requestUrl=/api/couple/invite/accept/" + inviteCode));
             // 로그인 후 바로 초대코드로 응답보낼 수 있도록 requestUrl 담아서 리턴
         }
 
@@ -77,11 +72,11 @@ public class CoupleController {
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(ApiResponse.success(ErrorCode.CREATED, generatedToken)); // 재발급된 JWT 리턴 -> 프론트에서 JWT 바꿔서 저장하기
+                .body(ApiResponse_legacy.success(ErrorCode.CREATED, generatedToken)); // 재발급된 JWT 리턴 -> 프론트에서 JWT 바꿔서 저장하기
     }
 
     @GetMapping("/me")
-    public ResponseEntity<ApiResponse<?>> getCouple(@RequestHeader(value = "Authorization", required = false) String authHeader) {
+    public ResponseEntity<ApiResponse_legacy<?>> getCouple(@RequestHeader(value = "Authorization", required = false) String authHeader) {
         String token = jwtUtil.resolveToken(authHeader);
         Long coupleId = jwtUtil.getCoupleId(token); // JwtUtil로 coupleId 추출
         if (coupleId == null) { // JWT에 coupleId가 없는 경우, DB에서 조회
@@ -101,6 +96,6 @@ public class CoupleController {
 //                .body(ApiResponse.success(ErrorCode.SUCCESS, map)); //key값 로그인 유저면 me, 상대방이면 partner으로 UserResponseDto 값 담아서 리턴
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(ApiResponse.success(ErrorCode.SUCCESS, coupleUsers));
+                .body(ApiResponse_legacy.success(ErrorCode.SUCCESS, coupleUsers));
     }
 }

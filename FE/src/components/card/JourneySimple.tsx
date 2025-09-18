@@ -233,6 +233,9 @@ export default function JourneySimple(
           )}
         </div>
       </div>
+      {/* 테일윈드 테스트 */}
+      <div className="w-24 h-24 bg-blue-500" /> 
     </div>
+
   );
 }

@@ -77,7 +77,6 @@ public class APIUtil {
         try {
             Map<String, Object> responseMap = mapper.readValue(responseEntity.getBody(), new TypeReference<>() {});
 
-            System.out.println("특정 값: " + responseMap.get("REC"));
             return responseMap;
         } catch (JsonProcessingException e) {
             e.printStackTrace();

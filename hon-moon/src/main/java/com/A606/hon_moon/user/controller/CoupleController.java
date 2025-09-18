@@ -1,6 +1,7 @@
 
 package com.A606.hon_moon.user.controller;
 
+import com.A606.hon_moon.global.auth.CustomUserDetails;
 import com.A606.hon_moon.global.common.dto.ApiResponse_legacy;
 import com.A606.hon_moon.global.common.enums.ErrorCode;
 import com.A606.hon_moon.global.common.exception.CoupleException;
@@ -13,6 +14,8 @@ import com.A606.hon_moon.user.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -30,9 +33,8 @@ public class CoupleController {
 
     // 초대 링크 생성
     @PostMapping("/invite")
-    public ResponseEntity<ApiResponse_legacy<?>> generateInviteCode(@RequestHeader(value = "Authorization", required = false) String authHeader) {
-        String token = jwtUtil.resolveToken(authHeader); // 헤더의 JWT에서 token 추출
-        long id = jwtUtil.getId(token); // JwtUtil로 사용자(sender)의 id 추출
+    public ResponseEntity<ApiResponse_legacy<?>> generateInviteCode(@AuthenticationPrincipal CustomUserDetails userDetails) {
+        long id = userDetails.getId();
         User sender = userService.getUser(id).orElseThrow(() -> new RuntimeException("사용자 없음")); // 사용자(sender)의 id로 사용자 조회
         String inviteCode = inviteService.generateInviteCode(sender.getId()); // 사용자(sender)의 id값으로 초대코드 생성
 
@@ -43,17 +45,8 @@ public class CoupleController {
 
     // 초대 수락 및 커플 정보 수정, 수락한 사용자의 JWT 재발급(coupleId값 넣어서)
     @GetMapping("/invite/accept/{inviteCode}")
-    public ResponseEntity<ApiResponse_legacy<?>> acceptInvite(@PathVariable("inviteCode") String inviteCode, @RequestHeader(value = "Authorization", required = false) String authHeader) {
-        if (authHeader == null || !authHeader.startsWith("Bearer ")) {// 로그인 안 된(JWT 없는) 경우
-            return ResponseEntity
-                    .status(HttpStatus.CREATED)
-                    .body(ApiResponse_legacy.error(ErrorCode.LOGIN_FAILED, "/login?requestUrl=/api/couple/invite/accept/" + inviteCode));
-            // 로그인 후 바로 초대코드로 응답보낼 수 있도록 requestUrl 담아서 리턴
-        }
-
-        // 로그인 된(JWT 있는) 경우
-        String token = jwtUtil.resolveToken(authHeader);
-        long id = jwtUtil.getId(token); // JwtUtil로 id 추출
+    public ResponseEntity<ApiResponse_legacy<?>> acceptInvite(@PathVariable("inviteCode") String inviteCode, @AuthenticationPrincipal CustomUserDetails userDetails) {
+        long id = userDetails.getId();
         String generatedToken = JwtUtil.BEARER_PREFIX+inviteService.acceptInvite(inviteCode, id); // 커플 연동 처리 및 receiver의 JWT 재발급
 
         //TODO 커플 계좌, 카드 생성(SSAFY 금융망 API 사용-APIUtil)
@@ -76,16 +69,15 @@ public class CoupleController {
     }
 
     @GetMapping("/me")
-    public ResponseEntity<ApiResponse_legacy<?>> getCouple(@RequestHeader(value = "Authorization", required = false) String authHeader) {
-        String token = jwtUtil.resolveToken(authHeader);
-        Long coupleId = jwtUtil.getCoupleId(token); // JwtUtil로 coupleId 추출
+    public ResponseEntity<ApiResponse_legacy<?>> getCouple(@AuthenticationPrincipal CustomUserDetails userDetails) {
+        Long coupleId = userDetails.getCoupleId();
         if (coupleId == null) { // JWT에 coupleId가 없는 경우, DB에서 조회
-            User loginUser = userService.getUser(jwtUtil.getId(token)).orElseThrow(() -> new RuntimeException("사용자 없음"));
+            User loginUser = userService.getUser(userDetails.getId()).orElseThrow(() -> new RuntimeException("사용자 없음"));
             coupleId = loginUser.getCouple().getId();
             if(coupleId == null) throw new CoupleException(ErrorCode.INVALID_COUPLE); // 해당 사용자 아이디에 연동된 커플 정보가 없는 경우 exception 처리
         }
 
-        String loginUserEmail = jwtUtil.getEmail(token); // 로그인 유저의 이메일
+        String loginUserEmail = userDetails.getUsername(); // 로그인 유저의 이메일
         List<User> coupleUsers = userService.getUserListByCoupleId(coupleId).orElseThrow(() -> new RuntimeException("커플 정보 없음")); // 커플의 유저정보
 //        Map<String, UserResponseDto> map = new HashMap<String, UserResponseDto>();
 //        for  (User coupleUser : coupleUsers) {

@@ -2,6 +2,7 @@
 package com.A606.hon_moon.user.controller;
 
 
+import com.A606.hon_moon.global.auth.CustomUserDetails;
 import com.A606.hon_moon.global.common.dto.APIResponse;
 import com.A606.hon_moon.global.common.dto.ApiResponse_legacy;
 import com.A606.hon_moon.global.common.enums.ErrorCode;
@@ -16,6 +17,7 @@ import com.A606.hon_moon.user.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.HttpClientErrorException;
 
@@ -60,8 +62,8 @@ public class UserController {
     }
 
     @GetMapping("/me")
-    public ResponseEntity<ApiResponse_legacy<?>> getUser(@RequestHeader(value = "Authorization", required = false) String authHeader) {
-        String email = jwtUtil.getEmail(jwtUtil.resolveToken(authHeader));
+    public ResponseEntity<ApiResponse_legacy<?>> getUser(@AuthenticationPrincipal CustomUserDetails userDetails) {
+        String email = userDetails.getUsername();
         Optional<User> user = userService.getUser(email);
         return ResponseEntity
                 .status(HttpStatus.OK)

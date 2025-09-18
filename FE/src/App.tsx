@@ -5,6 +5,8 @@ import MainLayout from './layouts/MainLayout';
 import Home from './pages/home';
 import Budget from './pages/budget';
 import Vendors from './pages/Vendors'
+
+import Landing from './pages/Landing';
 import { AuthProvider } from './contexts/AuthContext';
 
 function App() {
@@ -13,7 +15,8 @@ function App() {
       <BrowserRouter>
         <MainLayout>
           <Routes>
-            <Route path="/" element={<Home />} />
+            <Route path="/" element={<Landing />} />
+            <Route path="/home" element={<Home />} />
             <Route path="/budget" element={<Budget />} />
             <Route path="/vendors" element={<Vendors />} />
           </Routes>

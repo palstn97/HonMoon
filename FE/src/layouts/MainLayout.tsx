@@ -1,4 +1,5 @@
 import { type ReactNode, useState } from "react";
+import { useLocation } from "react-router-dom";
 import Header from "../components/common/Header";
 import Footer from "../components/common/Footer";
 import { useAuth } from "../contexts/AuthContext";
@@ -11,6 +12,7 @@ type Props = {
 };
 
 export default function MainLayout({ children }: Props) {
+  const location = useLocation();
   const { isLoggedIn, user, login, logout, signup } = useAuth();
   const [theme, setTheme] = useState<"bright" | "dark" | "outdoor">("bright");
   const [showLoginForm, setShowLoginForm] = useState(false);
@@ -54,24 +56,30 @@ export default function MainLayout({ children }: Props) {
     setShowSignupForm(true);
   };
 
+  const isLandingPage = location.pathname === "/";
+
   return (
     <div className="min-h-screen flex flex-col bg-white">
-      <Header
-        isLoggedIn={isLoggedIn}
-        userName={isLoggedIn && user ? user.name : undefined}
-        profileImgUrl={isLoggedIn ? "" : undefined}
-        currentTheme={theme}
-        onChangeTheme={setTheme}
-        onLoginClick={handleLoginClick}
-        onSignupClick={handleSignupClick}
-        onLogout={handleLogout}
-      />
+      {!isLandingPage && (
+        <Header
+          isLoggedIn={isLoggedIn}
+          userName={isLoggedIn && user ? user.name : undefined}
+          profileImgUrl={isLoggedIn ? "" : undefined}
+          currentTheme={theme}
+          onChangeTheme={setTheme}
+          onLoginClick={handleLoginClick}
+          onSignupClick={handleSignupClick}
+          onLogout={handleLogout}
+        />
+      )}
       <main className="flex-1">
           {children}
       </main>
-      <div>
-        <Footer />
-      </div>
+      {!isLandingPage && (
+        <div>
+          <Footer />
+        </div>
+      )}
 
       {showLoginForm && (
         <LoginForm

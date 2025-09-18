@@ -1,7 +1,17 @@
+import { useState } from 'react';
 import { UserPlus, Share2 } from 'lucide-react';
-import ChoiceCard from '../components/card/ChoiceCard';
+import ChoiceCard from '../../components/card/ChoiceCard';
+import CoupleInviteModal from './CoupleInviteModal';
 
 const Couple = () => {
+  const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
+  const handleOpenInviteModal = () => {
+    setIsInviteModalOpen(true);
+  };
+  const handleCloseInviteModal = () => {
+    setIsInviteModalOpen(false);
+  };
+
   return (
     <div style={{ 
       backgroundColor: '#f9fafb',
@@ -48,10 +58,10 @@ const Couple = () => {
           {
             icon: <UserPlus size={20} color="#ec4899" />,
             title: "파트너 초대",
-            description: "초대 링크를 생성하여 파트너에게 보내세요",
+            description: "초대 코드를 생성하여 파트너에게 보내세요",
             style: { backgroundColor: '#fdf2f8' },
             hoverStyle: { backgroundColor: '#fce7f3' },
-            onClick: () => console.log("파트너 초대"),
+            onClick: handleOpenInviteModal, // 모달 열기 함수 연결
             bgColor: "",
             hoverColor: "",
             iconBgColor: ""
@@ -70,15 +80,18 @@ const Couple = () => {
         ]}
         bottomButton={{
           text: "파트너 초대하기",
-          onClick: () => {
-            console.log("파트너 초대하기 버튼 클릭");
-            // 여기에 파트너 초대 로직 구현
-          },
+          onClick: handleOpenInviteModal, // 모달 열기 함수 연결
           style: {
             backgroundColor: '#f59e0b',
             color: 'white'
           }
         }}
+      />
+
+      {/* 파트너 초대 모달 */}
+      <CoupleInviteModal
+        isOpen={isInviteModalOpen}
+        onClose={handleCloseInviteModal}
       />
     </div>
   );

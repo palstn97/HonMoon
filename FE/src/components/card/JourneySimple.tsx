@@ -1,4 +1,3 @@
-// FE/src/components/card/JourneySimple.tsx
 interface JourneySimpleProps {
   title?: string;
   subtitle?: string;
@@ -28,17 +27,17 @@ export default function JourneySimple(
   // 인덱스별 색상 (제공된 디자인에 맞게)
   const getIndexColor = (index: number) => {
     const colors = [
-      'bg-yellow-400',
-      'bg-yellow-400',
-      'bg-orange-400',
-      'bg-gray-400',
-      'bg-gray-400',
-      'bg-gray-400',
-      'bg-gray-400',
-      'bg-gray-400',
-      'bg-gray-400',
+      '#fbbf24', // bg-yellow-400
+      '#fbbf24', // bg-yellow-400
+      '#fb923c', // bg-orange-400
+      '#9ca3af', // bg-gray-400
+      '#9ca3af', // bg-gray-400
+      '#9ca3af', // bg-gray-400
+      '#9ca3af', // bg-gray-400
+      '#9ca3af', // bg-gray-400
+      '#9ca3af', // bg-gray-400
     ];
-    return colors[index] || 'bg-gray-400';
+    return colors[index] || '#9ca3af';
   };
 
   // 테마별 배경색 (원본 디자인 유지하되 조금 더 밝게)
@@ -91,14 +90,18 @@ export default function JourneySimple(
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: '16px' }}>
         {/* 인덱스 번호 원 */}
         <div
-          className={`${getIndexColor(
-            index,
-          )} rounded-full flex items-center justify-center text-white font-bold`}
           style={{
             width: '32px',
             height: '32px',
             fontSize: '14px',
             flexShrink: 0,
+            backgroundColor: getIndexColor(index),
+            borderRadius: '50%',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            color: 'white',
+            fontWeight: 'bold',
           }}
         >
           {index + 1}

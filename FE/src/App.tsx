@@ -4,7 +4,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import MainLayout from './layouts/MainLayout';
 import Home from './pages/home';
 import Budget from './pages/budget';
-import Couple from './pages/couple';
+import Couple from './pages/Couple/couple';
 
 function App() {
   return (

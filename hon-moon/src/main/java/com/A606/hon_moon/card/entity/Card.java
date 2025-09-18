@@ -1,5 +1,6 @@
 package com.A606.hon_moon.card.entity;
 
+import com.A606.hon_moon.user.entity.Couple;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -18,7 +19,9 @@ public class Card {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private Long coupleId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "couple_id", nullable = false)
+    private Couple couple;
 
     @Column(length = 100, nullable = false)
     private String cardNo;

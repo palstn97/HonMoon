@@ -5,6 +5,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
@@ -39,6 +42,8 @@ public class APIUtil {
         String date = now.format(DateTimeFormatter.ofPattern("yyyyMMdd"));
         String time = now.format(DateTimeFormatter.ofPattern("HHmmss"));
         String uniqueNo = date + time+"000000";
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String userKey = ((UserDetails)authentication.getPrincipal()).getUsername();
 
         Map<String, Object> header = new HashMap<>();
         header.put("apiName", apiName);
@@ -49,6 +54,7 @@ public class APIUtil {
         header.put("apiServiceCode", apiName);
         header.put("institutionTransactionUniqueNo", uniqueNo);
         header.put("apiKey", apiKey);
+        header.put("userKey", userKey);
 
         return header;
     }

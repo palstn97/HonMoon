@@ -84,7 +84,7 @@ const useSignup = (): UseSignupReturn => {
   return { signup, submitting, error, setError };
 };
 
-export const SignupForm: React.FC<SignupFormProps> = ({ defaultEmail, onSuccess, onLoginClick }) => {
+  const SignupForm: React.FC<SignupFormProps> = ({ defaultEmail, onSuccess, onLoginClick }) => {
   const { signup, submitting, error: globalError, setError } = useSignup();
 
   const [showPassword, setShowPassword] = useState(false);
@@ -485,3 +485,5 @@ function CheckRow({ id, label, checked, onChange, error }: CheckRowProps) {
     </div>
   );
 }
+
+export default SignupForm;

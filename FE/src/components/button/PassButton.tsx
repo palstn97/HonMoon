@@ -24,7 +24,7 @@ const PassButton: React.FC<PassButtonProps> = ({
         maxWidth: fullWidth ? '400px' : '48px',
         height: fullWidth ? 'auto' : '48px',
         padding: fullWidth ? '1.2rem 2rem' : '0',
-        borderRadius: fullWidth ? '12px' : '50%',
+        borderRadius: '12px',
         background: disabled
           ? 'rgba(156, 163, 175, 0.5)'
           : 'linear-gradient(135deg, rgba(218, 165, 32, 0.9) 0%, rgba(184, 134, 11, 0.9) 100%)',

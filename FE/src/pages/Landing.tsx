@@ -1,23 +1,50 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { login } from '../services/auth.api';
 const Landing: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
   const navigate = useNavigate();
   const handleLogin = () => {
     setIsModalOpen(true); // 모달 열기
   };
 
   const handleClose = () => {
-    setIsModalOpen(false); // 모달 닫기
+    setIsModalOpen(false);
+    setEmail('');
+    setPassword('');
+    setError('');
   };
 
   const handleStartClick = () => {
     navigate('/checklist'); // 체크리스트 페이지로 이동
   };
 
-  const handleLoginSuccess = () => {
-    setIsModalOpen(false);
-    navigate('/home'); // 로그인 성공 시 홈으로 이동
+  const handleLoginSubmit = async () => {
+    if (!email || !password) {
+      setError('이메일과 비밀번호를 입력해주세요.');
+      return;
+    }
+
+    setIsLoading(true);
+    setError('');
+
+    try {
+      const response = await login({ email, password });
+      localStorage.setItem('authToken', response.token);
+      localStorage.setItem('userId', response.userId);
+      setIsModalOpen(false);
+      navigate('/home');
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : '로그인 중 오류가 발생했습니다.',
+      );
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -40,6 +67,26 @@ const Landing: React.FC = () => {
           textAlign: 'center',
         }}
       >
+        {/* 상단 중앙 로고 */}
+        <div
+          style={{
+            position: 'absolute',
+            top: '2rem',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            zIndex: 3,
+          }}
+        >
+          <img
+            src="/logo_2.png"
+            alt="Honmoon Wedding Logo"
+            style={{
+              height: '100px',
+              filter: 'drop-shadow(2px 2px 4px rgba(0,0,0,0.5))',
+            }}
+          />
+        </div>
+
         {/* 로그인 버튼 - 우상단 */}
         <button
           onClick={handleLogin}
@@ -84,27 +131,38 @@ const Landing: React.FC = () => {
         >
           <h1
             style={{
-              fontSize: '4rem',
+              fontSize: '3.5rem',
               fontWeight: 300,
               letterSpacing: '4px',
               marginBottom: '2rem',
               textShadow: '2px 2px 4px rgba(0,0,0,0.5)',
               lineHeight: '1.2',
+              opacity: 0.8,
+              color: '#FAEBD7',
             }}
           >
-            HAPPY WEDDING
+            <span
+              style={{
+                fontFamily: 'Champignon',
+                fontSize: '7rem',
+                marginRight: '4px',
+              }}
+            >
+              H
+            </span>
+            <span style={{ fontFamily: 'Derivia' }}>ONMOON WEDDING</span>
           </h1>
 
           <button
             onClick={handleStartClick}
             style={{
               padding: '12px 32px',
-              border: '2px solid white',
+
               background: 'transparent',
               color: 'white',
-              fontSize: '16px',
+              fontSize: '18px',
               cursor: 'pointer',
-              borderRadius: '4px',
+              borderRadius: '8px',
               transition: 'all 0.3s ease',
               fontWeight: '500',
               letterSpacing: '1px',
@@ -172,9 +230,27 @@ const Landing: React.FC = () => {
               >
                 로그인
               </h2>
+              {error && (
+                <div
+                  style={{
+                    marginBottom: '1rem',
+                    padding: '12px',
+                    backgroundColor: 'rgba(239, 68, 68, 0.2)',
+                    border: '1px solid rgba(239, 68, 68, 0.5)',
+                    borderRadius: '8px',
+                    color: 'white',
+                    fontSize: '14px',
+                    textAlign: 'center',
+                  }}
+                >
+                  {error}
+                </div>
+              )}
               <input
-                type="text"
+                type="email"
                 placeholder="이메일"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 style={{
                   width: '100%',
                   padding: '16px',
@@ -208,6 +284,8 @@ const Landing: React.FC = () => {
               <input
                 type="password"
                 placeholder="비밀번호"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 style={{
                   width: '100%',
                   padding: '16px',
@@ -237,42 +315,55 @@ const Landing: React.FC = () => {
                   (e.target as HTMLInputElement).style.transform =
                     'translateY(0)';
                 }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !isLoading) {
+                    handleLoginSubmit();
+                  }
+                }}
               />
               <button
-                onClick={handleLoginSuccess}
+                onClick={handleLoginSubmit}
+                disabled={isLoading}
                 style={{
                   width: '100%',
                   padding: '16px',
                   border: '1px solid rgba(255, 255, 255, 0.4)',
                   borderRadius: '12px',
-                  background: 'rgba(255, 255, 255, 0.2)',
+                  background: isLoading
+                    ? 'rgba(255, 255, 255, 0.1)'
+                    : 'rgba(255, 255, 255, 0.2)',
                   backdropFilter: 'blur(10px)',
                   color: 'white',
-                  cursor: 'pointer',
+                  cursor: isLoading ? 'not-allowed' : 'pointer',
                   marginBottom: '1rem',
                   fontSize: '16px',
                   fontWeight: '500',
                   transition: 'all 0.3s ease',
                   boxShadow: '0 4px 20px rgba(255, 255, 255, 0.1)',
+                  opacity: isLoading ? 0.7 : 1,
                 }}
                 onMouseOver={(e) => {
-                  (e.target as HTMLButtonElement).style.background =
-                    'rgba(255, 255, 255, 0.3)';
-                  (e.target as HTMLButtonElement).style.transform =
-                    'translateY(-2px)';
-                  (e.target as HTMLButtonElement).style.boxShadow =
-                    '0 6px 25px rgba(255, 255, 255, 0.2)';
+                  if (!isLoading) {
+                    (e.target as HTMLButtonElement).style.background =
+                      'rgba(255, 255, 255, 0.3)';
+                    (e.target as HTMLButtonElement).style.transform =
+                      'translateY(-2px)';
+                    (e.target as HTMLButtonElement).style.boxShadow =
+                      '0 6px 25px rgba(255, 255, 255, 0.2)';
+                  }
                 }}
                 onMouseOut={(e) => {
-                  (e.target as HTMLButtonElement).style.background =
-                    'rgba(255, 255, 255, 0.2)';
-                  (e.target as HTMLButtonElement).style.transform =
-                    'translateY(0)';
-                  (e.target as HTMLButtonElement).style.boxShadow =
-                    '0 4px 20px rgba(255, 255, 255, 0.1)';
+                  if (!isLoading) {
+                    (e.target as HTMLButtonElement).style.background =
+                      'rgba(255, 255, 255, 0.2)';
+                    (e.target as HTMLButtonElement).style.transform =
+                      'translateY(0)';
+                    (e.target as HTMLButtonElement).style.boxShadow =
+                      '0 4px 20px rgba(255, 255, 255, 0.1)';
+                  }
                 }}
               >
-                로그인
+                {isLoading ? '로그인 중...' : '로그인'}
               </button>
               <button
                 onClick={handleClose}

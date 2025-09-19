@@ -47,6 +47,11 @@ const Landing: React.FC = () => {
     }
   };
 
+  const handleLoginSuccess = () => {
+    setIsModalOpen(false);
+    navigate('/home'); // 로그인 성공 시 홈으로 이동
+  };
+
   return (
     <div style={{ fontFamily: 'Georgia, serif', overflowX: 'hidden' }}>
       {/* 메인 섹션 - 배경 이미지와 오버레이 */}

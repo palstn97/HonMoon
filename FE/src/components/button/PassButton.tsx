@@ -1,32 +1,63 @@
-import { ArrowRight } from "lucide-react";
+import React from 'react';
 
-type PassButtonProps = {
-  onClick?: () => void;
-};
+interface PassButtonProps {
+  onClick: () => void;
+  disabled?: boolean;
+  children: React.ReactNode;
+  fullWidth?: boolean; // 긴 버튼인지 여부
+}
 
-const PassButton = ({ onClick }: PassButtonProps) => {
+const PassButton: React.FC<PassButtonProps> = ({
+  onClick,
+  disabled = false,
+  children,
+  fullWidth = false,
+}) => {
   return (
-    <div
-      className="relative cursor-pointer"
+    <button
       onClick={onClick}
+      disabled={disabled}
       style={{
-        width: "60px",
-        height: "60px",
+        position: fullWidth ? 'relative' : 'static',
+        zIndex: 1,
+        width: fullWidth ? '100%' : '48px',
+        maxWidth: fullWidth ? '400px' : '48px',
+        height: fullWidth ? 'auto' : '48px',
+        padding: fullWidth ? '1.2rem 2rem' : '0',
+        borderRadius: fullWidth ? '12px' : '50%',
+        background: disabled
+          ? 'rgba(156, 163, 175, 0.5)'
+          : 'linear-gradient(135deg, rgba(218, 165, 32, 0.9) 0%, rgba(184, 134, 11, 0.9) 100%)',
+        color: 'white',
+        border: disabled
+          ? '1px solid rgba(156, 163, 175, 0.3)'
+          : '1px solid rgba(218, 165, 32, 0.3)',
+        fontSize: fullWidth ? '1.1rem' : '20px',
+        fontWeight: fullWidth ? '500' : '400',
+        cursor: disabled ? 'not-allowed' : 'pointer',
+        fontFamily: 'Georgia, serif',
+        boxShadow: disabled
+          ? '0 4px 12px rgba(156, 163, 175, 0.2)'
+          : '0 8px 25px rgba(218, 165, 32, 0.3)',
+        transition: 'all 0.3s ease',
+      }}
+      onMouseEnter={(e) => {
+        if (!disabled) {
+          e.currentTarget.style.transform = 'translateY(-2px)';
+          e.currentTarget.style.background =
+            'linear-gradient(135deg, rgba(218, 165, 32, 1) 0%, rgba(184, 134, 11, 1) 100%)';
+        }
+      }}
+      onMouseLeave={(e) => {
+        if (!disabled) {
+          e.currentTarget.style.transform = 'translateY(0)';
+          e.currentTarget.style.background =
+            'linear-gradient(135deg, rgba(218, 165, 32, 0.9) 0%, rgba(184, 134, 11, 0.9) 100%)';
+        }
       }}
     >
-      <div
-        className="absolute rounded-full flex items-center justify-center"
-        style={{
-          width: "60px",
-          height: "60px",
-          backgroundColor: "#6366f1",
-          top: "0px",
-          left: "0px",
-        }}
-      >
-        <ArrowRight size={24} color="white" strokeWidth={2} />
-      </div>
-    </div>
+      {children}
+    </button>
   );
 };
 

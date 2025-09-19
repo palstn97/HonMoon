@@ -1,4 +1,5 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft } from 'lucide-react';
+import PassButton from './PassButton';
 
 type BackButtonProps = {
   onClick?: () => void;
@@ -6,27 +7,9 @@ type BackButtonProps = {
 
 const BackButton = ({ onClick }: BackButtonProps) => {
   return (
-    <div
-      className="relative cursor-pointer"
-      onClick={onClick}
-      style={{
-        width: "60px",
-        height: "60px",
-      }}
-    >
-      <div
-        className="absolute rounded-full flex items-center justify-center"
-        style={{
-          width: "60px",
-          height: "60px",
-          backgroundColor: "#475569",
-          top: "0px",
-          left: "0px",
-        }}
-      >
-        <ArrowLeft size={24} color="white" strokeWidth={2} />
-      </div>
-    </div>
+    <PassButton onClick={onClick}>
+      <ArrowLeft size={20} />
+    </PassButton>
   );
 };
 

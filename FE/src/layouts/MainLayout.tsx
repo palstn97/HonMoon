@@ -1,18 +1,20 @@
-import { type ReactNode, useState } from "react";
-import Header from "../components/common/Header";
-import Footer from "../components/common/Footer";
-import { useAuth } from "../contexts/AuthContext";
-import LoginForm from "../components/auth/LoginForm";
-import SignupForm from "../components/auth/SignupForm";
-import WeddingChecklistCard from "../components/wedding/WeddingChecklistCard";
+import { type ReactNode, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import Header from '../components/common/Header';
+import Footer from '../components/common/Footer';
+import { useAuth } from '../contexts/AuthContext';
+import LoginForm from '../components/auth/LoginForm';
+import SignupForm from '../components/auth/SignupForm';
+import WeddingChecklistCard from '../components/wedding/WeddingChecklistCard';
 
 type Props = {
   children: ReactNode;
 };
-
+const isSignupMode = location.pathname.startsWith('/signup');
 export default function MainLayout({ children }: Props) {
-  const { isLoggedIn, user, login, logout, signup } = useAuth();
-  const [theme, setTheme] = useState<"bright" | "dark" | "outdoor">("bright");
+  const location = useLocation();
+  const { isLoggedIn, user, login, logout } = useAuth();
+  const [theme, setTheme] = useState<'bright' | 'dark' | 'outdoor'>('bright');
   const [showLoginForm, setShowLoginForm] = useState(false);
   const [showSignupForm, setShowSignupForm] = useState(false);
   const [showChecklistCard, setShowChecklistCard] = useState(false);
@@ -38,40 +40,35 @@ export default function MainLayout({ children }: Props) {
     setShowChecklistCard(true);
   };
 
-  const handleSignup = async (userData: any) => {
-    try {
-      await signup(userData);
-      setShowSignupForm(false);
-      setShowChecklistCard(false);
-    } catch (error) {
-      console.error('Signup failed:', error);
-    }
-  };
-
   const handleChecklistComplete = (selectedItems: string[]) => {
     console.log('Selected items:', selectedItems);
     setShowChecklistCard(false);
     setShowSignupForm(true);
   };
 
+  const isLandingPage = location.pathname === '/';
+
   return (
     <div className="min-h-screen flex flex-col bg-white">
-      <Header
-        isLoggedIn={isLoggedIn}
-        userName={isLoggedIn && user ? user.name : undefined}
-        profileImgUrl={isLoggedIn ? "" : undefined}
-        currentTheme={theme}
-        onChangeTheme={setTheme}
-        onLoginClick={handleLoginClick}
-        onSignupClick={handleSignupClick}
-        onLogout={handleLogout}
-      />
-      <main className="flex-1">
-          {children}
-      </main>
-      <div>
-        <Footer />
-      </div>
+      {!isLandingPage && (
+        <Header
+          isLoggedIn={isLoggedIn}
+          userName={isLoggedIn && user ? user.name : undefined}
+          profileImgUrl={isLoggedIn ? '' : undefined}
+          currentTheme={theme}
+          onChangeTheme={setTheme}
+          onLoginClick={handleLoginClick}
+          onSignupClick={handleSignupClick}
+          onLogout={handleLogout}
+          isSignupMode={isSignupMode}
+        />
+      )}
+      <main className="flex-1 pt-24">{children}</main>
+      {!isLandingPage && (
+        <div>
+          <Footer />
+        </div>
+      )}
 
       {showLoginForm && (
         <LoginForm

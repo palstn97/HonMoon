@@ -1,5 +1,30 @@
+/* index.css */
 @import './assets/colors.css';
-@import "tailwindcss";
+@import 'tailwindcss';
+
+/* Champignon */
+@font-face {
+  font-family: 'Champignon';
+  src: url('/fonts/Champignon.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+/* Champignon Alt Swash */
+@font-face {
+  font-family: 'ChampignonAlt';
+  src: url('/fonts/champignonaltswash.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+/* Derivia */
+@font-face {
+  font-family: 'Derivia';
+  src: url('/fonts/Derivia-Regular.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+}
 
 /* 기본 스타일 */
 * {

@@ -1,5 +1,5 @@
 // src/App.tsx
-import './App.css';
+// import './App.css';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import MainLayout from './layouts/MainLayout';
 import Home from './pages/home';
@@ -11,13 +11,13 @@ function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <MainLayout>
           <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/budget" element={<Budget />} />
-            <Route path="/vendors" element={<Vendors />} />
+            <Route element={<MainLayout />}>
+              <Route path="/" element={<Home />} />
+              <Route path="/budget" element={<Budget />} />
+              <Route path="/vendors" element={<Vendors />} />
+            </Route>
           </Routes>
-        </MainLayout>
       </BrowserRouter>
     </AuthProvider>
   );

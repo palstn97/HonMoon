@@ -1,4 +1,5 @@
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
+import { Outlet } from "react-router-dom";
 import Header from "../components/common/Header";
 import Footer from "../components/common/Footer";
 import { useAuth } from "../contexts/AuthContext";
@@ -6,11 +7,7 @@ import LoginForm from "../components/auth/LoginForm";
 import SignupForm from "../components/auth/SignupForm";
 import WeddingChecklistCard from "../components/wedding/WeddingChecklistCard";
 
-type Props = {
-  children: ReactNode;
-};
-
-export default function MainLayout({ children }: Props) {
+export default function MainLayout() {
   const { isLoggedIn, user, login, logout, signup } = useAuth();
   const [theme, setTheme] = useState<"bright" | "dark" | "outdoor">("bright");
   const [showLoginForm, setShowLoginForm] = useState(false);
@@ -66,9 +63,11 @@ export default function MainLayout({ children }: Props) {
         onSignupClick={handleSignupClick}
         onLogout={handleLogout}
       />
-      <main className="flex-1">
-          {children}
+      
+      <main>
+        <Outlet />
       </main>
+
       <div>
         <Footer />
       </div>

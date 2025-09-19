@@ -67,25 +67,6 @@ const Landing: React.FC = () => {
           textAlign: 'center',
         }}
       >
-        {/* 상단 중앙 로고 */}
-        <div
-          style={{
-            position: 'absolute',
-            top: '2rem',
-            left: '50%',
-            transform: 'translateX(-50%)',
-            zIndex: 3,
-          }}
-        >
-          <img
-            src="/logo_2.png"
-            alt="Honmoon Wedding Logo"
-            style={{
-              height: '100px',
-              filter: 'drop-shadow(2px 2px 4px rgba(0,0,0,0.5))',
-            }}
-          />
-        </div>
 
         {/* 로그인 버튼 - 우상단 */}
         <button
@@ -129,29 +110,34 @@ const Landing: React.FC = () => {
             zIndex: 2,
           }}
         >
-          <h1
+          <p
             style={{
-              fontSize: '3.5rem',
+              fontSize: '1.8rem',
               fontWeight: 300,
-              letterSpacing: '4px',
-              marginBottom: '2rem',
+              letterSpacing: '2px',
+              marginBottom: '1rem',
               textShadow: '2px 2px 4px rgba(0,0,0,0.5)',
-              lineHeight: '1.2',
-              opacity: 0.8,
+              lineHeight: '1.4',
+              opacity: 0.9,
               color: '#FAEBD7',
             }}
           >
-            <span
-              style={{
-                fontFamily: 'Champignon',
-                fontSize: '7rem',
-                marginRight: '4px',
-              }}
-            >
-              H
-            </span>
-            <span style={{ fontFamily: 'Derivia' }}>ONMOON WEDDING</span>
-          </h1>
+            웨딩 플래닝 전문가가 제공하는 가이드
+          </p>
+          <p
+            style={{
+              fontSize: '1.2rem',
+              fontWeight: 300,
+              letterSpacing: '1px',
+              marginBottom: '2rem',
+              textShadow: '1px 1px 3px rgba(0,0,0,0.5)',
+              lineHeight: '1.5',
+              opacity: 0.8,
+              color: '#F5F5DC',
+            }}
+          >
+            스마트하고 체계적인 결혼 준비를 시작하세요
+          </p>
 
           <button
             onClick={handleStartClick}

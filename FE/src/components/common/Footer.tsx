@@ -11,8 +11,20 @@ const Footer = () => {
     <footer className="bg-[var(--color-neutral-100)]">
       <div className="max-w-7xl mx-auto py-10 px-4 sm:px-6 lg:px-8">
 
-        <div className="w-full max-w-screen-lg mx-auto flex justify-around items-start gap-10">
-          <img src="/logo.png" alt="혼문 로고" className="w-10 h-10" />
+        {/* 로고와 브랜드 섹션 */}
+        <div className="w-full max-w-screen-lg mx-auto flex justify-center items-center mb-8">
+          <div className="text-center">
+            <img src="/logo_2.png" alt="혼문 로고" className="w-20 h-20 mx-auto mb-4" />
+            <h2 className="text-3xl font-light tracking-wide mb-2" style={{
+              fontFamily: 'Georgia, serif',
+              color: '#8B4513'
+            }}>
+              <span style={{ fontFamily: 'Champignon', fontSize: '2.5rem' }}>H</span>
+              <span style={{ fontFamily: 'Derivia' }}>ONMOON WEDDING</span>
+            </h2>
+            <p className="text-lg text-gray-700 mb-1">웨딩 플래닝 전문가가 제공하는 가이드</p>
+            <p className="text-base text-gray-600">스마트하고 체계적인 결혼 준비를 시작하세요</p>
+          </div>
         </div>
 
         <div className="w-full max-w-screen-lg mx-auto flex justify-around items-start gap-10">

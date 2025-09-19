@@ -198,7 +198,7 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
     <div
       style={{
         minHeight: '100vh',
-        background: `linear-gradient(135deg, rgba(250, 235, 215, 0.3) 0%, rgba(255, 228, 196, 0.2) 50%, rgba(245, 245, 220, 0.3) 100%), url('/coupleImg/couple_img_5.jpg')`,
+        background: `linear-gradient(135deg, rgba(250, 235, 215, 0.3) 0%, rgba(255, 228, 196, 0.2) 50%, rgba(245, 245, 220, 0.3) 100%), url('/coupleImg/couple_img_2.jpg')`,
         backgroundSize: 'cover',
         backgroundPosition: 'center center',
         backgroundAttachment: 'fixed',
@@ -509,42 +509,7 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
             gap: '0.75rem',
             marginBottom: '1rem',
           }}
-        >
-          <div
-            style={{
-              width: '32px',
-              height: '32px',
-              borderRadius: '8px',
-              overflow: 'hidden',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              background: 'rgba(255, 255, 255, 0.9)',
-              backdropFilter: 'blur(10px)',
-              border: '1px solid rgba(218, 165, 32, 0.2)',
-              boxShadow: '0 4px 12px rgba(218, 165, 32, 0.1)',
-            }}
-          >
-            <img
-              src="/logo_2.png"
-              alt="혼문 로고"
-              style={{
-                width: '100%',
-                height: '100%',
-                objectFit: 'contain',
-              }}
-            />
-          </div>
-          <span style={{ fontWeight: '500', fontSize: '1rem' }}>
-            HONMOON WEDDING
-          </span>
-        </div>
-
-        <p style={{ lineHeight: '1.6', margin: '0' }}>
-          웨딩 플래닝 전문가가 제공하는 가이드
-          <br />
-          스마트하고 체계적인 결혼 준비를 시작하세요
-        </p>
+        ></div>
       </div>
     </div>
   );

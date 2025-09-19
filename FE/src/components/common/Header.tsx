@@ -88,15 +88,15 @@ export default function Header({
 
   return (
     <header className="w-full fixed top-0 left-0 z-50" style={headerStyle}>
-      <div className="w-full h-20">
-        <div className="max-w-[1440px] mx-auto px-6 md:px-20 h-full flex items-center">
-          <div className="w-full max-w-[1280px] px-2 md:px-6 py-4">
-            <div className="w-full h-16 inline-flex justify-between items-center">
+      <div className="w-full h-24">
+        <div className="w-full mx-auto px-6 md:px-20 h-full flex items-center justify-center">
+          <div className="w-full  px-2 md:px-6 py-6">
+            <div className="w-full h-16 flex justify-between items-center">
               {/* 로고 섹션 */}
               <div className="flex items-center gap-3">
                 <a href="/" className="flex items-center">
                   <img
-                    className="w-12 h-12 md:w-16 md:h-16 transition-all duration-300"
+                    className="w-12 h-12 md:w-16 md:h-16 transition-all duration-300 pl-2"
                     src={transparent ? '/logo_2.png' : '/logo.png'}
                     alt="혼문 로고"
                     style={{
@@ -118,9 +118,7 @@ export default function Header({
                           ? '0 1px 2px rgba(139, 69, 19, 0.1)'
                           : 'none',
                     }}
-                  >
-                    HONMOON WEDDING
-                  </span>
+                  ></span>
                 )}
               </div>
 

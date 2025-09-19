@@ -1,4 +1,5 @@
 // src/components/selection/StoresLists.tsx
+// CSS Modules와 함께 사용하려면 StoresLists.module.css 파일이 필요합니다
 
 interface Category {
   id: string;
@@ -23,20 +24,24 @@ export default function StoresLists({
 }: StoresListsProps) {
   
   const CategoryItem = ({ category, isSelected }: { category: Category; isSelected: boolean }) => {
-    const baseClasses = "flex items-center justify-between px-4 py-3 cursor-pointer transition-all duration-200 rounded-lg";
-    const selectedClasses = isSelected 
-      ? "bg-yellow-200" 
-      : "hover:bg-gray-50";
-    
     return (
       <div
-        className={`${baseClasses} ${selectedClasses}`}
+        className={`
+          flex items-center justify-between cursor-pointer transition-all duration-200 
+          border border-gray-200 rounded-lg hover:bg-gray-50
+          ${isSelected ? 'bg-yellow-200' : 'bg-white'}
+        `}
+        style={{ 
+          padding: '12px 16px',
+          marginBottom: '8px',
+          minHeight: '44px'
+        }}
         onClick={() => onCategoryClick(category.id, category)}
       >
-        <span className="font-medium text-gray-700">
+        <span className="text-sm text-gray-800">
           {category.name}
         </span>
-        <span className="text-sm text-gray-500">
+        <span className="text-sm text-gray-600">
           {category.vendorCount}
         </span>
       </div>
@@ -44,13 +49,20 @@ export default function StoresLists({
   };
 
   return (
-    <div className={`bg-white rounded-lg border border-gray-200 ${className}`}>
-      <div className="p-4 border-b border-gray-100">
-        <h2 className="text-lg font-semibold text-gray-800">{title}</h2>
+    <div 
+      className={`bg-white rounded-lg border border-gray-200 shadow-sm ${className}`}
+      style={{ width: '220px' }}
+    >
+      {/* Header */}
+      <div className="border-b border-gray-100" style={{ padding: '12px 16px' }}>
+        <h2 className="text-sm font-medium text-gray-900" style={{ margin: 0 }}>
+          {title}
+        </h2>
       </div>
       
-      <div className="p-4 space-y-2">
-        {categories.map(category => (
+      {/* Categories List */}
+      <div style={{ padding: '16px' }}>
+        {categories.map((category) => (
           <CategoryItem
             key={category.id}
             category={category}
@@ -60,11 +72,10 @@ export default function StoresLists({
         
         {categories.length === 0 && (
           <div className="text-center py-8 text-gray-500">
-            <p>선택된 카테고리가 없습니다.</p>
+            <p className="text-sm">선택된 카테고리가 없습니다.</p>
           </div>
         )}
       </div>
     </div>
   );
 }
-// 테일윈드가 먹혔으면 좋겠다

@@ -14,6 +14,8 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -76,6 +78,40 @@ public class InviteService {
 
         redisTemplate.delete("invite:" + code); // Redis에서 코드 제거
 
+        // 임의 계좌 및 카드 3개 생성
+        this.createAccountCard(userKey);
+
         return jwtUtil.generateToken(receiver); // receiver만 JWT 재발급하고 리턴
+    }
+
+    // 임의 계좌 및 카드 3개 생성하는 메서드
+    public void createAccountCard(String userKey) {
+        Map<String,Object> payload = new HashMap<>();
+        Map<String,Object> payload2 = new HashMap<>();
+        Map<String,Object> res = null;
+        String url = "demandDeposit/createDemandDepositAccount";
+        String url2 = "creditCard/createCreditCard";
+
+        payload.put("accountTypeUniqueNo", "003-1-90d904ff4d4e47");
+        res = apiUtil.post(url, payload, userKey);
+        payload2.put("cardUniqueNo","1006-20a9d490fd744cf");
+        payload2.put("withdrawalAccountNo",String.valueOf(res.get("accountNo")));
+        payload2.put("withdrawalDate",1);
+        apiUtil.post(url2, payload2, userKey);
+
+        payload.put("accountTypeUniqueNo", "001-1-c193b643743644");
+        res = apiUtil.post(url, payload, userKey);
+        payload2.put("cardUniqueNo","1005-234b346cdc1c476");
+        payload2.put("withdrawalAccountNo",String.valueOf(res.get("accountNo")));
+        payload2.put("withdrawalDate",1);
+        apiUtil.post(url2, payload2, userKey);
+
+        payload.put("accountTypeUniqueNo", "004-1-7f79597a2c594e");
+        res = apiUtil.post(url, payload, userKey);
+        payload2.put("cardUniqueNo","1001-53ad125730ed482");
+        payload2.put("withdrawalAccountNo",String.valueOf(res.get("accountNo")));
+        payload2.put("withdrawalDate",1);
+        apiUtil.post(url2, payload2, userKey);
+
     }
 }

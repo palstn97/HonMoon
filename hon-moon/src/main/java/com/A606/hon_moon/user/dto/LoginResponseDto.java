@@ -8,7 +8,6 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 public class LoginResponseDto {
-    private Long id;
     private String email;
     private Long coupleId;
 }

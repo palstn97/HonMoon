@@ -49,13 +49,27 @@ public class APIUtil {
         header.put("apiServiceCode", apiName);
         header.put("institutionTransactionUniqueNo", uniqueNo);
         header.put("apiKey", apiKey);
+        return header;
+    }
 
+    private Map<String, Object> buildCommonHeader(String path, String userKey) {
+        Map<String, Object> header = buildCommonHeader(path);
+        header.put("userKey", userKey);
         return header;
     }
 
     public <T> Map<String, Object> post(String path, Map<String,Object> payload) {
-
         payload.put("Header", buildCommonHeader("edu/"+path));
+        HttpEntity<Map<String, Object>> entity = new HttpEntity<>(payload, commonHeaders());
+        try {
+            return getResponseMap(restTemplate.postForEntity(BASE_URL + path, entity, String.class));
+        } catch (HttpClientErrorException e) {
+            return getErrorMap(e);
+        }
+    }
+
+    public <T> Map<String, Object> post(String path, Map<String,Object> payload, String userKey) {
+        payload.put("Header", buildCommonHeader("edu/"+path, userKey));
         HttpEntity<Map<String, Object>> entity = new HttpEntity<>(payload, commonHeaders());
         try {
             return getResponseMap(restTemplate.postForEntity(BASE_URL + path, entity, String.class));

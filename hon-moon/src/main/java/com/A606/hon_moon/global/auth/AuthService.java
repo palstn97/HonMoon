@@ -52,7 +52,7 @@ public class AuthService {
         // TODO: (선택 사항) Refresh Token을 DB나 Redis에 저장하여 재발급 로직에 활용할 수 있습니다.
 
         // 6. 생성된 토큰들을 담아 반환
-        return new LoginResult(accessToken, refreshToken, userDetails.getId(), email, userDetails.getCoupleId());
+        return new LoginResult(accessToken, refreshToken, userDetails.getCoupleId(), email);
     }
 
     /**
@@ -60,5 +60,5 @@ public class AuthService {
      * 이 레코드는 AuthService 내에서만 사용되므로 내부 클래스로 선언합니다.
      */
 //    public record LoginResult(String accessToken, String refreshToken, String email, Long coupleId) {}
-    public record LoginResult(String accessToken, String refreshToken, Long id, String email, Long coupleId) {}
+    public record LoginResult(String accessToken, String refreshToken, Long coupleId, String email) {}
 }

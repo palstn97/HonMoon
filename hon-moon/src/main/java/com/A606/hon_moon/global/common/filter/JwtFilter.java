@@ -30,21 +30,35 @@ public class JwtFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
         final String authHeader = request.getHeader("Authorization");
-        String email = null;
-        String token = null;
-        if (authHeader != null && authHeader.startsWith("Bearer ")) {
-            token = authHeader.substring(7);
-            email = jwtUtil.getEmail(token);
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            filterChain.doFilter(request, response);
+            return;
         }
 
-        if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-            CustomUserDetails userDetails = (CustomUserDetails) userDetailsService.loadUserByUsername(email);
+        final String token = authHeader.substring(7);
+        String coupleIdStr;
+
+        try {//만료되거나 변조된 토큰이면 예외 발생해서 바로 터질 수 있으므로 try-catch
+            if (!jwtUtil.validateToken(token)) {
+                filterChain.doFilter(request, response);
+                return;
+            }
+            coupleIdStr = jwtUtil.getUsernameFromToken(token);
+        } catch (Exception e) {
+            logger.warn("JWT 토큰 검증 실패: "+e.getMessage());
+            filterChain.doFilter(request, response);
+            return;
+        }
+
+        if (coupleIdStr != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+            // 토큰이 유효할 때만 UserDetails 조회
+            CustomUserDetails userDetails = (CustomUserDetails) userDetailsService.loadUserByUsername(coupleIdStr);
 
             if (jwtUtil.validateToken(token)) {
                 UsernamePasswordAuthenticationToken authToken =
                         new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
 
-                // request info 설정 (IP, sessionId 등)
+                // JWT로 인증 성공한 authToken에 request 관련 부가 정보(IP, session 등) 담는다(누가 어떤 IP에서, 어떤 세션으로 요청했는지 인증에 추가 정보를 남김)
                 authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
 
                 SecurityContextHolder.getContext().setAuthentication(authToken);

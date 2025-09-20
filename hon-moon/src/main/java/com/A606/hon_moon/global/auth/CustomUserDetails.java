@@ -15,9 +15,9 @@ public class CustomUserDetails implements UserDetails {
         this.user = user;
     }
 
-    public Long getId() {
-        return user.getId();
-    }
+//    public Long getId() {
+//        return user.getCouple() != null ? user.getCouple().getId() : null;
+//    }
 
     public Long getCoupleId() {
         return user.getCouple() != null ? user.getCouple().getId() : null;
@@ -32,7 +32,7 @@ public class CustomUserDetails implements UserDetails {
     public String getPassword() { return user.getPassword(); }
 
     @Override
-    public String getUsername() { return user.getEmail(); }
+    public String getUsername() { return String.valueOf(user.getCouple().getId()); }
 
     @Override
     public boolean isAccountNonExpired() { return true; }

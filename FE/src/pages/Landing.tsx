@@ -47,11 +47,6 @@ const Landing: React.FC = () => {
     }
   };
 
-  const handleLoginSuccess = () => {
-    setIsModalOpen(false);
-    navigate('/home'); // 로그인 성공 시 홈으로 이동
-  };
-
   return (
     <div style={{ fontFamily: 'Georgia, serif', overflowX: 'hidden' }}>
       {/* 메인 섹션 - 배경 이미지와 오버레이 */}
@@ -72,7 +67,6 @@ const Landing: React.FC = () => {
           textAlign: 'center',
         }}
       >
-
         {/* 로그인 버튼 - 우상단 */}
         <button
           onClick={handleLogin}
@@ -115,6 +109,28 @@ const Landing: React.FC = () => {
             zIndex: 2,
           }}
         >
+          <h1
+            style={{
+              fontSize: '4rem',
+              fontFamily: 'Champignon, cursive',
+              color: '#FAEBD7',
+              textShadow: '2px 2px 6px rgba(0,0,0,0.5)',
+              marginTop: '2rem',
+              marginBottom: '6rem',
+            }}
+          >
+            <span
+              style={{
+                fontFamily: 'Champignon, cursive',
+                fontSize: '6rem',
+                marginRight: '8px',
+              }}
+            >
+              H
+            </span>
+            <span style={{ fontFamily: 'Derivia, cursive' }}>ONMOON</span>
+          </h1>
+
           <p
             style={{
               fontSize: '1.8rem',

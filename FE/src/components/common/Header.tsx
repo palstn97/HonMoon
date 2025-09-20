@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState, type JSX } from 'react';
-import { Sun, Moon, Cloud, LogOut } from 'lucide-react';
+import { Sun, Moon, Cloud, LogOut, Menu, X } from 'lucide-react';
 
 export type ThemeKey = 'bright' | 'dark' | 'outdoor';
 
 type Props = {
   isLoggedIn: boolean;
-  isSignupMode?: boolean;
   userName?: string;
   profileImgUrl?: string;
   currentTheme?: ThemeKey;
@@ -14,6 +13,7 @@ type Props = {
   onSignupClick?: () => void;
   onLogout?: () => void;
   transparent?: boolean;
+  isSignupMode?: boolean;
 };
 
 export default function Header({
@@ -28,8 +28,10 @@ export default function Header({
   const [themeOpen, setThemeOpen] = useState(false);
   const [, setUserOpen] = useState(false);
   const [scrollY, setScrollY] = useState(0);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const themeRef = useRef<HTMLDivElement>(null);
   const userRef = useRef<HTMLDivElement>(null);
+  const mobileMenuRef = useRef<HTMLDivElement>(null);
 
   // 스크롤 감지로 투명도 조절
   useEffect(() => {
@@ -46,6 +48,11 @@ export default function Header({
         setThemeOpen(false);
       if (userRef.current && !userRef.current.contains(e.target as Node))
         setUserOpen(false);
+      if (
+        mobileMenuRef.current &&
+        !mobileMenuRef.current.contains(e.target as Node)
+      )
+        setMobileMenuOpen(false);
     };
     document.addEventListener('mousedown', onDoc);
     return () => document.removeEventListener('mousedown', onDoc);
@@ -169,8 +176,29 @@ export default function Header({
 
               {/* 우측 버튼 영역 */}
               <div className="flex items-center gap-4">
+                {/* 모바일 햄버거 메뉴 버튼 */}
+                <button
+                  onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                  className="lg:hidden w-10 h-10 rounded-lg flex items-center justify-center transition-all duration-300"
+                  style={{
+                    background: transparent
+                      ? 'rgba(255, 255, 255, 0.2)'
+                      : 'rgba(0, 0, 0, 0.05)',
+                    backdropFilter: 'blur(10px)',
+                    border: transparent
+                      ? '1px solid rgba(218, 165, 32, 0.2)'
+                      : 'none',
+                  }}
+                >
+                  {mobileMenuOpen ? (
+                    <X size={20} style={{ color: textColor }} />
+                  ) : (
+                    <Menu size={20} style={{ color: textColor }} />
+                  )}
+                </button>
+
                 {isLoggedIn && (
-                  <div className="relative" ref={themeRef}>
+                  <div className="relative hidden lg:block" ref={themeRef}>
                     <button
                       onClick={() => setThemeOpen((v) => !v)}
                       className="w-10 h-10 md:w-12 md:h-12 rounded-2xl inline-flex justify-center items-center transition-all duration-300 hover:scale-110"
@@ -254,7 +282,7 @@ export default function Header({
                 {isLoggedIn ? (
                   <button
                     onClick={onLogout}
-                    className="flex items-center gap-2 px-4 py-2 md:px-6 md:py-3 rounded-xl text-sm md:text-base font-medium transition-all duration-300 hover:scale-105"
+                    className="hidden lg:flex items-center gap-2 px-4 py-2 md:px-6 md:py-3 rounded-xl text-sm md:text-base font-medium transition-all duration-300 hover:scale-105"
                     style={{
                       background: transparent
                         ? 'linear-gradient(135deg, rgba(218, 165, 32, 0.9) 0%, rgba(184, 134, 11, 0.9) 100%)'
@@ -298,7 +326,7 @@ export default function Header({
                 ) : isSignupMode ? (
                   <button
                     onClick={onLoginClick}
-                    className="px-4 py-2 md:px-6 md:py-3 rounded-xl text-sm md:text-base font-medium transition-all duration-300 hover:scale-105"
+                    className="hidden lg:block px-4 py-2 md:px-6 md:py-3 rounded-xl text-sm md:text-base font-medium transition-all duration-300 hover:scale-105"
                     style={{
                       background: transparent
                         ? 'rgba(255, 255, 255, 0.2)'
@@ -315,7 +343,7 @@ export default function Header({
                     로그인
                   </button>
                 ) : (
-                  <div className="flex gap-2 md:gap-3">
+                  <div className="hidden lg:flex gap-2 md:gap-3">
                     <button
                       onClick={onLoginClick}
                       className="px-4 py-2 md:px-6 md:py-3 rounded-xl text-sm md:text-base font-medium transition-all duration-300 hover:scale-105"
@@ -357,6 +385,149 @@ export default function Header({
           </div>
         </div>
       </div>
+
+      {/* 모바일 메뉴 패널 */}
+      {mobileMenuOpen && (
+        <div
+          ref={mobileMenuRef}
+          className="lg:hidden absolute top-full left-0 w-full z-40"
+          style={{
+            background: 'rgba(255, 255, 255, 0.95)',
+            backdropFilter: 'blur(20px)',
+            borderBottom: '1px solid rgba(218, 165, 32, 0.1)',
+            boxShadow: '0 8px 32px rgba(0, 0, 0, 0.1)',
+          }}
+        >
+          <div className="px-6 py-4">
+            <nav>
+              <ul className="flex flex-col gap-4">
+                {[
+                  { label: '홈', href: '/' },
+                  { label: '예산관리', href: '/budget' },
+                  { label: '업체관리', href: '/vendors' },
+                  { label: '커플관리', href: '/couple' },
+                  { label: '최종 선택', href: '/final' },
+                ].map((item) => (
+                  <li key={item.label}>
+                    <a
+                      href={item.href}
+                      className="block py-3 px-4 text-base font-medium rounded-lg transition-all duration-300"
+                      style={{
+                        color: textColor,
+                        fontFamily: 'Georgia, serif',
+                        letterSpacing: '0.5px',
+                        background: 'transparent',
+                      }}
+                      onMouseOver={(e) => {
+                        e.currentTarget.style.background =
+                          'rgba(218, 165, 32, 0.1)';
+                        e.currentTarget.style.color = hoverColor;
+                      }}
+                      onMouseOut={(e) => {
+                        e.currentTarget.style.background = 'transparent';
+                        e.currentTarget.style.color = textColor;
+                      }}
+                      onClick={() => setMobileMenuOpen(false)}
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            {/* 모바일에서 테마 선택과 로그인/로그아웃 버튼 */}
+            <div
+              className="mt-6 pt-4 border-t border-opacity-20"
+              style={{ borderColor: hoverColor }}
+            >
+              {isLoggedIn && (
+                <div className="mb-4">
+                  <p
+                    className="text-sm font-medium mb-3"
+                    style={{ color: textColor, fontFamily: 'Georgia, serif' }}
+                  >
+                    테마 선택
+                  </p>
+                  <div className="flex gap-2">
+                    {themes.map((t) => {
+                      const active = (currentTheme ?? 'bright') === t.key;
+                      return (
+                        <button
+                          key={t.key}
+                          onClick={() => {
+                            onChangeTheme?.(t.key);
+                            setMobileMenuOpen(false);
+                          }}
+                          className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-all duration-200 ${
+                            active
+                              ? 'bg-gradient-to-r from-yellow-50 to-orange-50'
+                              : 'hover:bg-gradient-to-r hover:from-yellow-50/50 hover:to-orange-50/50'
+                          }`}
+                          style={{
+                            color: active ? '#DAA520' : '#64748B',
+                            fontFamily: 'Georgia, serif',
+                          }}
+                        >
+                          <span
+                            className={
+                              active ? 'text-yellow-600' : 'text-gray-500'
+                            }
+                          >
+                            {t.icon}
+                          </span>
+                          {t.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              <div className="flex gap-3">
+                {isLoggedIn ? (
+                  <button
+                    onClick={() => {
+                      onLogout?.();
+                      setMobileMenuOpen(false);
+                    }}
+                    className="flex items-center gap-2 px-4 py-3 rounded-xl text-base font-medium transition-all duration-300 w-full justify-center"
+                    style={{
+                      background:
+                        'linear-gradient(135deg, rgba(218, 165, 32, 0.9) 0%, rgba(184, 134, 11, 0.9) 100%)',
+                      color: 'white',
+                      fontFamily: 'Georgia, serif',
+                      letterSpacing: '0.5px',
+                      boxShadow: '0 8px 25px rgba(218, 165, 32, 0.3)',
+                    }}
+                  >
+                    <LogOut size={16} />
+                    로그아웃
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => {
+                      onLoginClick?.();
+                      setMobileMenuOpen(false);
+                    }}
+                    className="px-4 py-3 rounded-xl text-base font-medium transition-all duration-300 w-full"
+                    style={{
+                      background:
+                        'linear-gradient(135deg, rgba(218, 165, 32, 0.9) 0%, rgba(184, 134, 11, 0.9) 100%)',
+                      color: 'white',
+                      fontFamily: 'Georgia, serif',
+                      letterSpacing: '0.5px',
+                      boxShadow: '0 8px 25px rgba(218, 165, 32, 0.3)',
+                    }}
+                  >
+                    로그인
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </header>
   );
 }

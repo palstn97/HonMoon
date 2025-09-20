@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Check, X } from 'lucide-react';
 import type { ChecklistData } from '../../types/auth';
+import PassButton from '../button/PassButton';
 
 interface SignupChecklistProps {
   isOpen: boolean;
@@ -243,21 +244,16 @@ export default function SignupChecklist({ isOpen, onClose, onComplete }: SignupC
           {steps[currentStep].component}
         </div>
 
-        <div className="flex justify-between">
-          <button
-            onClick={handlePrevious}
-            disabled={currentStep === 0}
-            className="px-6 py-2 text-gray-600 border border-gray-300 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
-          >
-            이전
-          </button>
-          <button
-            onClick={handleNext}
-            disabled={!isStepComplete()}
-            className="px-6 py-2 bg-gradient-to-r from-pink-500 to-rose-500 text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:from-pink-600 hover:to-rose-600"
-          >
-            {currentStep === steps.length - 1 ? '완료' : '다음'}
-          </button>
+        <div className="flex justify-end items-center">
+          <div className="flex items-center gap-3">
+            <span className="text-sm text-gray-600">
+              {currentStep === steps.length - 1 ? '완료' : '다음'}
+            </span>
+            <PassButton
+              onClick={handleNext}
+              disabled={!isStepComplete()}
+            />
+          </div>
         </div>
       </div>
     </div>

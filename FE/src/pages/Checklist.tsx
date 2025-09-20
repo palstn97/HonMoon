@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import ChecklistCard from '../components/card/ChecklistCard';
 import ChoiceCard from '../components/card/ChoiceCard';
+import PassButton from '../components/button/PassButton';
+import BackButton from '../components/button/BackButton';
 
 interface ChecklistProps {
   onComplete?: () => void;
@@ -235,40 +237,7 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
           marginBottom: '2rem',
         }}
       >
-        {currentStep > 0 && (
-          <button
-            onClick={handleBack}
-            style={{
-              width: '48px',
-              height: '48px',
-              borderRadius: '50%',
-              background:
-                'linear-gradient(135deg, rgba(218, 165, 32, 0.9) 0%, rgba(184, 134, 11, 0.9) 100%)',
-              backdropFilter: 'blur(10px)',
-              color: 'white',
-              border: '1px solid rgba(218, 165, 32, 0.3)',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: '20px',
-              transition: 'all 0.3s ease',
-              boxShadow: '0 8px 25px rgba(218, 165, 32, 0.3)',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.transform = 'translateY(-2px)';
-              e.currentTarget.style.boxShadow =
-                '0 12px 30px rgba(218, 165, 32, 0.4)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.transform = 'translateY(0)';
-              e.currentTarget.style.boxShadow =
-                '0 8px 25px rgba(218, 165, 32, 0.3)';
-            }}
-          >
-            ←
-          </button>
-        )}
+        {currentStep > 0 && <BackButton onClick={handleBack} />}
 
         <div
           style={{
@@ -288,7 +257,8 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
           zIndex: 1,
           display: 'flex',
           gap: '12px',
-          marginBottom: '3rem',
+          marginTop: '8rem',
+          marginBottom: '4rem',
         }}
       >
         {steps.map((_, index) => (
@@ -432,62 +402,13 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
       </div>
 
       {/* 다음 버튼 */}
-      <button
+      <PassButton
         onClick={handleNext}
         disabled={selectedOptions.length === 0}
-        style={{
-          position: 'relative',
-          zIndex: 1,
-          width: '100%',
-          maxWidth: '400px',
-          padding: '1.2rem 2rem',
-          background:
-            selectedOptions.length > 0
-              ? 'linear-gradient(135deg, rgba(218, 165, 32, 0.9) 0%, rgba(184, 134, 11, 0.9) 100%)'
-              : 'rgba(156, 163, 175, 0.5)',
-          backdropFilter: 'blur(10px)',
-          color: 'white',
-          border:
-            selectedOptions.length > 0
-              ? '1px solid rgba(218, 165, 32, 0.3)'
-              : '1px solid rgba(156, 163, 175, 0.3)',
-          borderRadius: '12px',
-          fontSize: '1.1rem',
-          fontWeight: '500',
-          cursor: selectedOptions.length > 0 ? 'pointer' : 'not-allowed',
-          transition: 'all 0.3s ease',
-          textShadow:
-            selectedOptions.length > 0
-              ? '0 1px 2px rgba(0, 0, 0, 0.2)'
-              : 'none',
-          boxShadow:
-            selectedOptions.length > 0
-              ? '0 8px 25px rgba(218, 165, 32, 0.3)'
-              : '0 4px 12px rgba(156, 163, 175, 0.2)',
-          letterSpacing: '0.5px',
-          fontFamily: 'Georgia, serif',
-        }}
-        onMouseEnter={(e) => {
-          if (selectedOptions.length > 0) {
-            e.currentTarget.style.transform = 'translateY(-2px)';
-            e.currentTarget.style.background =
-              'linear-gradient(135deg, rgba(218, 165, 32, 1) 0%, rgba(184, 134, 11, 1) 100%)';
-            e.currentTarget.style.boxShadow =
-              '0 12px 30px rgba(218, 165, 32, 0.4)';
-          }
-        }}
-        onMouseLeave={(e) => {
-          if (selectedOptions.length > 0) {
-            e.currentTarget.style.transform = 'translateY(0)';
-            e.currentTarget.style.background =
-              'linear-gradient(135deg, rgba(218, 165, 32, 0.9) 0%, rgba(184, 134, 11, 0.9) 100%)';
-            e.currentTarget.style.boxShadow =
-              '0 8px 25px rgba(218, 165, 32, 0.3)';
-          }
-        }}
+        fullWidth
       >
         {currentStep === steps.length - 1 ? '완료' : '다음'}
-      </button>
+      </PassButton>
 
       {/* 푸터 */}
       <div

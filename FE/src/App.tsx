@@ -14,6 +14,7 @@ import Vendors from './pages/Vendors';
 import Landing from './pages/Landing';
 import { AuthProvider } from './contexts/AuthContext';
 import Checklist from './pages/Checklist';
+import Decision from './pages/Decision';
 
 function App() {
   const navigate = useNavigate();
@@ -33,6 +34,7 @@ function App() {
           />
           <Route path="/budget" element={<Budget />} />
           <Route path="/vendors" element={<Vendors />} />
+          <Route path="/decisions" element={<Decision />} />
           {/* 필요하면 회원가입 페이지 라우트 추가 */}
           {/* <Route path="/signup" element={<Signup />} /> */}
           {/* 404 핸들링 원하면: */}

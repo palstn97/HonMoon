@@ -63,7 +63,7 @@ export default function MainLayout({ children }: Props) {
           isSignupMode={isSignupMode}
         />
       )}
-      <main className="flex-1">{children}</main>
+      <main className={`flex-1 ${!isLandingPage ? 'pt-20' : ''}`}>{children}</main>
       {!isLandingPage && (
         <div>
           <Footer />

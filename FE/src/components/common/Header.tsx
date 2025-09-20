@@ -137,7 +137,7 @@ export default function Header({
                     { label: '예산관리', href: '/budget' },
                     { label: '업체관리', href: '/vendors' },
                     { label: '커플관리', href: '/couple' },
-                    { label: '최종 선택', href: '/final' },
+                    { label: '최종 선택', href: '/decisions' },
                   ].map((item) => (
                     <li key={item.label} className="flex items-center">
                       <a

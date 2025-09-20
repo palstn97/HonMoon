@@ -50,7 +50,7 @@ public class UserController {
         } finally {// userKey 발급 오류 시에도 회원가입 되도록 finally에서 user 저장
             saved = userService.saveUser(user); 
             if (user.getInviteCode() != null && !user.getInviteCode().isBlank()) { // 초대코드 있는 경우
-                inviteService.acceptInvite(user.getInviteCode(), saved.getId()); // 커플 연동 처리
+                inviteService.acceptInvite(user.getInviteCode(), saved.getEmail()); // 커플 연동 처리
             }
         }
         UserResponseDto userResponseDto = UserResponseDto.builder()

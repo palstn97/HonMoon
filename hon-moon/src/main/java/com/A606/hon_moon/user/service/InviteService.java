@@ -33,7 +33,7 @@ public class InviteService {
 
     // 초대 링크 생성
     @Transactional
-    public String generateInviteCode(Long senderId) {
+    public String generateInviteCode(String senderId) {
         String code = UUID.randomUUID().toString().substring(0, 8);
         redisTemplate.opsForValue().set("invite:" + code, senderId.toString(), 24, TimeUnit.HOURS);
         return code;
@@ -41,23 +41,21 @@ public class InviteService {
 
     // 초대 수락
     @Transactional
-    public String acceptInvite(String code, Long receiverId) {
-        String senderIdStr = redisTemplate.opsForValue().get("invite:" + code);
-        if (senderIdStr == null) {
+    public Map<String, String> acceptInvite(String code, String receiverEmail) {
+        String senderEmail = redisTemplate.opsForValue().get("invite:" + code);
+        if (senderEmail == null) {
             throw new RuntimeException("유효하지 않거나 만료된 초대 코드입니다.");
         }
 
-        Long senderId = Long.valueOf(senderIdStr);
-
-        User sender = userRepository.findById(senderId)
+        User sender = userRepository.findByEmail(senderEmail)
                 .orElseThrow(() -> new RuntimeException("보낸 사람이 없습니다."));
-        User receiver = userRepository.findById(receiverId)
+        User receiver = userRepository.findByEmail(receiverEmail)
                 .orElseThrow(() -> new RuntimeException("받는 사람이 없습니다."));
 
         // ssafy 금융망에서 userKey 조회
         String userKey = null;
         Map<String,Object> payload = new HashMap<>();
-        payload.put("userId", sender.getEmail()); // sender(초대자)가 대표이메일임
+        payload.put("userId", senderEmail); // sender(초대자)가 대표이메일임
         try {
             Map<String, Object> res = apiUtil.postForSsafyMember("/member/search", payload); // SSAFY 금융망 userKey 조회 요청
             userKey = String.valueOf(res.get("userKey"));
@@ -81,7 +79,10 @@ public class InviteService {
         // 임의 계좌 및 카드 3개 생성
         this.createAccountCard(userKey);
 
-        return jwtUtil.generateToken(receiver); // receiver만 JWT 재발급하고 리턴
+        Map<String, String> result = new HashMap<>();
+        result.put("accessToken", jwtUtil.generateToken(receiver));
+        result.put("refreshToken", jwtUtil.generateRefreshToken());
+        return result;
     }
 
     // 임의 계좌 및 카드 3개 생성하는 메서드

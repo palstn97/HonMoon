@@ -44,13 +44,17 @@ public class AuthService {
 
         // 4. 인증된 사용자 정보(CustomUserDetails)를 가져옴
         CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
+        String accessToken = null;
+        String refreshToken = null;
 
-        // 5. JWT Access Token 및 Refresh Token 생성
-        String accessToken = jwtUtil.generateToken(userDetails); // Access Token 생성
-        String refreshToken = jwtUtil.generateRefreshToken(); // Refresh Token 생성
+        if (userDetails.getUsername() != null && !userDetails.getUsername().isBlank()) { // coupleId가 있는 경우만 발급
+            // 5. JWT Access Token 및 Refresh Token 생성
+            accessToken = jwtUtil.generateToken(userDetails); // Access Token 생성
+            refreshToken = jwtUtil.generateRefreshToken(); // Refresh Token 생성
 
-        // TODO: (선택 사항) Refresh Token을 DB나 Redis에 저장하여 재발급 로직에 활용할 수 있습니다.
+            // TODO: (선택 사항) Refresh Token을 DB나 Redis에 저장하여 재발급 로직에 활용할 수 있습니다.
 
+        }
         // 6. 생성된 토큰들을 담아 반환
         return new LoginResult(accessToken, refreshToken, userDetails.getCoupleId(), email);
     }

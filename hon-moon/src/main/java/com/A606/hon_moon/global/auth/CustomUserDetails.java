@@ -32,7 +32,12 @@ public class CustomUserDetails implements UserDetails {
     public String getPassword() { return user.getPassword(); }
 
     @Override
-    public String getUsername() { return String.valueOf(user.getCouple().getId()); }
+    public String getUsername() {
+        if (user.getCouple() != null) {
+            return String.valueOf(user.getCouple().getId());
+        }
+        return null;
+    }
 
     @Override
     public boolean isAccountNonExpired() { return true; }

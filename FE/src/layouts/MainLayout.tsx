@@ -1,5 +1,5 @@
-import { type ReactNode, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useState } from 'react';
+import { useLocation, Outlet } from 'react-router-dom'; // ✅ Outlet 추가
 import Header from '../components/common/Header';
 import Footer from '../components/common/Footer';
 import { useAuth } from '../contexts/AuthContext';
@@ -7,11 +7,7 @@ import LoginForm from '../components/auth/LoginForm';
 import SignupForm from '../components/auth/SignupForm';
 import WeddingChecklistCard from '../components/wedding/WeddingChecklistCard';
 
-type Props = {
-  children: ReactNode;
-};
-const isSignupMode = location.pathname.startsWith('/signup');
-export default function MainLayout({ children }: Props) {
+export default function MainLayout() {
   const location = useLocation();
   const { isLoggedIn, user, login, logout } = useAuth();
   const [theme, setTheme] = useState<'bright' | 'dark' | 'outdoor'>('bright');
@@ -50,6 +46,7 @@ export default function MainLayout({ children }: Props) {
 
   return (
     <div className="min-h-screen flex flex-col bg-white">
+      {/* ✅ Landing에서는 Header/Footer 숨김 */}
       {!isLandingPage && (
         <Header
           isLoggedIn={isLoggedIn}
@@ -60,15 +57,15 @@ export default function MainLayout({ children }: Props) {
           onLoginClick={handleLoginClick}
           onSignupClick={handleSignupClick}
           onLogout={handleLogout}
-          isSignupMode={isSignupMode}
         />
       )}
-      <main className="flex-1">{children}</main>
-      {!isLandingPage && (
-        <div>
-          <Footer />
-        </div>
-      )}
+
+      {/* ✅ children 대신 Outlet */}
+      <main className="flex-1">
+        <Outlet />
+      </main>
+
+      {!isLandingPage && <Footer />}
 
       {showLoginForm && (
         <LoginForm

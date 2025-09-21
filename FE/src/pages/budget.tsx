@@ -1,8 +1,4 @@
 // src/pages/budget.tsx
-import JourneySimple from "../components/card/JourneySimple";
-import JourneyDetail from "../components/card/JourneyDetail";  
-import StoresLists from "../components/selection/StoresLists";
-import ContentsCards from "../components/card/ContentsCards";
 
 export default function Budget() {
   return (

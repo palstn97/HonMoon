@@ -1,6 +1,6 @@
 // FE/src/pages/Signup.tsx
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { SignupForm } from "../components/auth/SignupForm";
+import SignupForm from "../components/auth/SignupForm";
 // import { useOnboardingStore } from "../store/onboarding.store"; // 실제 경로로 수정 필요
 
 // 임시 onboarding store 타입 (실제 구현이 없으므로)

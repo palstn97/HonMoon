@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useLocation, Outlet } from 'react-router-dom'; // ✅ Outlet 추가
+import { useLocation, Outlet } from 'react-router-dom';
 import Header from '../components/common/Header';
 import Footer from '../components/common/Footer';
 import { useAuth } from '../contexts/AuthContext';
@@ -10,10 +10,16 @@ import WeddingChecklistCard from '../components/wedding/WeddingChecklistCard';
 export default function MainLayout() {
   const location = useLocation();
   const { isLoggedIn, user, login, logout } = useAuth();
+
   const [theme, setTheme] = useState<'bright' | 'dark' | 'outdoor'>('bright');
   const [showLoginForm, setShowLoginForm] = useState(false);
   const [showSignupForm, setShowSignupForm] = useState(false);
   const [showChecklistCard, setShowChecklistCard] = useState(false);
+
+  // 특정 경로에서 Header/Footer 숨김
+  const isLandingPage = location.pathname === '/';
+  const isChecklistPage = location.pathname === '/checklist';
+  const hideLayout = isLandingPage || isChecklistPage;
 
   const handleLogin = async (email: string, password: string) => {
     try {
@@ -24,17 +30,9 @@ export default function MainLayout() {
     }
   };
 
-  const handleLogout = () => {
-    logout();
-  };
-
-  const handleLoginClick = () => {
-    setShowLoginForm(true);
-  };
-
-  const handleSignupClick = () => {
-    setShowChecklistCard(true);
-  };
+  const handleLogout = () => logout();
+  const handleLoginClick = () => setShowLoginForm(true);
+  const handleSignupClick = () => setShowChecklistCard(true);
 
   const handleChecklistComplete = (selectedItems: string[]) => {
     console.log('Selected items:', selectedItems);
@@ -42,12 +40,10 @@ export default function MainLayout() {
     setShowSignupForm(true);
   };
 
-  const isLandingPage = location.pathname === '/';
-
   return (
     <div className="min-h-screen flex flex-col bg-white">
-      {/* ✅ Landing에서는 Header/Footer 숨김 */}
-      {!isLandingPage && (
+      {/* ✅ /, /checklist에서는 Header/Footer 숨김 */}
+      {!hideLayout && (
         <Header
           isLoggedIn={isLoggedIn}
           userName={isLoggedIn && user ? user.name : undefined}
@@ -60,12 +56,12 @@ export default function MainLayout() {
         />
       )}
 
-      {/* ✅ children 대신 Outlet */}
-      <main className="flex-1">
+      {/* ✅ Header fixed 대응 padding-top */}
+      <main className={`flex-1 ${!hideLayout ? 'pt-24' : ''}`}>
         <Outlet />
       </main>
 
-      {!isLandingPage && <Footer />}
+      {!hideLayout && <Footer />}
 
       {showLoginForm && (
         <LoginForm

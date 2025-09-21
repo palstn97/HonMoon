@@ -12,16 +12,7 @@ const Footer = () => {
       "
       aria-label="사이트 바닥글"
     >
-      {/* 상단 캡 (컨테이너 폭과 정렬 맞춤) */}
-      <div
-        aria-hidden="true"
-        className="
-          absolute -top-6 left-1/2 -translate-x-1/2
-          h-6 w-[min(1600px,92vw)]
-          bg-white rounded-b-3xl
-          
-        "
-      />
+      
 
       {/* 컨테이너: 최대폭 1600px */}
       <div className="w-full  mx-auto px-4 sm:px-6 lg:px-8 ">

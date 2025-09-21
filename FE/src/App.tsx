@@ -18,12 +18,12 @@ import Checklist from './pages/Checklist';
 function App() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const isSignupMode = pathname.startsWith('/signup');
+  
 
   return (
     <AuthProvider>
       {/* MainLayout이 Header를 감싸고 있고, Header가 isSignupMode를 쓰는 구조라면 이렇게 전달 */}
-      <MainLayout isSignupMode={isSignupMode}>
+      <MainLayout>
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/home" element={<Home />} />

@@ -16,7 +16,7 @@ export default function MainLayout() {
   const [showSignupForm, setShowSignupForm] = useState(false);
   const [showChecklistCard, setShowChecklistCard] = useState(false);
 
-  // 특정 경로에서 Header/Footer 숨김
+  // 특정 경로(Landing,Cheklist)에서 Header/Footer 숨김
   const isLandingPage = location.pathname === '/';
   const isChecklistPage = location.pathname === '/checklist';
   const hideLayout = isLandingPage || isChecklistPage;

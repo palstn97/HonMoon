@@ -14,7 +14,7 @@ import Vendors from './pages/Vendors';
 import Landing from './pages/Landing';
 import { AuthProvider } from './contexts/AuthContext';
 import Checklist from './pages/Checklist';
-
+import Signup from './pages/Signup';  
 function App() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -37,6 +37,7 @@ function App() {
           {/* <Route path="/signup" element={<Signup />} /> */}
           {/* 404 핸들링 원하면: */}
           {/* <Route path="*" element={<NotFound />} /> */}
+          <Route path="signup" element={<Signup />} /> 
         </Routes>
       </MainLayout>
     </AuthProvider>

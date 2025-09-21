@@ -1,4 +1,7 @@
-import React, { useState } from 'react';
+// pages/Checklist.tsx
+import React, { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+
 import ChecklistCard from '../components/card/ChecklistCard';
 import ChoiceCard from '../components/card/ChoiceCard';
 import PassButton from '../components/button/PassButton';
@@ -6,6 +9,7 @@ import BackButton from '../components/button/BackButton';
 import CheckHeader from '../components/common/CheckHeader';
 import PreviewRemote from '../components/common/PreviewRemote';
 import ModalGallery from '../components/modal/ModalGallery';
+import SignupPromptModal from '../components/modal/SignupPromptModal';
 
 interface ChecklistProps {
   onComplete?: () => void;
@@ -19,7 +23,6 @@ type Step =
         icon: React.ReactNode;
         title: string;
         description?: string;
-        // 필요시 부가정보
         category?: string;
         subItems?: string[];
       }>;
@@ -35,11 +38,46 @@ type Step =
     };
 
 const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
+  const navigate = useNavigate();
+
   const [currentStep, setCurrentStep] = useState(0);
+
+  // 현재 화면에서 임시로 하이라이트되는 선택 (스텝 이동 시 초기화)
   const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
 
-  // ✅ CheckHeader가 타이틀/서브타이틀/단계표시를 전담하므로
-  //    steps에는 렌더링에 필요한 "type"과 "options"만 둔다.
+  // ✅ 스텝별 최종 선택값
+  const [selectedTheme, setSelectedTheme] = useState<string | null>(null);     // step0: 단일
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);  // step1: 다중
+
+  // ✅ 완료(회원가입 유도) 모달
+  const [signupOpen, setSignupOpen] = useState(false);
+
+  // ✅ 미리보기(리모컨/모달)
+  const themeImages: Record<string, string[]> = {
+    bright_day: ['/coupleImg/couple_img_1.jpg', '/coupleImg/couple_img_2.jpg'],
+    dark_night: ['/coupleImg/dark_1.jpg', '/coupleImg/dark_2.jpg'],
+    outdoor_wedding: ['/coupleImg/outdoor_1.jpg', '/coupleImg/outdoor_2.jpg'],
+  };
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewTheme, setPreviewTheme] = useState<string>('bright_day');
+  const [previewIndex, setPreviewIndex] = useState(0);
+  const images = themeImages[previewTheme] || [];
+  const openPreview = (themeId: string) => {
+    setPreviewTheme(themeId);
+    setPreviewIndex(0);
+    setPreviewOpen(true);
+  };
+  const handlePrevImage = () =>
+    setPreviewIndex((i) => (i - 1 + images.length) % images.length);
+  const handleNextImage = () =>
+    setPreviewIndex((i) => (i + 1) % images.length);
+
+  // 1단계 외에서는 리모컨/모달 닫기
+  useEffect(() => {
+    if (currentStep !== 0) setPreviewOpen(false);
+  }, [currentStep]);
+
+  // ✅ CheckHeader가 텍스트/진행을 전담하므로 steps에는 렌더 정보만
   const steps: Step[] = [
     {
       type: 'cards',
@@ -139,71 +177,85 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
     },
   ];
 
-  // 테마 체험용 이미지들 (원하는 경로로 교체)
-  const themeImages: Record<string, string[]> = {
-    bright_day: ['/coupleImg/couple_img_1.jpg', '/coupleImg/couple_img_2.jpg'],
-    dark_night: ['/coupleImg/dark_1.jpg', '/coupleImg/dark_2.jpg'],
-    outdoor_wedding: ['/coupleImg/outdoor_1.jpg', '/coupleImg/outdoor_2.jpg'],
-  };
-
-  // 모달 상태
-  const [previewOpen, setPreviewOpen] = useState(false);
-  const [previewTheme, setPreviewTheme] = useState<string>('bright_day');
-  const [previewIndex, setPreviewIndex] = useState(0);
-
-  const openPreview = (themeId: string) => {
-    setPreviewTheme(themeId);
-    setPreviewIndex(0);
-    setPreviewOpen(true);
-  };
-  const images = themeImages[previewTheme] || [];
-  const handlePrev = () => setPreviewIndex((i) => (i - 1 + images.length) % images.length);
-  const handleNextImage = () => setPreviewIndex((i) => (i + 1) % images.length);
-
+  // ── 선택 처리 ──────────────────────────
   const handleOptionSelect = (optionId: string) => {
-    const isSingleSelectStep = currentStep === 0;
-
-    if (isSingleSelectStep) {
+    if (currentStep === 0) {
+      // 단일 선택
       setSelectedOptions((prev) => (prev[0] === optionId ? [] : [optionId]));
+    } else {
+      // 다중 선택
+      setSelectedOptions((prev) =>
+        prev.includes(optionId) ? prev.filter((id) => id !== optionId) : [...prev, optionId]
+      );
+    }
+  };
+
+  // ── 내비게이션 ─────────────────────────
+  const handleNext = () => {
+    if (currentStep === 0) {
+      if (selectedOptions[0]) setSelectedTheme(selectedOptions[0]);
+      setCurrentStep(1);
+      setSelectedOptions([]); // 다음 스텝 입력을 위해 초기화
       return;
     }
 
-    setSelectedOptions((prev) =>
-      prev.includes(optionId) ? prev.filter((id) => id !== optionId) : [...prev, optionId]
-    );
-  };
-
-  const handleNext = () => {
-    if (currentStep < steps.length - 1) {
-      setCurrentStep((s) => s + 1);
-      setSelectedOptions([]);
-    } else {
-      onComplete?.();
-    }
+    // step1: 최종 카테고리 저장 후 모달 오픈
+    setSelectedCategories(selectedOptions);
+    setSignupOpen(true);
   };
 
   const handleBack = () => {
-    if (currentStep > 0) {
-      setCurrentStep((s) => s - 1);
-      setSelectedOptions([]);
+    if (currentStep === 1) {
+      setCurrentStep(0);
+      // 돌아갈 때 테마 복원(선택 강조 효과를 위해)
+      setSelectedOptions(selectedTheme ? [selectedTheme] : []);
     }
+  };
+
+  // ── 회원가입 페이지로 데이터 전달 ─────────
+  const themeMap: Record<string, string> = {
+    bright_day: '밝은 톤',
+    dark_night: '어두운 톤',
+    outdoor_wedding: '야외 웨딩',
+  };
+  const categoryMap: Record<string, string> = {
+    ceremony: '상견례',
+    house: '신혼집',
+    budget: '보증금과 집세비',
+    wedding_hall: '웨딩홀',
+    studio: '스튜디오',
+  };
+
+  const payload = useMemo(
+    () => ({
+      theme: selectedTheme, // 'bright_day' ...
+      categories: selectedCategories, // ['house','studio',...]
+      themeLabel: selectedTheme ? themeMap[selectedTheme] : undefined,
+      categoriesLabel: selectedCategories.map((c) => categoryMap[c]).join(', '),
+    }),
+    [selectedTheme, selectedCategories]
+  );
+
+  const goSignup = () => {
+    // 새로고침 대비 백업
+    sessionStorage.setItem('signup_pref', JSON.stringify(payload));
+    // 라우터 state로도 전달
+    navigate('/signup', { state: payload });
   };
 
   const currentStepData = steps[currentStep];
 
+  // ── 렌더 ────────────────────────────────
   return (
     <div className="min-h-screen bg-[#FBF7EF] [font-family:Georgia,serif] text-amber-900">
       <div className="px-4 py-8">
         <div className="mx-auto max-w-[1100px]">
-         
-
-          
           <CheckHeader currentStep={currentStep} />
 
           {/* 카드 영역 */}
           <div className="w-full flex justify-center">
             <div className="w-full max-w-[1400px]">
-              <div className="w-full flex justify-center mb-12">
+              <div className="w-full flex justify-center mb-8">
                 {currentStepData.type === 'cards' ? (
                   <div className="flex gap-8 flex-wrap justify-center">
                     {currentStepData.options.map((option) => {
@@ -227,7 +279,7 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
                   </div>
                 ) : (
                   <ChoiceCard
-                    maxWidthClass="max-w-[1400px]"
+                    maxWidthClass="max-w-[900px]"
                     options={currentStepData.options.map((option) => ({
                       icon: option.icon,
                       title: option.title,
@@ -241,34 +293,35 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
                 )}
               </div>
 
-              {/* ▼ 버튼 그룹: 중앙 정렬 + 나란히 */}
-<div className="w-full flex justify-center">
-  <div className="flex w-full max-w-[520px] items-center justify-center gap-3">
-    {currentStep > 0 && (
-      <BackButton onClick={handleBack} children={undefined} />
-    )}
-    <PassButton
-      onClick={handleNext}
-      disabled={selectedOptions.length === 0}
-    >
-      {currentStep === steps.length - 1 ? '완료' : '다음'}
-    </PassButton>
-  </div>
-</div>
+              {/* 버튼 그룹: 중앙 정렬 */}
+              <div className="w-full flex justify-center">
+                <div className="flex w-full max-w-[520px] items-center justify-center gap-3">
+                  {currentStep > 0 && (
+                    <BackButton onClick={handleBack} children={undefined} />
+                  )}
+                  <PassButton
+                    onClick={handleNext}
+                    disabled={selectedOptions.length === 0}
+                  >
+                    {currentStep === 0 ? '다음' : '완료'}
+                  </PassButton>
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
+        {/* 리모컨은 1단계에서만 노출 */}
         {currentStep === 0 && (
-  <PreviewRemote
-    title="테마 체험"
-    items={[
-      { id: 'bright_day', label: '밝은 홀', onClick: () => openPreview('bright_day') },
-      { id: 'dark_night', label: '어두운 홀', onClick: () => openPreview('dark_night') },
-      { id: 'outdoor_wedding', label: '야외 웨딩', onClick: () => openPreview('outdoor_wedding') },
-    ]}
-  />
-)}
+          <PreviewRemote
+            title="테마 체험"
+            items={[
+              { id: 'bright_day', label: '밝은 홀', onClick: () => openPreview('bright_day') },
+              { id: 'dark_night', label: '어두운 홀', onClick: () => openPreview('dark_night') },
+              { id: 'outdoor_wedding', label: '야외 웨딩', onClick: () => openPreview('outdoor_wedding') },
+            ]}
+          />
+        )}
 
         {/* 이미지 모달 */}
         <ModalGallery
@@ -283,8 +336,17 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
           images={images}
           index={previewIndex}
           onClose={() => setPreviewOpen(false)}
-          onPrev={handlePrev}
+          onPrev={handlePrevImage}
           onNext={handleNextImage}
+        />
+
+        {/* 회원가입 유도 모달 */}
+        <SignupPromptModal
+          open={signupOpen}
+          onClose={() => setSignupOpen(false)}
+          onConfirm={goSignup}
+          themeLabel={payload.themeLabel}
+          categoriesLabel={payload.categoriesLabel}
         />
       </div>
     </div>

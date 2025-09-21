@@ -1,13 +1,18 @@
 // src/pages/budget.tsx
+import React, {useState, useEffect, useRef} from 'react';
+
+import BudgetSetting from '../components/budget/BudgetSetting';
+import BudgetCategory from '../components/budget/BedgetCategory';
+import CardRecommend from '../components/budget/CardRecommend';
 
 export default function Budget() {
   return (
     <div className="p-6">
-      <h1 className="text-2xl font-bold">예산관리 페이지</h1>
-      <p className="mt-2 text-gray-600">
-        여기가 /budget 으로 접속했을 때 보이는 예산관리 페이지입니다.
-        현재는 컴포넌트 확인용으로 사용중입니다.
-      </p>
+      <BudgetSetting />
+      <BudgetCategory />
+      <CardRecommend />
+    
     </div>
+
   );
 }

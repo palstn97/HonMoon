@@ -53,29 +53,30 @@ public class InviteService {
                 .orElseThrow(() -> new RuntimeException("받는 사람이 없습니다."));
 
         // ssafy 금융망에서 userKey 조회
-        String userKey = null;
-        Map<String,Object> payload = new HashMap<>();
-        payload.put("userId", senderEmail); // sender(초대자)가 대표이메일임
-        try {
-            Map<String, Object> res = apiUtil.postForSsafyMember("/member/search", payload); // SSAFY 금융망 userKey 조회 요청
-            userKey = String.valueOf(res.get("userKey"));
-        } catch (HttpClientErrorException e) {
-            Map<String, Object> errorMap = apiUtil.getErrorMap(e);
-            String responseMessage = errorMap.get("responseMessage").toString();
-            throw new BaseException(ErrorCode.SSAFY_USERKEY_ERROR, responseMessage);
-        }
+//        String userKey = null;
+//        Map<String,Object> payload = new HashMap<>();
+//        payload.put("userId", senderEmail); // sender(초대자)가 대표이메일임
+//        try {
+//            Map<String, Object> res = apiUtil.postForSsafyMember("/member/search", payload); // SSAFY 금융망 userKey 조회 요청
+//            userKey = String.valueOf(res.get("userKey"));
+//        } catch (HttpClientErrorException e) {
+//            Map<String, Object> errorMap = apiUtil.getErrorMap(e);
+//            String responseMessage = errorMap.get("responseMessage").toString();
+//            throw new BaseException(ErrorCode.SSAFY_USERKEY_ERROR, responseMessage);
+//        }
 
         // Couple 생성 및 저장
-        Couple couple = coupleRepository.save(Couple.builder().representativeEmail(sender.getEmail()).build()); // 커플 생성 및 DB 저장
-        couple.setUserKey(userKey); //userKey값 Couple에 저장. @Transactional 설정으로, 트랜잭션 종료 시 DB 반영 (Dirty Checking)
-
-        sender.setCouple(couple); // 초대 보낸 사람의 사용자 정보(users 테이블)에 coupleId 저장. @Transactional 설정으로, 트랜잭션 종료 시 DB 반영 (Dirty Checking)
-        receiver.setCouple(couple); // 초대 수락한 사람의 사용자 정보(users 테이블)에 coupleId 저장. @Transactional 설정으로, 트랜잭션 종료 시 DB 반영 (Dirty Checking)
+//        Couple couple = coupleRepository.save(Couple.builder().representativeEmail(sender.getEmail()).build()); // 커플 생성 및 DB 저장
+//        couple.setUserKey(userKey); //userKey값 Couple에 저장. @Transactional 설정으로, 트랜잭션 종료 시 DB 반영 (Dirty Checking)
+//        sender.getCouple(couple); // 초대 보낸 사람의 사용자 정보(users 테이블)에 coupleId 저장. @Transactional 설정으로, 트랜잭션 종료 시 DB 반영 (Dirty Checking)
+//        receiver.setCouple(couple); // 초대 수락한 사람의 사용자 정보(users 테이블)에 coupleId 저장. @Transactional 설정으로, 트랜잭션 종료 시 DB 반영 (Dirty Checking)
+        receiver.setCouple(sender.getCouple()); // 커플연동
 
         redisTemplate.delete("invite:" + code); // Redis에서 코드 제거
 
         // 임의 계좌 및 카드 3개 생성
-        this.createAccountCard(userKey);
+//        this.createAccountCard(userKey);
+        this.createAccountCard(sender.getCouple().getUserKey());
 
         Map<String, String> result = new HashMap<>();
         result.put("accessToken", jwtUtil.generateToken(receiver));

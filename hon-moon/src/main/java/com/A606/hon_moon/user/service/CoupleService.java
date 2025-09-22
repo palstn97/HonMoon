@@ -22,12 +22,10 @@ public class CoupleService {
     private final UserRepository userRepository;
 
     @Transactional
-    public Couple createCouple(UserRequestDto dto) {
-        coupleRepository.findByRepresentativeEmail(dto.getEmail()).ifPresent(couple -> {
-            throw new CoupleException(ErrorCode.DUPLICATE_COUPLE);
-        });
-
-        Couple couple = Couple.builder().representativeEmail(dto.getEmail()).build(); // 초대자의 이메일을 대표이메일로 설정해서 생성
+    public Couple createCouple(UserRequestDto dto, String userKey) {
+        Couple couple = coupleRepository.findByRepresentativeEmail(dto.getEmail()).orElse(null);
+        if (couple != null) return couple;
+        couple = Couple.builder().representativeEmail(dto.getEmail()).userKey(userKey).build(); // 초대자의 이메일을 대표이메일로 설정해서 생성
         return coupleRepository.save(couple);
     }
 

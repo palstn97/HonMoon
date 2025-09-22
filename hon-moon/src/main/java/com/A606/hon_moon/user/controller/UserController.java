@@ -11,7 +11,9 @@ import com.A606.hon_moon.global.common.util.APIUtil;
 import com.A606.hon_moon.global.common.util.JwtUtil;
 import com.A606.hon_moon.user.dto.UserRequestDto;
 import com.A606.hon_moon.user.dto.UserResponseDto;
+import com.A606.hon_moon.user.entity.Couple;
 import com.A606.hon_moon.user.entity.User;
+import com.A606.hon_moon.user.service.CoupleService;
 import com.A606.hon_moon.user.service.InviteService;
 import com.A606.hon_moon.user.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -35,6 +37,7 @@ import java.util.Optional;
 public class UserController {
 
     private final UserService userService;
+    private final CoupleService coupleService;
     private final InviteService inviteService;
     private final APIUtil apiUtil;
 
@@ -47,14 +50,19 @@ public class UserController {
         payload.put("userId", user.getEmail());
         User saved = null;
         UserResponseDto userResponseDto = null;
+        String userKey = null;
         try {
-            apiUtil.postForSsafyMember("/member", payload); // SSAFY 금융망 userKey 발급요청
+            Map<String, Object> map = apiUtil.postForSsafyMember("/member", payload); // SSAFY 금융망 userKey 발급요청
+            userKey = map.get("userKey").toString();
         } catch (HttpClientErrorException e) {
             Map<String, Object> errorMap = apiUtil.getErrorMap(e);
             String responseMessage = errorMap.get("responseMessage").toString();
             throw new BaseException(ErrorCode.SSAFY_USERKEY_ERROR, responseMessage);
         } finally {// userKey 발급 오류 시에도 회원가입 되도록 finally에서 user 저장
-            saved = userService.saveUser(user); 
+            saved = userService.saveUser(user);
+            Couple couple = coupleService.createCouple(user, userKey); // 커플 생성 및 DB 저장
+            saved.setCouple(couple);
+            userService.saveUser(saved); // 유저에 커플정보 저장
             if (user.getInviteCode() != null && !user.getInviteCode().isBlank()) { // 초대코드 있는 경우
                 inviteService.acceptInvite(user.getInviteCode(), saved.getEmail()); // 커플 연동 처리
             }

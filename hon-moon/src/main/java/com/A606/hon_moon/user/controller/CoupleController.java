@@ -29,6 +29,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.HttpClientErrorException;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -96,6 +97,11 @@ public class CoupleController {
 
 //        String loginUserEmail = userDetails.getUsername(); // 로그인 유저의 이메일
         List<User> coupleUsers = userService.getUserListByCoupleId(coupleId).orElseThrow(() -> new RuntimeException("커플 정보 없음")); // 커플의 유저정보
+        List<UserResponseDto> coupleUserList = new ArrayList<>();
+        for (User coupleUser : coupleUsers) {
+            coupleUserList.add(UserResponseDto.from(coupleUser));
+        }
+
 //        Map<String, UserResponseDto> map = new HashMap<String, UserResponseDto>();
 //        for  (User coupleUser : coupleUsers) {
 //            map.put(!loginUserEmail.equals(coupleUser.getEmail())? "partner" : "me", UserResponseDto.from(coupleUser)); // key값 로그인 유저면 me, 상대방이면 partner
@@ -106,6 +112,6 @@ public class CoupleController {
 //        return ResponseEntity
 //                .status(HttpStatus.OK)
 //                .body(ApiResponse_legacy.success(ErrorCode.SUCCESS, coupleUsers));
-        return APIResponse.ofSuccess(ErrorCode.SUCCESS, coupleUsers);
+        return APIResponse.ofSuccess(ErrorCode.SUCCESS, coupleUserList);
     }
 }

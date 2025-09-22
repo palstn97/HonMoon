@@ -56,6 +56,7 @@ public class SecurityConfig { // Spring Security 설정 - 인증/인가 정책, 
                         .requestMatchers("/api/users/signup").permitAll() // 회원가입 요청 허용
                         .requestMatchers("/api/couple/invite").permitAll() // 커플 초대코드 요청 허용
                         .requestMatchers("/api/couple/invite/accept/*").permitAll() // 커플 초대 수락 요청 허용
+                        .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll() // swagger 요청 허용
                         .anyRequest().authenticated() // 나머지 모든 요청은 인증 필요
 
                 )

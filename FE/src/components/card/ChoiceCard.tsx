@@ -1,21 +1,19 @@
-// components/card/ChoiceCard.tsx
 import React from 'react';
-import clsx from 'clsx';
 
-export type ChoiceOption = {
+type ChoiceOption = {
   icon: React.ReactNode;
   title: string;
-  description?: string;
+  description: string;
+  bgColor: string;
+  hoverColor: string;
+  iconBgColor: string;
+  style?: React.CSSProperties;
+  iconStyle?: React.CSSProperties;
+  hoverStyle?: React.CSSProperties;
   onClick?: () => void;
-
-  /** Tailwind 기반 커스터마이징 */
-  selected?: boolean;
-  className?: string;
-  hoverClass?: string;
-  iconBgClass?: string;
 };
 
-export type ChoiceCardProps = {
+type ChoiceCardProps = {
   title?: string;
   subtitle?: string;
   centerIcon?: React.ReactNode;
@@ -102,12 +100,12 @@ const ChoiceCard = ({ title, subtitle, centerIcon, width, options, bottomButton 
                   Object.assign(e.currentTarget.style, option.hoverStyle);
                 }
               }}
-              className={clsx(
-                baseOptionItem,
-                opt.selected ? selectedItem : unselectedItem,
-                opt.className,
-                opt.hoverClass && `hover:${opt.hoverClass}`
-              )}
+              onMouseLeave={(e) => {
+                if (option.style) {
+                  Object.assign(e.currentTarget.style, option.style);
+                }
+              }}
+              onClick={option.onClick}
             >
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: '6px' }}>
                 <div style={{ width: '20px', height: '20px' }}>

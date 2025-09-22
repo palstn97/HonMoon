@@ -74,6 +74,9 @@ const Footer = () => {
               </div>
             </address>
           </div>
+          
+          {/* 하단 여백 공간 */}
+          <div className="h-2"></div>
         </div>
       </div>
     </footer>

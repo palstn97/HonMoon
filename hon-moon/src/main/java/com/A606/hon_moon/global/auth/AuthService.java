@@ -1,11 +1,18 @@
 package com.A606.hon_moon.global.auth;
 
+import com.A606.hon_moon.global.common.enums.ErrorCode;
+import com.A606.hon_moon.global.common.exception.UserException;
 import com.A606.hon_moon.global.common.util.JwtUtil;
+import com.A606.hon_moon.user.entity.User;
+import com.A606.hon_moon.user.repository.UserRepository;
+import com.A606.hon_moon.user.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional; // 트랜잭션 관리를 위해 임포트
@@ -15,9 +22,9 @@ import org.springframework.transaction.annotation.Transactional; // 트랜잭션
 @Transactional(readOnly = true) // 서비스 클래스의 기본 트랜잭션을 읽기 전용으로 설정
 public class AuthService {
 
-    private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager; // Spring Security의 인증 관리자 주입
     private final JwtUtil jwtUtil; // JWT 토큰 생성 및 관리를 위한 JwtUtil 주입
+//    private final AuthenticationProvider authenticationProvider;
 
     /**
      * 사용자 로그인 처리 및 JWT 토큰 발급
@@ -44,15 +51,19 @@ public class AuthService {
 
         // 4. 인증된 사용자 정보(CustomUserDetails)를 가져옴
         CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
+        String accessToken = null;
+        String refreshToken = null;
 
-        // 5. JWT Access Token 및 Refresh Token 생성
-        String accessToken = jwtUtil.generateToken(userDetails); // Access Token 생성
-        String refreshToken = jwtUtil.generateRefreshToken(); // Refresh Token 생성
+        if (userDetails.getUsername() != null && !userDetails.getUsername().isBlank()) { // coupleId가 있는 경우만 발급
+            // 5. JWT Access Token 및 Refresh Token 생성
+            accessToken = jwtUtil.generateToken(userDetails); // Access Token 생성
+            refreshToken = jwtUtil.generateRefreshToken(); // Refresh Token 생성
 
-        // TODO: (선택 사항) Refresh Token을 DB나 Redis에 저장하여 재발급 로직에 활용할 수 있습니다.
+            // TODO: (선택 사항) Refresh Token을 DB나 Redis에 저장하여 재발급 로직에 활용할 수 있습니다.
 
+        }
         // 6. 생성된 토큰들을 담아 반환
-        return new LoginResult(accessToken, refreshToken, userDetails.getId(), email, userDetails.getCoupleId());
+        return new LoginResult(accessToken, refreshToken, userDetails.getCoupleId(), email);
     }
 
     /**
@@ -60,5 +71,5 @@ public class AuthService {
      * 이 레코드는 AuthService 내에서만 사용되므로 내부 클래스로 선언합니다.
      */
 //    public record LoginResult(String accessToken, String refreshToken, String email, Long coupleId) {}
-    public record LoginResult(String accessToken, String refreshToken, Long id, String email, Long coupleId) {}
+    public record LoginResult(String accessToken, String refreshToken, Long coupleId, String email) {}
 }

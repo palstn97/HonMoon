@@ -6,6 +6,7 @@ import Budget from '../pages/budget';
 import Vendors from '../pages/Vendors';
 import Checklist from '../pages/Checklist';
 import Couple from '../pages/Couple';
+import Decision from '../pages/Decision';
 
 // 사용자 기능 라우트: MainLayout 안에서 렌더링
 const userRoutes = {
@@ -17,6 +18,7 @@ const userRoutes = {
     { path: '/vendors', element: <Vendors /> },
     { path: '/checklist', element: <Checklist /> },
     { path: '/couple', element: <Couple /> },
+    { path: '/decisions', element: <Decision />},
   ],
 };
 

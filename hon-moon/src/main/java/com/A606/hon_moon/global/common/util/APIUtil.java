@@ -1,4 +1,5 @@
 package com.A606.hon_moon.global.common.util;
+import com.A606.hon_moon.global.auth.CustomUserDetails;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -43,7 +44,8 @@ public class APIUtil {
         String time = now.format(DateTimeFormatter.ofPattern("HHmmss"));
         String uniqueNo = date + time+"000000";
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String userKey = ((UserDetails)authentication.getPrincipal()).getUsername();
+//        String userKey = ((UserDetails)authentication.getPrincipal()).getUsername();
+        String userKey = ((CustomUserDetails)authentication.getPrincipal()).getUserKey();
 
         Map<String, Object> header = new HashMap<>();
         header.put("apiName", apiName);

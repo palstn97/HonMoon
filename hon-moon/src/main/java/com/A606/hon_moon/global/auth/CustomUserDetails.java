@@ -22,6 +22,12 @@ public class CustomUserDetails implements UserDetails {
         return null;
     }
 
+    public String getUserKey() {
+        if (couple == null) return null;
+        return couple.getUserKey();
+    }
+
+
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return List.of(new SimpleGrantedAuthority("ROLE_USER")); // 최소 권한 하나는 꼭 리턴해야 함

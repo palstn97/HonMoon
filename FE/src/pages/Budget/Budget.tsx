@@ -20,7 +20,6 @@ export default function Budget() {
       <BudgetSetting />
       <BudgetCategory />
       
-      {/* RecentExpenses와 TodoList를 가로로 배치 */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <RecentExpenses />
         <TodoList />

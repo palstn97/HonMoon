@@ -1,5 +1,5 @@
-import { type ReactNode, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useState } from 'react';
+import { useLocation, Outlet } from 'react-router-dom';
 import Header from '../components/common/Header';
 import Footer from '../components/common/Footer';
 import { useAuth } from '../contexts/AuthContext';
@@ -7,17 +7,19 @@ import LoginForm from '../components/auth/LoginForm';
 import SignupForm from '../components/auth/SignupForm';
 import WeddingChecklistCard from '../components/wedding/WeddingChecklistCard';
 
-type Props = {
-  children: ReactNode;
-};
-const isSignupMode = location.pathname.startsWith('/signup');
-export default function MainLayout({ children }: Props) {
+export default function MainLayout() {
   const location = useLocation();
   const { isLoggedIn, user, login, logout } = useAuth();
+
   const [theme, setTheme] = useState<'bright' | 'dark' | 'outdoor'>('bright');
   const [showLoginForm, setShowLoginForm] = useState(false);
   const [showSignupForm, setShowSignupForm] = useState(false);
   const [showChecklistCard, setShowChecklistCard] = useState(false);
+
+  // 특정 경로(Landing,Cheklist)에서 Header/Footer 숨김
+  const isLandingPage = location.pathname === '/';
+  const isChecklistPage = location.pathname === '/checklist';
+  const hideLayout = isLandingPage || isChecklistPage;
 
   const handleLogin = async (email: string, password: string) => {
     try {
@@ -28,17 +30,9 @@ export default function MainLayout({ children }: Props) {
     }
   };
 
-  const handleLogout = () => {
-    logout();
-  };
-
-  const handleLoginClick = () => {
-    setShowLoginForm(true);
-  };
-
-  const handleSignupClick = () => {
-    setShowChecklistCard(true);
-  };
+  const handleLogout = () => logout();
+  const handleLoginClick = () => setShowLoginForm(true);
+  const handleSignupClick = () => setShowChecklistCard(true);
 
   const handleChecklistComplete = (selectedItems: string[]) => {
     console.log('Selected items:', selectedItems);
@@ -46,11 +40,10 @@ export default function MainLayout({ children }: Props) {
     setShowSignupForm(true);
   };
 
-  const isLandingPage = location.pathname === '/';
-
   return (
     <div className="min-h-screen flex flex-col bg-white">
-      {!isLandingPage && (
+      {/* ✅ /, /checklist에서는 Header/Footer 숨김 */}
+      {!hideLayout && (
         <Header
           isLoggedIn={isLoggedIn}
           userName={isLoggedIn && user ? user.name : undefined}
@@ -60,15 +53,15 @@ export default function MainLayout({ children }: Props) {
           onLoginClick={handleLoginClick}
           onSignupClick={handleSignupClick}
           onLogout={handleLogout}
-          isSignupMode={isSignupMode}
         />
       )}
-      <main className={`flex-1 ${!isLandingPage ? 'pt-20' : ''}`}>{children}</main>
-      {!isLandingPage && (
-        <div>
-          <Footer />
-        </div>
-      )}
+
+      {/* ✅ Header fixed 대응 padding-top */}
+      <main className={`flex-1 ${!hideLayout ? 'pt-24' : ''}`}>
+        <Outlet />
+      </main>
+
+      {!hideLayout && <Footer />}
 
       {showLoginForm && (
         <LoginForm

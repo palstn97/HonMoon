@@ -1,66 +1,71 @@
+// components/common/CheckHeader.tsx
+import React from 'react';
+import clsx from 'clsx';
+
 interface CheckHeaderProps {
-  currentStep?: number;
-  title?: string;
-  subtitle?: string;
+  currentStep?: number;   // 0-based
+  title?: string;         // 전달 시 이 값이 우선
+  subtitle?: string;      // 전달 시 이 값이 우선
 }
 
 const CheckHeader = ({
   currentStep = 0,
-  title = "결혼 준비, 어떤 것이 필요하신가요?",
-  subtitle = "원하는 웨딩홀 스타일과 분위기를 선택해 주세요."
+  title,
+  subtitle,
 }: CheckHeaderProps) => {
+  // 디자인 토큰 (CSS 변수 사용)
   const primary500 = 'var(--color-primary-500, #DAA520)';
   const text800 = 'var(--color-text, var(--color-neutral-800, #2D2D2D))';
   const textSecondary = 'var(--color-text-secondary, var(--color-neutral-600, #666666))';
   const neutralLight = 'var(--color-neutral-300, rgba(218, 165, 32, 0.3))';
   const neutralMuted = 'var(--color-neutral-400, rgba(139, 69, 19, 0.6))';
 
+  // 단계별 기본 문구
+  const defaultTitle = '결혼 준비, 어떤 것이 필요하신가요?';
+  const stepSubtitles: string[] = [
+    '원하는 웨딩홀 스타일과 분위기를 선택해 주세요.',
+    '어떤 카테고리를 관리하고 싶나요?',
+  ];
+
+  // 최종 표시 문구 (부모가 넘긴 값 > 단계 기본값)
+  const headerTitle = title ?? defaultTitle;
+  const headerSubtitle = subtitle ?? (stepSubtitles[currentStep] ?? stepSubtitles[0]);
+
+  const step1Active = currentStep >= 0;
+  const step2Active = currentStep >= 1;
+
   return (
-    <div
-      className="relative z-10 flex flex-col justify-center items-center text-center px-8"
-      style={{
-        background: 'transparent',
-        paddingTop: '8rem',
-        paddingBottom: '4rem',
-      }}
-    >
-      <div className="max-w-4xl w-full">
+    <div className="relative z-10 flex flex-col items-center text-center px-8 pt-32 pb-16 bg-transparent">
+      <div className="w-full max-w-[900px]">
+        {/* 타이틀 */}
         <h1
-          className="font-bold mb-8"
-          style={{
-            color: text800,
-            fontSize: '48px',
-            lineHeight: '1.1',
-            fontWeight: '300',
-            marginBottom: '60px',
-            fontFamily: 'Georgia, serif',
-            textShadow: '0 2px 4px rgba(139, 69, 19, 0.1)',
-            letterSpacing: '1px',
-          }}
+          className="
+            font-light mb-14 [font-family:Georgia,serif]
+            text-[2.75rem] leading-[1.1] tracking-[0.02em]
+            [text-shadow:0_2px_4px_rgba(139,69,19,0.1)]
+            text-[color:var(--color-text,_var(--color-neutral-800,_#2D2D2D))]
+          "
+          style={{ color: text800 }}
         >
-          {title.includes('어떤 것이') ? (
+          {headerTitle.includes('어떤 것이') ? (
             <>
               결혼 준비,{' '}
-              <span style={{ color: primary500 }}>어떤 것이 필요하신가요?</span>
+              <span className="text-[color:var(--color-primary-500,#DAA520)]">
+                어떤 것이 필요하신가요?
+              </span>
             </>
           ) : (
-            title
+            headerTitle
           )}
         </h1>
 
-        {/* 서브 텍스트 */}
+        {/* 서브타이틀 */}
         <p
-          className="mb-20"
-          style={{
-            color: textSecondary,
-            fontSize: '18px',
-            lineHeight: '1.6',
-            fontWeight: '400',
-            marginBottom: '80px',
-            fontFamily: 'Georgia, serif',
-          }}
+          className="mb-20 text-[1.05rem] leading-relaxed font-normal [font-family:Georgia,serif]
+                     text-[color:var(--color-text-secondary,_var(--color-neutral-600,_#666666))]"
+          style={{ color: textSecondary }}
         >
-          {subtitle}
+          {headerSubtitle}
         </p>
 
         {/* 스텝 인디케이터 */}
@@ -68,29 +73,22 @@ const CheckHeader = ({
           {/* 스텝 1 */}
           <div className="flex items-center gap-4">
             <div
-              className="rounded-full flex items-center justify-center font-semibold border-2"
+              className={clsx(
+                'w-[30px] h-[30px] rounded-full flex items-center justify-center font-semibold border-2 transition-all duration-300',
+                step1Active
+                  ? 'text-white'
+                  : 'text-[color:var(--color-neutral-400,rgba(139,69,19,0.6))]'
+              )}
               style={{
-                width: '30px',
-                height: '30px',
-                backgroundColor: currentStep >= 0 ? primary500 : 'white',
-                borderColor: currentStep >= 0 ? primary500 : neutralLight,
-                color: currentStep >= 0 ? 'white' : neutralMuted,
-                fontSize: '16px',
-                transition: 'all 0.3s ease',
+                backgroundColor: step1Active ? primary500 : 'white',
+                borderColor: step1Active ? primary500 : neutralLight,
               }}
             >
               1
             </div>
             <span
-              className="font-medium"
-              style={{
-                color: currentStep >= 0 ? primary500 : neutralMuted,
-                fontSize: '16px',
-                marginLeft: '10px',
-                marginRight: '10px',
-                fontFamily: 'Georgia, serif',
-                transition: 'color 0.3s ease',
-              }}
+              className="font-medium ml-2 mr-2 transition-colors duration-300 [font-family:Georgia,serif]"
+              style={{ color: step1Active ? primary500 : neutralMuted, fontSize: '16px' }}
             >
               테마 선택
             </span>
@@ -98,40 +96,29 @@ const CheckHeader = ({
 
           {/* 연결선 */}
           <div
-            style={{
-              width: '60px',
-              height: '2px',
-              backgroundColor: currentStep >= 1 ? primary500 : neutralLight,
-              transition: 'background-color 0.3s ease',
-            }}
+            className="w-[60px] h-[2px] transition-colors duration-300"
+            style={{ backgroundColor: step2Active ? primary500 : neutralLight }}
           />
 
           {/* 스텝 2 */}
           <div className="flex items-center gap-4">
             <div
-              className="rounded-full flex items-center justify-center font-semibold border-2"
+              className={clsx(
+                'w-[30px] h-[30px] rounded-full flex items-center justify-center font-semibold border-2 transition-all duration-300',
+                step2Active
+                  ? 'text-white'
+                  : 'text-[color:var(--color-neutral-400,rgba(139,69,19,0.6))]'
+              )}
               style={{
-                width: '30px',
-                height: '30px',
-                backgroundColor: currentStep >= 1 ? primary500 : 'white',
-                borderColor: currentStep >= 1 ? primary500 : neutralLight,
-                color: currentStep >= 1 ? 'white' : neutralMuted,
-                fontSize: '16px',
-                marginLeft: '10px',
-                transition: 'all 0.3s ease',
+                backgroundColor: step2Active ? primary500 : 'white',
+                borderColor: step2Active ? primary500 : neutralLight,
               }}
             >
               2
             </div>
             <span
-              className="font-medium"
-              style={{
-                color: currentStep >= 1 ? primary500 : neutralMuted,
-                fontSize: '16px',
-                marginLeft: '10px',
-                fontFamily: 'Georgia, serif',
-                transition: 'color 0.3s ease',
-              }}
+              className="font-medium ml-2 transition-colors duration-300 [font-family:Georgia,serif]"
+              style={{ color: step2Active ? primary500 : neutralMuted, fontSize: '16px' }}
             >
               카테고리 선택
             </span>

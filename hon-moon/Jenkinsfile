@@ -60,26 +60,12 @@ pipeline {
             usernameVariable: 'DOCKERHUB_USERNAME',
             passwordVariable: 'DOCKERHUB_PASSWORD'
           ),
-          usernamePassword(
-            credentialsId: 'mysql_secret',
-            usernameVariable: 'MYSQL_USERNAME',
-            passwordVariable: 'MYSQL_PASSWORD'
-          ),
         ]) {
           sh '''
             chmod 600 "$KEYFILE"
 
             # EC2에 docker-compose 파일 및 .env 전달
             scp -i "$KEYFILE" -o StrictHostKeyChecking=no ${COMPOSE_DIR}/docker-compose.yml $EC2_USERNAME@$EC2_HOST:/home/$EC2_USERNAME/
-            echo "DOCKER_IMAGE=${DOCKER_IMAGE}" > ${COMPOSE_DIR}/.env
-            echo "TAG=${TAG}" >> ${COMPOSE_DIR}/.env
-            echo "MYSQL_PASSWORD=$MYSQL_PASSWORD" >> ${COMPOSE_DIR}/.env
-            echo "MYSQL_USERNAME=$MYSQL_USERNAME" >> ${COMPOSE_DIR}/.env
-
-            echo "MQ_USERNAME=$MQ_USERNAME" >> ${COMPOSE_DIR}/.env
-            echo "MQ_PASSWORD=$MQ_PASSWORD" >> ${COMPOSE_DIR}/.env
-
-            scp -i "$KEYFILE" -o StrictHostKeyChecking=no ${COMPOSE_DIR}/.env $EC2_USERNAME@$EC2_HOST:/home/$EC2_USERNAME/
 
             # EC2에서 실행
             ssh -i "$KEYFILE" -o StrictHostKeyChecking=no $EC2_USERNAME@$EC2_HOST '
@@ -88,7 +74,6 @@ pipeline {
               docker compose down || true
               docker compose pull
               docker compose up -d --remove-orphans
-              rm -f .env
             '
 
           '''

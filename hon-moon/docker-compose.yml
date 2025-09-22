@@ -1,32 +1,49 @@
-#version: '3.9'
 services:
-  mysql:
-    image: mysql:8.0
-    container_name: honmoon_mysql
-    env_file:
-      - .env
+  ec-server:
+    image: ${DOCKER_IMAGE}:${TAG}
+    container_name: ec-server
     ports:
-      - "3306:3306"
+      - "8081:8080"
+    depends_on:
+      ec2-db:
+        condition: service_healthy
+      redis-master:
+        condition: service_healthy
+    volumes:
+      - ./audio/:/tmp/audio
+
+  ec2-db:
+    image: mysql:8.0
+    container_name: ec2-db
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_DATABASE: todak
     volumes:
       - mysql_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
+      interval: 5s
+      retries: 10
+      timeout: 3s
 
-  redis:
-    image: redis:7.0
-    container_name: honmoon_redis
+  redis-master:
+    image: redis:7
+    container_name: redis-master
     ports:
       - "6379:6379"
-#  backend-service:
-#    build:
-#      context: ./
-#      dockerfile: Dockerfile
-#    container_name: backend-service
-#    ports:
-#      - "8080:8080"
-#    env_file:
-#      - .env
-#    depends_on:
-#      - mysql
-#    restart: always
+    volumes:
+      - redis_master_data:/data
+    command: [ "redis-server", "/usr/local/etc/redis/redis.conf" ]
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
 
 volumes:
   mysql_data:
+  redis_master_data:

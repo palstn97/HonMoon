@@ -1,5 +1,8 @@
 package com.A606.hon_moon.card.controller;
 
+import com.A606.hon_moon.card.dto.CardReqeust;
+import com.A606.hon_moon.card.repository.CardRepository;
+import com.A606.hon_moon.card.service.CardService;
 import com.A606.hon_moon.global.common.dto.APIResponse;
 import com.A606.hon_moon.global.common.enums.ErrorCode;
 import com.A606.hon_moon.global.common.exception.BaseException;
@@ -18,14 +21,15 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class CardController {
 
-    @GetMapping("/link")
-    public APIResponse<?> linkCard(@PathVariable("cardNo") String cardNo) {
+    private final CardService cardService;
 
+    @PostMapping("/link")
+    public APIResponse<?> linkCard(Long coupleId, @RequestBody CardReqeust cardReqeust) {
 
-
-
+        cardService.linkCard(coupleId,cardReqeust);
 
         return APIResponse.ofSuccess(null);
+
     }
 
 

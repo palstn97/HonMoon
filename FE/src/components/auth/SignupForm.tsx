@@ -1,6 +1,14 @@
 import React, { useState } from 'react';
-import { Eye, EyeOff, User, Mail, Lock, Key, Copy, RefreshCw } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import {
+  Eye,
+  EyeOff,
+  User,
+  Mail,
+  Lock,
+  Key,
+  Copy,
+  RefreshCw,
+} from 'lucide-react';
 
 // 기본 회원가입 데이터 타입 정의
 interface SignupFormData {
@@ -85,7 +93,6 @@ const SignupForm: React.FC<SignupFormProps> = ({
   onSuccess,
   onLoginClick,
 }) => {
-  const navigate = useNavigate(); // ✅ 라우팅 훅
   const { signup, submitting, error: globalError, setError } = useSignup();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -205,7 +212,9 @@ const SignupForm: React.FC<SignupFormProps> = ({
     const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
     let result = '';
     for (let i = 0; i < 8; i++) {
-      result += characters.charAt(Math.floor(Math.random() * characters.length));
+      result += characters.charAt(
+        Math.floor(Math.random() * characters.length),
+      );
     }
     return result;
   };
@@ -238,13 +247,12 @@ const SignupForm: React.FC<SignupFormProps> = ({
             이미 계정이 있으신가요?{' '}
             <button
               type="button"
-              onClick={onLoginClick ?? (() => navigate('/login'))} // ✅ 콜백 없으면 /login 이동
-              className="font-medium text-pink-600 hover:text-pink-500"
+              onClick={onLoginClick}
+              className="underline cursor-pointer"
             >
               로그인하기
             </button>
           </p>
-
           {/* 글로벌 에러(서버 응답 등) */}
           {globalError && (
             <div className="mt-4 rounded-md bg-red-50 p-3 text-sm text-red-700">
@@ -436,13 +444,17 @@ const SignupForm: React.FC<SignupFormProps> = ({
                     value={formData.inviteCode}
                     onChange={handleInputChange}
                     className={`appearance-none relative block w-full px-10 py-2 border ${
-                      formErrors.inviteCode ? 'border-red-300' : 'border-gray-300'
+                      formErrors.inviteCode
+                        ? 'border-red-300'
+                        : 'border-gray-300'
                     } placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-pink-500 focus:border-pink-500 focus:z-10 sm:text-sm`}
                     placeholder="다른 사람의 초대코드를 입력하세요"
                   />
                 </div>
                 {formErrors.inviteCode && (
-                  <p className="mt-1 text-sm text-red-600">{formErrors.inviteCode}</p>
+                  <p className="mt-1 text-sm text-red-600">
+                    {formErrors.inviteCode}
+                  </p>
                 )}
               </div>
 
@@ -473,7 +485,9 @@ const SignupForm: React.FC<SignupFormProps> = ({
                   <div className="mt-3 p-3 bg-gray-50 rounded-md">
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className="text-sm text-gray-600 mb-1">생성된 초대코드:</p>
+                        <p className="text-sm text-gray-600 mb-1">
+                          생성된 초대코드:
+                        </p>
                         <p className="text-lg font-mono font-bold text-gray-900">
                           {generatedCode}
                         </p>

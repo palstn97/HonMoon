@@ -57,6 +57,7 @@ public class SecurityConfig { // Spring Security 설정 - 인증/인가 정책, 
                         .requestMatchers("/api/couple/invite").permitAll() // 커플 초대코드 요청 허용
                         .requestMatchers("/api/couple/invite/accept/*").permitAll() // 커플 초대 수락 요청 허용
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll() // swagger 요청 허용
+                        .requestMatchers("/api/vendors/**").permitAll() // shop 모듈의 벤더 API는 JWT 제외(테스트 편의)
                         .anyRequest().authenticated() // 나머지 모든 요청은 인증 필요
 
                 )

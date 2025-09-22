@@ -50,6 +50,7 @@ public class SecurityConfig { // Spring Security 설정 - 인증/인가 정책, 
                         .requestMatchers("/api/auth/login").permitAll() // 로그인 요청 허용
                         .requestMatchers("/api/users/signup").permitAll() // 회원가입 요청 허용
                         .requestMatchers("/api/couple/invite/accept/*").permitAll() // 커플 초대 수락 요청 허용
+                        .requestMatchers("/api/vendors").permitAll() // 업체 조회 요청 허용
                         .anyRequest().authenticated() // 나머지 모든 요청은 인증 필요
 
                 )

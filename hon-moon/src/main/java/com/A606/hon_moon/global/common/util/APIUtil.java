@@ -55,13 +55,27 @@ public class APIUtil {
         header.put("institutionTransactionUniqueNo", uniqueNo);
         header.put("apiKey", apiKey);
         header.put("userKey", userKey);
+        return header;
+    }
 
+    private Map<String, Object> buildCommonHeader(String path, String userKey) {
+        Map<String, Object> header = buildCommonHeader(path);
+        header.put("userKey", userKey);
         return header;
     }
 
     public <T> Map<String, Object> post(String path, Map<String,Object> payload) {
-
         payload.put("Header", buildCommonHeader("edu/"+path));
+        HttpEntity<Map<String, Object>> entity = new HttpEntity<>(payload, commonHeaders());
+        try {
+            return getResponseMap(restTemplate.postForEntity(BASE_URL + path, entity, String.class));
+        } catch (HttpClientErrorException e) {
+            return getErrorMap(e);
+        }
+    }
+
+    public <T> Map<String, Object> post(String path, Map<String,Object> payload, String userKey) {
+        payload.put("Header", buildCommonHeader("edu/"+path, userKey));
         HttpEntity<Map<String, Object>> entity = new HttpEntity<>(payload, commonHeaders());
         try {
             return getResponseMap(restTemplate.postForEntity(BASE_URL + path, entity, String.class));
@@ -111,7 +125,6 @@ public class APIUtil {
 
     // ssafy api 중 사용자 관련 요청은 body 형식이 달라서 새로 만듬
     public <T> Map<String, Object> postForSsafyMember(String path, Map<String,Object> payload) {
-
         payload.put("Header", buildCommonHeader(path));
         payload.put("apiKey", apiKey);
         HttpEntity<Map<String, Object>> entity = new HttpEntity<>(payload, commonHeaders());

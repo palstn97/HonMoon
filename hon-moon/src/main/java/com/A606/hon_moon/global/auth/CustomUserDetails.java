@@ -1,6 +1,6 @@
 package com.A606.hon_moon.global.auth;
 
-import com.A606.hon_moon.user.entity.User;
+import com.A606.hon_moon.user.entity.Couple;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -9,18 +9,17 @@ import java.util.List;
 
 public class CustomUserDetails implements UserDetails {
 
-    private final User user;
+    private final Couple couple;
 
-    public CustomUserDetails(User user) {
-        this.user = user;
-    }
-
-    public Long getId() {
-        return user.getId();
+    public CustomUserDetails(Couple couple) {
+        this.couple = couple;
     }
 
     public Long getCoupleId() {
-        return user.getCouple() != null ? user.getCouple().getId() : null;
+        if (couple != null) {
+            return couple.getId();
+        }
+        return null;
     }
 
     @Override
@@ -29,10 +28,16 @@ public class CustomUserDetails implements UserDetails {
     }
 
     @Override
-    public String getPassword() { return user.getPassword(); }
+    public String getPassword() {
+        if (couple == null) return null;
+        return couple.getId().toString();
+    }
 
     @Override
-    public String getUsername() { return user.getEmail(); }
+    public String getUsername() {
+        if (couple == null) return null;
+        return String.valueOf(couple.getId());
+    }
 
     @Override
     public boolean isAccountNonExpired() { return true; }

@@ -17,6 +17,10 @@ public class APIResponse<T> extends ResponseEntity<ApiBody<T>> {
         return new APIResponse<>(HttpStatus.OK, new ApiBody<>( "성공", data));
     }
 
+    public static <T> APIResponse<T> ofSuccess(ErrorCode errorCode, T data) {
+        return new APIResponse<>(HttpStatus.OK, new ApiBody<>( errorCode.getMessage(), data));
+    }
+
     public static <T> APIResponse<T> ofFail(ErrorCode errorCode) {
         return new APIResponse<>(errorCode.getHttpStatus(),
                 new ApiBody<>(errorCode.getMessage(), null));

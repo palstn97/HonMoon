@@ -52,9 +52,9 @@ public class JwtUtil {
         Date expiryDate = new Date(now.getTime() + EXPIRATION);
 
         return Jwts.builder()
-                .setSubject(userDetails.getUsername())// 사용자 식별자
-                .claim("coupleId", userDetails.getCoupleId())
-                .claim("id", userDetails.getId())
+                .setSubject(userDetails.getUsername())// coupleId를 string으로
+//                .claim("coupleId", userDetails.getCoupleId())
+//                .claim("id", userDetails.getId())
                 .setIssuedAt(now) // 토큰 발급 시간
                 .setExpiration(expiryDate) // 토큰 만료 시간
 //                .signWith(key, SignatureAlgorithm.HS256)
@@ -69,8 +69,8 @@ public class JwtUtil {
 
         return Jwts.builder()
                 .setSubject(user.getEmail())// 사용자 식별자
-                .claim("coupleId", user.getCouple().getId())
-                .claim("id", user.getId())
+//                .claim("coupleId", user.getCouple().getId())
+//                .claim("id", user.getId())
                 .setIssuedAt(now) // 토큰 발급 시간
                 .setExpiration(expiryDate) // 토큰 만료 시간
 //                .signWith(key, SignatureAlgorithm.HS256)
@@ -127,9 +127,9 @@ public class JwtUtil {
     public long getRefreshTokenExpiration() {
         return REFRESH_TOKEN_EXPIRATION;
     }
-
-    // 이메일 추출
-    public String getEmail(String token) {
+    
+    // coupleId String값 추출
+    public String getUsernameFromToken(String token) {
         try {
             Claims claims = Jwts.parserBuilder()
                     .setSigningKey(key)
@@ -143,36 +143,36 @@ public class JwtUtil {
     }
 
     // coupleId 추출
-    public Long getCoupleId(String token) {
-        try {
-            Object coupleIdObj = Jwts.parserBuilder()
-                    .setSigningKey(key)
-                    .build().parseClaimsJws(token)
-                    .getBody()
-                    .get("coupleId");
-            if(coupleIdObj instanceof Integer) { // json parser는 기본 int로 처리
-                return ((Integer) coupleIdObj).longValue();
-            }
-            return (Long) coupleIdObj;
-        } catch (JwtException e) {
-            return null;
-        }
-    }
+//    public Long getCoupleId(String token) {
+//        try {
+//            Object coupleIdObj = Jwts.parserBuilder()
+//                    .setSigningKey(key)
+//                    .build().parseClaimsJws(token)
+//                    .getBody()
+//                    .get("coupleId");
+//            if(coupleIdObj instanceof Integer) { // json parser는 기본 int로 처리
+//                return ((Integer) coupleIdObj).longValue();
+//            }
+//            return (Long) coupleIdObj;
+//        } catch (JwtException e) {
+//            return null;
+//        }
+//    }
 
     // id 추출
-    public Long getId(String token) {
-        try {
-            Object idObj = Jwts.parserBuilder()
-                    .setSigningKey(key)
-                    .build().parseClaimsJws(token)
-                    .getBody()
-                    .get("id");
-            if(idObj instanceof Integer) { // json parser는 기본 int로 처리
-                return ((Integer) idObj).longValue();
-            }
-            return (Long) idObj;
-        } catch (JwtException e) {
-            return null;
-        }
-    }
+//    public Long getId(String token) {
+//        try {
+//            Object idObj = Jwts.parserBuilder()
+//                    .setSigningKey(key)
+//                    .build().parseClaimsJws(token)
+//                    .getBody()
+//                    .get("id");
+//            if(idObj instanceof Integer) { // json parser는 기본 int로 처리
+//                return ((Integer) idObj).longValue();
+//            }
+//            return (Long) idObj;
+//        } catch (JwtException e) {
+//            return null;
+//        }
+//    }
 }

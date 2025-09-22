@@ -11,6 +11,16 @@ services:
         condition: service_healthy
     environment:
       - SPRING_DATA_REDIS_HOST=redis
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
+      - MYSQL_DATABASE=${MYSQL_DATABASE}
+      - MYSQL_USER=${MYSQL_USER}
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD}
+      - SPRING_DATASOURCE_USERNAME=${SPRING_DATASOURCE_USERNAME}
+      - SPRING_DATASOURCE_PASSWORD=${SPRING_DATASOURCE_PASSWORD}
+      - API_KEY=${API_KEY}
+      - JWT_KEY=${JWT_KEY}
+      - SPRING_DATASOURCE_URL=jdbc:mysql://ec2-db:3306/honmoon?serverTimezone=UTC&characterEncoding=UTF-8
+
 
   ec2-db:
     image: mysql:8.0

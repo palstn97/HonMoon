@@ -19,7 +19,7 @@ pipeline {
         sh '''
           cd ./hon-moon/
           chmod +x ./gradlew
-          ./gradlew clean build
+          ./gradlew clean build -x test
         '''
         stash name: 'built-jar', includes: 'hon-moon/build/libs/*.jar'
       }

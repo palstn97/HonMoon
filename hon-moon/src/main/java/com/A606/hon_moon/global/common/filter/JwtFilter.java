@@ -44,7 +44,7 @@ public class JwtFilter extends OncePerRequestFilter {
                 filterChain.doFilter(request, response);
                 return;
             }
-            coupleIdStr = jwtUtil.getUsernameFromToken(token);
+            coupleIdStr = jwtUtil.getCoupleIdFromToken(token);
         } catch (Exception e) {
             logger.warn("JWT 토큰 검증 실패: "+e.getMessage());
             filterChain.doFilter(request, response);

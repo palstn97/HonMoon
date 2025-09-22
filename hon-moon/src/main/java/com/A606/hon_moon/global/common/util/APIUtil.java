@@ -44,8 +44,20 @@ public class APIUtil {
         String time = now.format(DateTimeFormatter.ofPattern("HHmmss"));
         String uniqueNo = date + time+"000000";
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-//        String userKey = ((UserDetails)authentication.getPrincipal()).getUsername();
-        String userKey = ((CustomUserDetails)authentication.getPrincipal()).getUserKey();
+        String userKey = null;
+        if (authentication != null) {
+            Object principal = authentication.getPrincipal();
+            if (principal instanceof CustomUserDetails) {
+                userKey = ((CustomUserDetails) principal).getUserKey();
+            } else if (principal instanceof UserDetails) {
+                userKey = ((UserDetails) principal).getUsername();
+            } else if (principal instanceof String) {
+                // principal이 그냥 username String인 경우
+                userKey = (String) principal;
+            } else {
+                throw new IllegalStateException("Unexpected principal type: " + principal.getClass());
+            }
+        }
 
         Map<String, Object> header = new HashMap<>();
         header.put("apiName", apiName);

@@ -13,30 +13,13 @@ const Couple = () => {
   };
 
   return (
-    <div style={{ 
-      backgroundColor: '#f9fafb',
-      padding: '40px 20px',
-      minHeight: '100vh',
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center'
-    }}>
+    <div className="min-h-screen bg-theme-bg pt-44 p-5 flex flex-col items-center">
       {/* 페이지 제목 */}
-      <div style={{ textAlign: 'center', marginBottom: '40px' }}>
-        <h1 style={{ 
-          fontSize: '32px', 
-          fontWeight: 'bold', 
-          color: '#111827', 
-          margin: '0'
-        }}>
+      <div className="text-center mb-10">
+        <h1 className="text-3xl font-bold text-theme-text m-0">
           커플 관리
         </h1>
-        <p style={{ 
-          fontSize: '16px', 
-          color: '#6b7280', 
-          marginTop: '8px',
-          margin: '8px 0 0 0'
-        }}>
+        <p className="text-base text-theme-muted mt-2 m-0">
           파트너와 함께 웨딩 준비를 시작해보세요
         </p>
       </div>

@@ -28,21 +28,6 @@ services:
       retries: 10
       timeout: 3s
 
-  redis-master:
-    image: redis:7
-    container_name: redis-master
-    ports:
-      - "6379:6379"
-    volumes:
-      - redis_master_data:/data
-    command: [ "redis-server", "/usr/local/etc/redis/redis.conf" ]
-    restart: unless-stopped
-    healthcheck:
-      test: [ "CMD", "redis-cli", "ping" ]
-      interval: 5s
-      timeout: 3s
-      retries: 5
-
 
 volumes:
   mysql_data:

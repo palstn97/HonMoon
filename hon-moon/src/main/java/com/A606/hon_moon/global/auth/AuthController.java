@@ -1,5 +1,6 @@
 package com.A606.hon_moon.global.auth;
 
+import com.A606.hon_moon.global.common.dto.APIResponse;
 import com.A606.hon_moon.global.common.dto.ApiResponse_legacy;
 import com.A606.hon_moon.global.common.enums.ErrorCode;
 import com.A606.hon_moon.user.dto.LoginRequestDto;
@@ -29,7 +30,7 @@ public class AuthController {
     private final JwtUtil jwtUtil; // Refresh Token 만료 시간 조회를 위해 JwtUtil 주입
 
     @PostMapping("/login")
-    public ResponseEntity<ApiResponse_legacy<LoginResponseDto>> login(
+    public APIResponse<?> login(
             @Valid @RequestBody LoginRequestDto loginRequestDto,
             HttpServletResponse response
     ) {
@@ -71,18 +72,24 @@ public class AuthController {
                 .build();
 
         // 4. 공통 응답 시스템(ApiResponse)을 사용하여 성공 응답을 반환 (HTTP 200 OK)
-        return ResponseEntity
-                .status(ErrorCode.LOGIN_SUCCESS.getHttpStatus())
-                .body(ApiResponse_legacy.success(ErrorCode.LOGIN_SUCCESS,responseDto));
+//        return ResponseEntity
+//                .status(ErrorCode.LOGIN_SUCCESS.getHttpStatus())
+//                .body(ApiResponse_legacy.success(ErrorCode.LOGIN_SUCCESS,responseDto));
+        return APIResponse.ofSuccess(ApiResponse_legacy.success(ErrorCode.LOGIN_SUCCESS,responseDto));
     }
 
-    @GetMapping("/{email}")
-    public UserResponseDto getUser(@PathVariable String email) {
+    @GetMapping("/me")
+    public APIResponse<?> getUser(@RequestBody String email) {
         Optional<User> user = userService.getUser(email);
-        return user.map(u -> UserResponseDto.builder()
+//        return user.map(u -> UserResponseDto.builder()
+//                        .id(u.getId())
+//                        .email(u.getEmail())
+//                        .build())
+//                .orElse(null);
+        return APIResponse.ofSuccess(ErrorCode.SUCCESS, user.map(u -> UserResponseDto.builder()
                         .id(u.getId())
                         .email(u.getEmail())
                         .build())
-                .orElse(null);
+                .orElse(null));
     }
 }

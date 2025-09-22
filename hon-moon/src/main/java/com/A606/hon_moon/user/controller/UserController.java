@@ -57,21 +57,25 @@ public class UserController {
                 .id(saved.getId())
                 .email(saved.getEmail())
                 .build();
-
-        return APIResponse.ofSuccess(userResponseDto);
+        return APIResponse.ofSuccess(ErrorCode.SUCCESS, userResponseDto);
     }
 
     @GetMapping("/me")
-    public ResponseEntity<ApiResponse_legacy<?>> getUser(@AuthenticationPrincipal CustomUserDetails userDetails) {
+    public APIResponse<?> getUser(@AuthenticationPrincipal CustomUserDetails userDetails) {
         String email = userDetails.getUsername();
         Optional<User> user = userService.getUser(email);
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body(ApiResponse_legacy.success(ErrorCode.SUCCESS, user.map(u -> UserResponseDto.builder()
-                                .id(u.getId())
-                                .email(u.getEmail())
-                                .build())
-                        .orElse(null)));
+//        return ResponseEntity
+//                .status(HttpStatus.OK)
+//                .body(ApiResponse_legacy.success(ErrorCode.SUCCESS, user.map(u -> UserResponseDto.builder()
+//                                .id(u.getId())
+//                                .email(u.getEmail())
+//                                .build())
+//                        .orElse(null)));
+        return APIResponse.ofSuccess(ErrorCode.SUCCESS, user.map(u -> UserResponseDto.builder()
+                        .id(u.getId())
+                        .email(u.getEmail())
+                        .build())
+                .orElse(null));
     }
 
 }

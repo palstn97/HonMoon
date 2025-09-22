@@ -119,7 +119,6 @@ public class APIUtil {
 
     // ssafy api 중 사용자 관련 요청은 body 형식이 달라서 새로 만듬
     public <T> Map<String, Object> postForSsafyMember(String path, Map<String,Object> payload) {
-
         payload.put("Header", buildCommonHeader(path));
         payload.put("apiKey", apiKey);
         HttpEntity<Map<String, Object>> entity = new HttpEntity<>(payload, commonHeaders());

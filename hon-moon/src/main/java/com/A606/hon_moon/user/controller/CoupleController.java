@@ -97,7 +97,7 @@ public class CoupleController {
     @ApiResponse(responseCode = "200",
             content = @Content(
                     mediaType = "application/json",
-                    array = @ArraySchema(schema = @Schema(implementation = User.class))
+                    array = @ArraySchema(schema = @Schema(implementation = UserResponseDto.class))
             )
     )
     public APIResponse<?> getCouple() {

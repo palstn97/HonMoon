@@ -3,22 +3,35 @@ import React from 'react';
 type ChoiceOption = {
   icon: React.ReactNode;
   title: string;
-  description: string;
-  bgColor: string;
-  hoverColor: string;
-  iconBgColor: string;
-  style?: React.CSSProperties;
-  iconStyle?: React.CSSProperties;
-  hoverStyle?: React.CSSProperties;
+  description?: string;
+
+  /** 상태/동작 */
+  selected?: boolean;
   onClick?: () => void;
+
+  /** 클래스 기반 커스터마이즈 (Checklist가 이미 전달 중) */
+  hoverClass?: string;      // 예: 'hover:bg-amber-50'
+  iconBgClass?: string;     // 예: 'bg-gray-100'
+
+  /** 인라인 스타일 기반 커스터마이즈 (둘 다 지원) */
+  bgColor?: string;         // 예: 'white' | '#fff' ...
+  hoverColor?: string;      // 예: '#fff7ed' ...
+  iconBgColor?: string;     // 예: '#f3f4f6'
+  style?: React.CSSProperties;
+  hoverStyle?: React.CSSProperties;
 };
 
 type ChoiceCardProps = {
   title?: string;
   subtitle?: string;
   centerIcon?: React.ReactNode;
-  width?: string;
+
+  /** 부모에서 사용하는 prop 이름을 그대로 지원 */
+  maxWidthClass?: string;   // 예: 'max-w-[900px]'
+  width?: string;           // 인라인 width도 허용
+
   options: ChoiceOption[];
+
   bottomButton?: {
     text: string;
     onClick: () => void;
@@ -26,125 +39,126 @@ type ChoiceCardProps = {
   };
 };
 
-const ChoiceCard = ({ title, subtitle, centerIcon, width, options, bottomButton }: ChoiceCardProps) => {
+const ChoiceCard: React.FC<ChoiceCardProps> = ({
+  title,
+  subtitle,
+  centerIcon,
+  maxWidthClass,
+  width,
+  options,
+  bottomButton,
+}) => {
   return (
-    <div style={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
-      <div 
-        style={{ 
-          backgroundColor: 'white',
-          boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
-          padding: '16px',
-          border: '1px solid #e5e7eb',
-          borderRadius: '12px',
-          width: width || '840px'
+    <div className="w-full flex justify-center">
+      <div
+        className={[
+          'rounded-xl border border-gray-200 bg-white shadow-xl p-4',
+          maxWidthClass ?? '',
+        ].join(' ')}
+        style={{
+          width: width || '840px',
         }}
       >
         {(title || subtitle || centerIcon) && (
-          <div style={{ textAlign: 'center', marginBottom: '16px' }}>
+          <div className="text-center mb-4">
             {centerIcon && (
-              <div 
-                style={{
-                  width: '64px',
-                  height: '64px',
-                  borderRadius: '50%',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  margin: '0 auto 16px auto',
-                  backgroundColor: '#f3f4f6'
-                }}
-              >
-                <div style={{ width: '48px', height: '48px' }}>
-                  {centerIcon}
-                </div>
+              <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 bg-gray-100">
+                <div className="w-12 h-12">{centerIcon}</div>
               </div>
             )}
             {title && (
-              <h2 style={{
-                fontSize: '18px',
-                fontWeight: 'bold',
-                color: '#111827',
-                marginBottom: '8px',
-                margin: '0 0 8px 0'
-              }}>
+              <h2 className="text-[18px] font-bold text-gray-900 mb-2 m-0">
                 {title}
               </h2>
             )}
             {subtitle && (
-              <p style={{
-                fontSize: '14px',
-                color: '#4b5563',
-                margin: '0'
-              }}>
-                {subtitle}
-              </p>
+              <p className="text-[14px] text-gray-600 m-0">{subtitle}</p>
             )}
           </div>
         )}
-        
-        <div style={{ display: 'flex', justifyContent: 'center', gap: '24px', marginTop: '40px', marginBottom: '32px' }}>
-          {options.map((option, index) => (
-            <div
-              key={index}
-              style={{
-                border: '1px solid #e5e7eb',
-                borderRadius: '12px',
-                padding: '30px',
-                width: '300px',
-                cursor: 'pointer',
-                transition: 'all 0.2s',
-                ...option.style
-              }}
-              onMouseEnter={(e) => {
-                if (option.hoverStyle) {
-                  Object.assign(e.currentTarget.style, option.hoverStyle);
-                }
-              }}
-              onMouseLeave={(e) => {
-                if (option.style) {
-                  Object.assign(e.currentTarget.style, option.style);
-                }
-              }}
-              onClick={option.onClick}
-            >
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: '6px' }}>
-                <div style={{ width: '20px', height: '20px' }}>
-                  {option.icon}
+
+        <div className="flex justify-center gap-6 mt-10 mb-8 flex-wrap">
+          {options.map((option, idx) => {
+            // 기본 스타일(인라인)
+            const baseStyle: React.CSSProperties = {
+              border: '1px solid #e5e7eb',
+              borderRadius: '12px',
+              padding: '30px',
+              width: '300px',
+              cursor: 'pointer',
+              transition: 'all 0.2s',
+              background: option.bgColor ?? 'white',
+              ...(option.style || {}),
+            };
+
+            // 선택 상태 강조(인라인)
+            if (option.selected) {
+              baseStyle.border = '1px solid #f59e0b'; // amber-500
+              baseStyle.boxShadow = '0 6px 20px rgba(245, 158, 11, 0.25)';
+              baseStyle.transform = 'translateY(-2px)';
+            }
+
+            // hover 스타일(인라인) 준비
+            const hoverStyle: React.CSSProperties = {
+              ...(option.hoverStyle || {}),
+            };
+            if (option.hoverColor) {
+              hoverStyle.background = option.hoverColor;
+            }
+
+            return (
+              <div
+                key={idx}
+                className={[
+                  // 클래스 기반 hover가 오면 우선 적용
+                  option.hoverClass ?? '',
+                ].join(' ')}
+                style={baseStyle}
+                onMouseEnter={(e) => {
+                  // 클래스 기반 hoverClass가 있는 경우, 인라인 hover 적용은 생략(충돌 방지)
+                  if (option.hoverClass) return;
+                  Object.assign(e.currentTarget.style, hoverStyle);
+                }}
+                onMouseLeave={(e) => {
+                  if (option.hoverClass) return;
+                  // 원래 스타일로 복귀
+                  Object.assign(e.currentTarget.style, baseStyle);
+                }}
+                onClick={option.onClick}
+              >
+                <div className="flex flex-col items-center text-center gap-1.5">
+                  <div
+                    className={[
+                      'w-20 h-20 rounded-full flex items-center justify-center',
+                      option.iconBgClass ?? '',
+                    ].join(' ')}
+                    style={{
+                      background: option.iconBgClass ? undefined : (option.iconBgColor ?? '#f3f4f6'),
+                    }}
+                  >
+                    <div className="w-8 h-8">{option.icon}</div>
+                  </div>
+
+                  <h3 className="font-medium text-gray-900 text-[14px] m-0 mt-2">
+                    {option.title}
+                  </h3>
+                  {option.description && (
+                    <p className="text-[12px] text-gray-500 m-0">
+                      {option.description}
+                    </p>
+                  )}
                 </div>
-                <h3 style={{
-                  fontWeight: '500',
-                  color: '#111827',
-                  fontSize: '12px',
-                  margin: '0'
-                }}>
-                  {option.title}
-                </h3>
-                <p style={{
-                  fontSize: '12px',
-                  color: '#6b7280',
-                  margin: '0'
-                }}>
-                  {option.description}
-                </p>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         {bottomButton && (
-          <div style={{ display: 'flex', justifyContent: 'center', marginTop: '36px', marginBottom: '20px' }}>
+          <div className="flex justify-center mt-9 mb-5">
             <button
               onClick={bottomButton.onClick}
-              style={{
-                border: 'none',
-                borderRadius: '8px',
-                padding: '12px 24px',
-                fontSize: '14px',
-                fontWeight: '500',
-                cursor: 'pointer',
-                transition: 'all 0.2s',
-                ...bottomButton.style,
-              }}
+              className="rounded-lg px-6 py-3 text-[14px] font-medium transition"
+              style={bottomButton.style}
             >
               {bottomButton.text}
             </button>

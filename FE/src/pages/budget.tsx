@@ -7,12 +7,12 @@ import CardRecommend from '../components/budget/CardRecommend';
 
 export default function Budget() {
   return (
-    <div className="p-6">
-      <BudgetSetting />
-      <BudgetCategory />
-      <CardRecommend />
-    
+    <div className="absolute inset-0 bg-theme-bg overflow-auto">
+      <div className="pt-36 p-6">
+        <BudgetSetting />
+        <BudgetCategory />
+        <CardRecommend />
+      </div>
     </div>
-
   );
 }

@@ -52,8 +52,9 @@ const Decision = ({ selectedServices = [], onRemoveService, onContactService }) 
   // 빈 상태일 때 보여줄 컴포넌트 (목업 데이터가 있으므로 실제로는 보이지 않음)
   if (!displayServices || displayServices.length === 0) {
     return (
-      <div className="min-h-screen bg-gray-50">
-        <div className="text-center py-16">
+      <div className="absolute inset-0 bg-theme-bg overflow-auto">
+        <div className="pt-36">
+          <div className="text-center py-16">
           <div className="max-w-md mx-auto">
             <div className="w-20 h-20 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-6">
               <div className="text-gray-400 text-2xl">📋</div>
@@ -69,18 +70,20 @@ const Decision = ({ selectedServices = [], onRemoveService, onContactService }) 
             </button>
           </div>
         </div>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* 메인 타이틀 섹션 */}
-      <div className="text-center py-12 bg-white">
-        <h1 className="text-4xl font-bold text-gray-900 mb-4">
+    <div className="absolute inset-0 bg-theme-bg overflow-auto">
+      <div className="pt-36">
+        {/* 메인 타이틀 섹션 */}
+        <div className="text-center py-12 bg-theme-card">
+        <h1 className="text-4xl font-bold text-theme-text mb-4">
           완벽한 나의 웨딩
         </h1>
-        <p className="text-lg text-gray-600 mb-12">
+        <p className="text-lg text-theme-muted mb-12">
           최종 선택을 한 눈에 확인하고 관리하세요.
         </p>
       </div>
@@ -182,6 +185,7 @@ const Decision = ({ selectedServices = [], onRemoveService, onContactService }) 
             </button>
           </div>
         </div>
+      </div>
       </div>
     </div>
   );

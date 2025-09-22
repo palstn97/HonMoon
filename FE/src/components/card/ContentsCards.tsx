@@ -1,5 +1,17 @@
 // src/components/card/VendorCard.tsx
 import React from 'react';
+import { Plus, Check } from 'lucide-react';
+
+interface VendorData {
+  id: string;
+  name: string;
+  category: string;
+  location: string;
+  originalPrice?: number;
+  discountPrice: number;
+  discountPercent?: number;
+  imageUrl: string;
+}
 
 interface ContentsCards {
   id: string;
@@ -10,6 +22,8 @@ interface ContentsCards {
   discountPercent?: number;
   imageUrl: string;
   onClick?: (vendorId: string) => void;
+  onAddToCart?: (vendor: VendorData) => void;
+  isSelected?: boolean;
   className?: string;
 }
 
@@ -22,6 +36,8 @@ export default function ContentsCards({
   discountPercent,
   imageUrl,
   onClick = () => {},
+  onAddToCart,
+  isSelected = false,
   className = ""
 }: ContentsCards) {
 
@@ -30,15 +46,33 @@ export default function ContentsCards({
     return price.toLocaleString('ko-KR') + '원';
   };
 
+  const handleAddToCart = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (onAddToCart) {
+      const vendorData: VendorData = {
+        id,
+        name,
+        category: '',
+        location,
+        originalPrice,
+        discountPrice,
+        discountPercent,
+        imageUrl
+      };
+      onAddToCart(vendorData);
+    }
+  };
+
   return (
-    <div 
-      className={`bg-white rounded-lg overflow-hidden shadow-sm border border-gray-200 cursor-pointer hover:shadow-md transition-shadow duration-200 ${className}`}
-      onClick={() => onClick(id)}
+    <div
+      className={`bg-white rounded-lg overflow-hidden shadow-sm border transition-all duration-200 ${
+        isSelected ? 'border-amber-400 ring-2 ring-amber-100' : 'border-gray-200 hover:shadow-md'
+      } ${className}`}
     >
       {/* 이미지 영역 */}
-      <div className="relative">
-        <img 
-          src={imageUrl} 
+      <div className="relative cursor-pointer" onClick={() => onClick(id)}>
+        <img
+          src={imageUrl}
           alt={name}
           className="w-full h-48 object-cover"
         />
@@ -48,14 +82,28 @@ export default function ContentsCards({
             -{discountPercent}%
           </div>
         )}
+
+        {/* 선택 버튼 */}
+        {onAddToCart && (
+          <button
+            onClick={handleAddToCart}
+            className={`absolute top-3 right-3 w-8 h-8 rounded-full flex items-center justify-center transition-all duration-200 ${
+              isSelected
+                ? 'bg-amber-400 text-gray-900 hover:bg-amber-500'
+                : 'bg-white/80 text-gray-700 hover:bg-white hover:scale-110'
+            }`}
+          >
+            {isSelected ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+          </button>
+        )}
       </div>
 
       {/* 정보 영역 */}
-      <div className="p-4">
+      <div className="p-4 cursor-pointer" onClick={() => onClick(id)}>
         <h3 className="text-lg font-semibold text-gray-900 mb-1">
           {name}
         </h3>
-        
+
         <p className="text-sm text-gray-600 mb-3">
           {location}
         </p>
@@ -67,7 +115,7 @@ export default function ContentsCards({
               {formatPrice(originalPrice)}
             </span>
           )}
-          
+
           {/* 할인 가격 */}
           <span className="text-lg font-bold text-gray-900">
             {formatPrice(discountPrice)}

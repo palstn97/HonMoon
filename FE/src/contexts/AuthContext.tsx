@@ -1,21 +1,27 @@
-import React, { createContext, useContext, useState, ReactNode } from 'react';
-
+import { createContext, useContext, useState, useEffect } from 'react';
+import type { ReactNode } from 'react';
 interface User {
   id: string;
   name: string;
   email: string;
 }
-
+// 나중에 필요하면 확장
+interface SignupInput {
+  name: string;
+  email: string;
+  password?: string;
+}
 interface AuthContextType {
   isLoggedIn: boolean;
   user: User | null;
   login: (email: string, password: string) => Promise<void>;
   logout: () => void;
-  signup: (userData: any) => Promise<void>;
+  signup: (userData: SignupInput) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (context === undefined) {
@@ -41,7 +47,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       const userData = {
         id: '1',
         name: '홍길동',
-        email: email
+        email: email,
       };
 
       setUser(userData);
@@ -63,7 +69,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     localStorage.removeItem('isLoggedIn');
   };
 
-  const signup = async (userData: any) => {
+  const signup = async (userData: SignupInput) => {
     try {
       // 실제 회원가입 API 호출 시뮬레이션
       console.log('Signup data:', userData);
@@ -71,7 +77,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       const newUser = {
         id: Date.now().toString(),
         name: userData.name,
-        email: userData.email
+        email: userData.email,
       };
 
       setUser(newUser);
@@ -86,11 +92,12 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     }
   };
 
-  // 초기화 시 로컬 스토리지에서 로그인 상태 복원
-  React.useEffect(() => {
+  useEffect(() => {
+    // SSR 안전 가드
+    if (typeof window === 'undefined') return;
+
     const savedUser = localStorage.getItem('user');
     const savedLoginStatus = localStorage.getItem('isLoggedIn');
-
     if (savedUser && savedLoginStatus === 'true') {
       setUser(JSON.parse(savedUser));
       setIsLoggedIn(true);
@@ -102,12 +109,8 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     user,
     login,
     logout,
-    signup
+    signup,
   };
 
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };

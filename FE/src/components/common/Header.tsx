@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState, type JSX } from "react";
-import { Sun, Moon, Cloud, Home, Wallet, Heart, LogOut, ChevronDown } from "lucide-react";
+import { useEffect, useRef, useState, type JSX } from 'react';
+import { Sun, Moon, Cloud, LogOut, Menu, X } from 'lucide-react';
 
-export type ThemeKey = "bright" | "dark" | "outdoor";
+export type ThemeKey = 'bright' | 'dark' | 'outdoor';
 
 type Props = {
   isLoggedIn: boolean;
@@ -10,71 +10,162 @@ type Props = {
   currentTheme?: ThemeKey;
   onChangeTheme?: (t: ThemeKey) => void;
   onLoginClick?: () => void;
+  onSignupClick?: () => void;
   onLogout?: () => void;
+  transparent?: boolean;
+  isSignupMode?: boolean;
 };
 
-const NAV_TEXT = "#374151";
-const NAV_HOVER = "#e81a72";
-
 export default function Header({
-  isLoggedIn,
-  userName,
-  profileImgUrl,
-  currentTheme = "bright",
+  isLoggedIn = false,
+  isSignupMode = false,
+  currentTheme = 'bright',
   onChangeTheme,
   onLoginClick,
   onLogout,
+  transparent = true,
 }: Props) {
   const [themeOpen, setThemeOpen] = useState(false);
-  const [userOpen, setUserOpen] = useState(false);
+  const [, setUserOpen] = useState(false);
+  const [scrollY, setScrollY] = useState(0);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const themeRef = useRef<HTMLDivElement>(null);
   const userRef = useRef<HTMLDivElement>(null);
+  const mobileMenuRef = useRef<HTMLDivElement>(null);
+
+  // 스크롤 감지로 투명도 조절
+  useEffect(() => {
+    const handleScroll = () => setScrollY(window.scrollY);
+    if (transparent) {
+      window.addEventListener('scroll', handleScroll);
+      return () => window.removeEventListener('scroll', handleScroll);
+    }
+  }, [transparent]);
 
   useEffect(() => {
     const onDoc = (e: MouseEvent) => {
-      if (themeRef.current && !themeRef.current.contains(e.target as Node)) setThemeOpen(false);
-      if (userRef.current && !userRef.current.contains(e.target as Node)) setUserOpen(false);
+      if (themeRef.current && !themeRef.current.contains(e.target as Node))
+        setThemeOpen(false);
+      if (userRef.current && !userRef.current.contains(e.target as Node))
+        setUserOpen(false);
+      if (
+        mobileMenuRef.current &&
+        !mobileMenuRef.current.contains(e.target as Node)
+      )
+        setMobileMenuOpen(false);
     };
-    document.addEventListener("mousedown", onDoc);
-    return () => document.removeEventListener("mousedown", onDoc);
+    document.addEventListener('mousedown', onDoc);
+    return () => document.removeEventListener('mousedown', onDoc);
   }, []);
 
   const themes: { key: ThemeKey; label: string; icon: JSX.Element }[] = [
-    { key: "bright", label: "밝은 홀", icon: <Sun size={16} /> },
-    { key: "dark", label: "어두운 홀", icon: <Moon size={16} /> },
-    { key: "outdoor", label: "야외 웨딩", icon: <Cloud size={16} /> },
+    { key: 'bright', label: '밝은 홀', icon: <Sun size={16} /> },
+    { key: 'dark', label: '어두운 홀', icon: <Moon size={16} /> },
+    { key: 'outdoor', label: '야외 웨딩', icon: <Cloud size={16} /> },
   ];
 
+  // 스크롤에 따른 배경 투명도 계산
+  const backgroundOpacity = transparent
+    ? Math.min(scrollY / 200, 0.95) // 스크롤 시 점진적으로 불투명해짐
+    : 0.95;
+
+  const headerStyle = transparent
+    ? {
+        background: `rgba(255, 255, 255, ${backgroundOpacity})`,
+        backdropFilter: `blur(${Math.min(scrollY / 50, 20)}px)`,
+        borderBottom:
+          scrollY > 50 ? '1px solid rgba(218, 165, 32, 0.1)' : 'none',
+        boxShadow:
+          scrollY > 50 ? '0 4px 20px rgba(218, 165, 32, 0.05)' : 'none',
+        transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+      }
+    : {
+        background: 'rgba(255, 255, 255, 0.95)',
+        backdropFilter: 'blur(6px)',
+      };
+
+  const textColor =
+    transparent && scrollY < 100
+      ? 'rgba(139, 69, 19, 0.9)' // 골드/브라운 계열
+      : '#374151';
+
+  const hoverColor = transparent
+    ? 'rgba(218, 165, 32, 0.8)' // 골드
+    : '#e81a72';
+
   return (
-    <header className="w-full">
-      <div className="w-full h-20 bg-white/95 backdrop-blur-[6px]">
-        <div className="max-w-[1440px] mx-auto px-20 h-full flex items-center">
-          <div className="w-full max-w-[1280px] px-6 py-4">
-            {/* h-12 → h-16 로우 높이 확대 */}
-            <div className="w-full h-16 inline-flex justify-between items-center">
-              <div className="w-24 h-10 flex justify-start items-center gap-3">
+    <header className="w-full fixed top-0 left-0 z-50" style={headerStyle}>
+      <div className="w-full h-24">
+        <div className="w-full mx-auto px-6 md:px-20 h-full flex items-center justify-center">
+          <div className="w-full  px-2 md:px-6 py-6">
+            <div className="w-full h-16 flex justify-between items-center">
+              {/* 로고 섹션 */}
+              <div className="flex items-center gap-3">
                 <a href="/" className="flex items-center">
-                  <img className="w-16 h-16" src="/logo.png" alt="혼문 로고" />
+                  <img
+                    className="w-12 h-12 md:w-16 md:h-16 transition-all duration-300 pl-2"
+                    src={transparent ? '/logo_2.png' : '/logo.png'}
+                    alt="혼문 로고"
+                    style={{
+                      filter:
+                        transparent && scrollY < 50
+                          ? 'drop-shadow(0 2px 4px rgba(139, 69, 19, 0.1))'
+                          : 'none',
+                    }}
+                  />
                 </a>
-                <div className="w-12 h-8" />
+                {transparent && (
+                  <span
+                    className="hidden md:block text-lg font-light tracking-wider transition-all duration-300"
+                    style={{
+                      color: textColor,
+                      fontFamily: 'Georgia, serif',
+                      textShadow:
+                        scrollY < 50
+                          ? '0 1px 2px rgba(139, 69, 19, 0.1)'
+                          : 'none',
+                    }}
+                  ></span>
+                )}
               </div>
 
-              <nav>
-                <ul className="w-96 h-6 flex justify-start items-center gap-[48px] list-none m-0 p-0">
+              {/* 네비게이션 */}
+              <nav className="hidden lg:block">
+                <ul className="flex items-center gap-8 xl:gap-12 list-none m-0 p-0">
                   {[
-                    { label: "홈", href: "/" },
-                    { label: "예산관리", href: "/budget" },
-                    { label: "업체관리", href: "/vendors" },
-                    { label: "커플관리", href: "/couple" },
-                    { label: "최종 선택", href: "/final" },
+                    { label: '홈', href: '/' },
+                    { label: '예산관리', href: '/budget' },
+                    { label: '업체관리', href: '/vendors' },
+                    { label: '커플관리', href: '/couple' },
+                    { label: '최종 선택', href: '/decisions' },
                   ].map((item) => (
-                    <li key={item.label} className="h-6 flex items-center">
+                    <li key={item.label} className="flex items-center">
                       <a
                         href={item.href}
-                        className="text-base font-medium leading-normal font-['Roboto'] no-underline"
-                        style={{ color: NAV_TEXT }}
-                        onMouseOver={(e) => (e.currentTarget.style.color = NAV_HOVER)}
-                        onMouseOut={(e) => (e.currentTarget.style.color = NAV_TEXT)}
+                        className="text-base font-medium leading-normal no-underline transition-all duration-300 hover:scale-105"
+                        style={{
+                          color: textColor,
+                          fontFamily: transparent ? 'Georgia, serif' : 'Roboto',
+                          letterSpacing: transparent ? '0.5px' : 'normal',
+                          textShadow:
+                            transparent && scrollY < 50
+                              ? '0 1px 2px rgba(139, 69, 19, 0.1)'
+                              : 'none',
+                        }}
+                        onMouseOver={(e) => {
+                          e.currentTarget.style.color = hoverColor;
+                          if (transparent) {
+                            e.currentTarget.style.textShadow =
+                              '0 2px 4px rgba(218, 165, 32, 0.3)';
+                          }
+                        }}
+                        onMouseOut={(e) => {
+                          e.currentTarget.style.color = textColor;
+                          e.currentTarget.style.textShadow =
+                            transparent && scrollY < 50
+                              ? '0 1px 2px rgba(139, 69, 19, 0.1)'
+                              : 'none';
+                        }}
                       >
                         {item.label}
                       </a>
@@ -83,26 +174,77 @@ export default function Header({
                 </ul>
               </nav>
 
-              {/* 우측 래퍼 h-12 → h-16 */}
-              <div className="w-52 h-16 flex justify-start items-center gap-4">
+              {/* 우측 버튼 영역 */}
+              <div className="flex items-center gap-4">
+                {/* 모바일 햄버거 메뉴 버튼 */}
+                <button
+                  onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                  className="lg:hidden w-10 h-10 rounded-lg flex items-center justify-center transition-all duration-300"
+                  style={{
+                    background: transparent
+                      ? 'rgba(255, 255, 255, 0.2)'
+                      : 'rgba(0, 0, 0, 0.05)',
+                    backdropFilter: 'blur(10px)',
+                    border: transparent
+                      ? '1px solid rgba(218, 165, 32, 0.2)'
+                      : 'none',
+                  }}
+                >
+                  {mobileMenuOpen ? (
+                    <X size={20} style={{ color: textColor }} />
+                  ) : (
+                    <Menu size={20} style={{ color: textColor }} />
+                  )}
+                </button>
+
                 {isLoggedIn && (
-                  <div className="w-12 h-12" ref={themeRef}>
+                  <div className="relative hidden lg:block" ref={themeRef}>
                     <button
                       onClick={() => setThemeOpen((v) => !v)}
-                      className="w-12 h-12 rounded-2xl inline-flex justify-center items-center hover:bg-black/5"
+                      className="w-10 h-10 md:w-12 md:h-12 rounded-2xl inline-flex justify-center items-center transition-all duration-300 hover:scale-110"
+                      style={{
+                        background: transparent
+                          ? 'rgba(255, 255, 255, 0.2)'
+                          : 'rgba(0, 0, 0, 0.05)',
+                        backdropFilter: 'blur(10px)',
+                        border: transparent
+                          ? '1px solid rgba(218, 165, 32, 0.2)'
+                          : 'none',
+                      }}
                       aria-haspopup="menu"
                       aria-expanded={themeOpen}
                       title="테마 선택"
+                      onMouseEnter={(e) => {
+                        if (transparent) {
+                          e.currentTarget.style.background =
+                            'rgba(218, 165, 32, 0.1)';
+                          e.currentTarget.style.border =
+                            '1px solid rgba(218, 165, 32, 0.4)';
+                        }
+                      }}
+                      onMouseLeave={(e) => {
+                        if (transparent) {
+                          e.currentTarget.style.background =
+                            'rgba(255, 255, 255, 0.2)';
+                          e.currentTarget.style.border =
+                            '1px solid rgba(218, 165, 32, 0.2)';
+                        }
+                      }}
                     >
-                      <Sun size={20} className="text-gray-500" />
+                      <Sun size={18} style={{ color: textColor }} />
                     </button>
                     {themeOpen && (
                       <div
                         role="menu"
-                        className="absolute right-20 mt-2 w-44 rounded-2xl bg-white shadow-[0_10px_25px_rgba(0,0,0,0.08)] ring-1 ring-black/5 overflow-hidden"
+                        className="absolute right-0 mt-2 w-44 rounded-2xl overflow-hidden shadow-2xl ring-1 ring-black/10 z-50"
+                        style={{
+                          background: 'rgba(255, 255, 255, 0.95)',
+                          backdropFilter: 'blur(20px)',
+                          border: '1px solid rgba(218, 165, 32, 0.1)',
+                        }}
                       >
                         {themes.map((t) => {
-                          const active = (currentTheme ?? "bright") === t.key;
+                          const active = (currentTheme ?? 'bright') === t.key;
                           return (
                             <button
                               key={t.key}
@@ -111,11 +253,23 @@ export default function Header({
                                 onChangeTheme?.(t.key);
                                 setThemeOpen(false);
                               }}
-                              className={`w-full flex items-center gap-3 px-3 py-2.5 text-[15px] hover:bg-black/5 ${
-                                active ? "text-pink-600 bg-pink-50" : "text-slate-700"
+                              className={`w-full flex items-center gap-3 px-4 py-3 text-sm transition-all duration-200 ${
+                                active
+                                  ? 'bg-gradient-to-r from-yellow-50 to-orange-50'
+                                  : 'hover:bg-gradient-to-r hover:from-yellow-50/50 hover:to-orange-50/50'
                               }`}
+                              style={{
+                                color: active ? '#DAA520' : '#64748B',
+                                fontFamily: 'Georgia, serif',
+                              }}
                             >
-                              <span className={active ? "text-pink-600" : "text-gray-500"}>{t.icon}</span>
+                              <span
+                                className={
+                                  active ? 'text-yellow-600' : 'text-gray-500'
+                                }
+                              >
+                                {t.icon}
+                              </span>
                               {t.label}
                             </button>
                           );
@@ -126,66 +280,245 @@ export default function Header({
                 )}
 
                 {isLoggedIn ? (
-                  <div className="w-40 h-16 relative" ref={userRef}>
-                    <button
-                      onClick={() => setUserOpen((v) => !v)}
-                      className="w-40 h-12 px-4 py-2 rounded-xl inline-flex justify-start items-center gap-3 hover:bg-black/5"
-                      aria-haspopup="menu"
-                      aria-expanded={userOpen}
-                    >
-                      {profileImgUrl ? (
-                        <span className="w-8 h-8 rounded-full overflow-hidden flex justify-center items-center">
-                          <img src={profileImgUrl} alt="프로필" className="w-full h-full object-cover" />
-                        </span>
-                      ) : (
-                        <span className="w-8 h-8 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 text-white text-sm font-bold grid place-items-center">
-                          {userName?.[0] ?? ""}
-                        </span>
-                      )}
-                      <span className="text-gray-700 text-base font-medium font-['Roboto'] leading-normal">{userName}</span>
-                      <ChevronDown size={16} className="text-gray-500" />
-                    </button>
-
-                    {userOpen && (
-                      <div
-                        role="menu"
-                        className="absolute right-0 mt-2 w-48 rounded-2xl bg-white shadow-[0_10px_25px_rgba(0,0,0,0.08)] ring-1 ring-black/5 overflow-hidden"
-                      >
-                        <a href="/" role="menuitem" className="flex items-center gap-3 px-3 py-2.5 text-[15px] text-slate-700 hover:bg-black/5">
-                          <Home size={16} className="text-gray-600" /> 홈
-                        </a>
-                        <a href="/budget" role="menuitem" className="flex items-center gap-3 px-3 py-2.5 text-[15px] text-slate-700 hover:bg-black/5">
-                          <Wallet size={16} className="text-gray-600" /> 예산 관리
-                        </a>
-                        <a href="/couple" role="menuitem" className="flex items-center gap-3 px-3 py-2.5 text-[15px] text-slate-700 hover:bg-black/5">
-                          <Heart size={16} className="text-gray-600" /> 커플 관리
-                        </a>
-                        <div className="my-1 h-px bg-black/5" />
-                        <button role="menuitem" onClick={onLogout} className="w-full flex items-center gap-3 px-3 py-2.5 text-[15px] text-rose-600 hover:bg-black/5">
-                          <LogOut size={16} /> 로그아웃
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                ) : (
+                  <button
+                    onClick={onLogout}
+                    className="hidden lg:flex items-center gap-2 px-4 py-2 md:px-6 md:py-3 rounded-xl text-sm md:text-base font-medium transition-all duration-300 hover:scale-105"
+                    style={{
+                      background: transparent
+                        ? 'linear-gradient(135deg, rgba(218, 165, 32, 0.9) 0%, rgba(184, 134, 11, 0.9) 100%)'
+                        : '#6366f1',
+                      color: 'white',
+                      backdropFilter: 'blur(10px)',
+                      border: transparent
+                        ? '1px solid rgba(218, 165, 32, 0.3)'
+                        : 'none',
+                      textShadow: '0 1px 2px rgba(0, 0, 0, 0.2)',
+                      boxShadow: transparent
+                        ? '0 8px 25px rgba(218, 165, 32, 0.3)'
+                        : '0 4px 12px rgba(99, 102, 241, 0.3)',
+                      fontFamily: transparent ? 'Georgia, serif' : 'inherit',
+                      letterSpacing: transparent ? '0.5px' : 'normal',
+                    }}
+                    onMouseEnter={(e) => {
+                      if (transparent) {
+                        e.currentTarget.style.background =
+                          'linear-gradient(135deg, rgba(218, 165, 32, 1) 0%, rgba(184, 134, 11, 1) 100%)';
+                        e.currentTarget.style.boxShadow =
+                          '0 12px 30px rgba(218, 165, 32, 0.4)';
+                        e.currentTarget.style.transform =
+                          'translateY(-2px) scale(1.05)';
+                      }
+                    }}
+                    onMouseLeave={(e) => {
+                      if (transparent) {
+                        e.currentTarget.style.background =
+                          'linear-gradient(135deg, rgba(218, 165, 32, 0.9) 0%, rgba(184, 134, 11, 0.9) 100%)';
+                        e.currentTarget.style.boxShadow =
+                          '0 8px 25px rgba(218, 165, 32, 0.3)';
+                        e.currentTarget.style.transform =
+                          'translateY(0) scale(1.05)';
+                      }
+                    }}
+                  >
+                    <LogOut size={16} />
+                    <span className="hidden md:inline">로그아웃</span>
+                  </button>
+                ) : isSignupMode ? (
                   <button
                     onClick={onLoginClick}
+                    className="hidden lg:block px-4 py-2 md:px-6 md:py-3 rounded-xl text-sm md:text-base font-medium transition-all duration-300 hover:scale-105"
                     style={{
-                            color: "#fff",
-                            background: "linear-gradient(90deg,#FF5BB7 0%,#FF4F6B 100%)",
-                            height: "32px",
-                            padding: "0 20px",
-                            lineHeight: 1,
-                            borderRadius: "32px",
-                            fontSize: "16px",
-                            fontWeight: 600,
+                      background: transparent
+                        ? 'rgba(255, 255, 255, 0.2)'
+                        : '#6366f1',
+                      color: transparent ? textColor : 'white',
+                      backdropFilter: 'blur(10px)',
+                      border: transparent
+                        ? '1px solid rgba(218, 165, 32, 0.3)'
+                        : 'none',
+                      fontFamily: transparent ? 'Georgia, serif' : 'inherit',
+                      letterSpacing: transparent ? '0.5px' : 'normal',
+                    }}
+                  >
+                    로그인
+                  </button>
+                ) : (
+                  <div className="hidden lg:flex gap-2 md:gap-3">
+                    <button
+                      onClick={onLoginClick}
+                      className="px-4 py-2 md:px-6 md:py-3 rounded-xl text-sm md:text-base font-medium transition-all duration-300 hover:scale-105"
+                      style={{
+                        background: transparent
+                          ? 'rgba(255, 255, 255, 0.15)'
+                          : '#6366f1',
+                        color: transparent ? textColor : 'white',
+                        backdropFilter: 'blur(10px)',
+                        border: transparent
+                          ? '1px solid rgba(218, 165, 32, 0.2)'
+                          : 'none',
+                        fontFamily: transparent ? 'Georgia, serif' : 'inherit',
+                        letterSpacing: transparent ? '0.5px' : 'normal',
+                      }}
+                      onMouseEnter={(e) => {
+                        if (transparent) {
+                          e.currentTarget.style.background =
+                            'rgba(218, 165, 32, 0.1)';
+                          e.currentTarget.style.border =
+                            '1px solid rgba(218, 165, 32, 0.4)';
+                        }
+                      }}
+                      onMouseLeave={(e) => {
+                        if (transparent) {
+                          e.currentTarget.style.background =
+                            'rgba(255, 255, 255, 0.15)';
+                          e.currentTarget.style.border =
+                            '1px solid rgba(218, 165, 32, 0.2)';
+                        }
+                      }}
+                    >
+                      로그인
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 모바일 메뉴 패널 */}
+      {mobileMenuOpen && (
+        <div
+          ref={mobileMenuRef}
+          className="lg:hidden absolute top-full left-0 w-full z-40"
+          style={{
+            background: 'rgba(255, 255, 255, 0.95)',
+            backdropFilter: 'blur(20px)',
+            borderBottom: '1px solid rgba(218, 165, 32, 0.1)',
+            boxShadow: '0 8px 32px rgba(0, 0, 0, 0.1)',
+          }}
+        >
+          <div className="px-6 py-4">
+            <nav>
+              <ul className="flex flex-col gap-4">
+                {[
+                  { label: '홈', href: '/' },
+                  { label: '예산관리', href: '/budget' },
+                  { label: '업체관리', href: '/vendors' },
+                  { label: '커플관리', href: '/couple' },
+                  { label: '최종 선택', href: '/final' },
+                ].map((item) => (
+                  <li key={item.label}>
+                    <a
+                      href={item.href}
+                      className="block py-3 px-4 text-base font-medium rounded-lg transition-all duration-300"
+                      style={{
+                        color: textColor,
+                        fontFamily: 'Georgia, serif',
+                        letterSpacing: '0.5px',
+                        background: 'transparent',
+                      }}
+                      onMouseOver={(e) => {
+                        e.currentTarget.style.background =
+                          'rgba(218, 165, 32, 0.1)';
+                        e.currentTarget.style.color = hoverColor;
+                      }}
+                      onMouseOut={(e) => {
+                        e.currentTarget.style.background = 'transparent';
+                        e.currentTarget.style.color = textColor;
+                      }}
+                      onClick={() => setMobileMenuOpen(false)}
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            {/* 모바일에서 테마 선택과 로그인/로그아웃 버튼 */}
+            <div
+              className="mt-6 pt-4 border-t border-opacity-20"
+              style={{ borderColor: hoverColor }}
+            >
+              {isLoggedIn && (
+                <div className="mb-4">
+                  <p
+                    className="text-sm font-medium mb-3"
+                    style={{ color: textColor, fontFamily: 'Georgia, serif' }}
+                  >
+                    테마 선택
+                  </p>
+                  <div className="flex gap-2">
+                    {themes.map((t) => {
+                      const active = (currentTheme ?? 'bright') === t.key;
+                      return (
+                        <button
+                          key={t.key}
+                          onClick={() => {
+                            onChangeTheme?.(t.key);
+                            setMobileMenuOpen(false);
                           }}
-                          className="inline-flex items-center justify-center 
-                                    !h-14 sm:!h-16 md:!h-[56px]   /* 강제 높이 */
-                                    !px-7 md:!px-8 lg:!px-[28px]  /* 강제 패딩 */
-                                    !rounded-[32px] !text-[16px]
-                                    border-0 shadow-none outline-none no-underline
-                                    hover:brightness-[1.05] active:brightness-95 active:scale-[0.99] transition"
+                          className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-all duration-200 ${
+                            active
+                              ? 'bg-gradient-to-r from-yellow-50 to-orange-50'
+                              : 'hover:bg-gradient-to-r hover:from-yellow-50/50 hover:to-orange-50/50'
+                          }`}
+                          style={{
+                            color: active ? '#DAA520' : '#64748B',
+                            fontFamily: 'Georgia, serif',
+                          }}
+                        >
+                          <span
+                            className={
+                              active ? 'text-yellow-600' : 'text-gray-500'
+                            }
+                          >
+                            {t.icon}
+                          </span>
+                          {t.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              <div className="flex gap-3">
+                {isLoggedIn ? (
+                  <button
+                    onClick={() => {
+                      onLogout?.();
+                      setMobileMenuOpen(false);
+                    }}
+                    className="flex items-center gap-2 px-4 py-3 rounded-xl text-base font-medium transition-all duration-300 w-full justify-center"
+                    style={{
+                      background:
+                        'linear-gradient(135deg, rgba(218, 165, 32, 0.9) 0%, rgba(184, 134, 11, 0.9) 100%)',
+                      color: 'white',
+                      fontFamily: 'Georgia, serif',
+                      letterSpacing: '0.5px',
+                      boxShadow: '0 8px 25px rgba(218, 165, 32, 0.3)',
+                    }}
+                  >
+                    <LogOut size={16} />
+                    로그아웃
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => {
+                      onLoginClick?.();
+                      setMobileMenuOpen(false);
+                    }}
+                    className="px-4 py-3 rounded-xl text-base font-medium transition-all duration-300 w-full"
+                    style={{
+                      background:
+                        'linear-gradient(135deg, rgba(218, 165, 32, 0.9) 0%, rgba(184, 134, 11, 0.9) 100%)',
+                      color: 'white',
+                      fontFamily: 'Georgia, serif',
+                      letterSpacing: '0.5px',
+                      boxShadow: '0 8px 25px rgba(218, 165, 32, 0.3)',
+                    }}
                   >
                     로그인
                   </button>
@@ -194,7 +527,7 @@ export default function Header({
             </div>
           </div>
         </div>
-      </div>
+      )}
     </header>
   );
 }

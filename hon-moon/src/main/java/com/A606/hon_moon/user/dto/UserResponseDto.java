@@ -12,12 +12,14 @@ import java.time.LocalDateTime;
 @Builder
 public class UserResponseDto {
     private Long id;
+    private String name;
     private String email;
 
     public static UserResponseDto from(User user) {
         UserResponseDto dto = UserResponseDto.builder()
                 .id(user.getId())
                 .email(user.getEmail())
+                .name(user.getName())
                 .build();
         return dto;
     }

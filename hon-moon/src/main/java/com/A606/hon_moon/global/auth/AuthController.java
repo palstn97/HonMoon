@@ -69,20 +69,12 @@ public class AuthController {
                 .build();
 
         // 4. 공통 응답 시스템(ApiResponse)을 사용하여 성공 응답을 반환 (HTTP 200 OK)
-//        return ResponseEntity
-//                .status(ErrorCode.LOGIN_SUCCESS.getHttpStatus())
-//                .body(ApiResponse_legacy.success(ErrorCode.LOGIN_SUCCESS,responseDto));
         return APIResponse.ofSuccess(ApiResponse_legacy.success(ErrorCode.LOGIN_SUCCESS,responseDto));
     }
 
     @GetMapping("/me")
     public APIResponse<?> getUser(@RequestBody String email) {
         Optional<User> user = userService.getUser(email);
-//        return user.map(u -> UserResponseDto.builder()
-//                        .id(u.getId())
-//                        .email(u.getEmail())
-//                        .build())
-//                .orElse(null);
         return APIResponse.ofSuccess(ErrorCode.SUCCESS, user.map(u -> UserResponseDto.builder()
                         .id(u.getId())
                         .email(u.getEmail())

@@ -37,7 +37,6 @@ public class UserController {
     private final UserService userService;
     private final InviteService inviteService;
     private final APIUtil apiUtil;
-    private final JwtUtil jwtUtil;
 
     // 회원가입
     @PostMapping("/signup")
@@ -47,6 +46,7 @@ public class UserController {
         Map<String,Object> payload = new HashMap<>();
         payload.put("userId", user.getEmail());
         User saved = null;
+        UserResponseDto userResponseDto = null;
         try {
             apiUtil.postForSsafyMember("/member", payload); // SSAFY 금융망 userKey 발급요청
         } catch (HttpClientErrorException e) {
@@ -58,12 +58,12 @@ public class UserController {
             if (user.getInviteCode() != null && !user.getInviteCode().isBlank()) { // 초대코드 있는 경우
                 inviteService.acceptInvite(user.getInviteCode(), saved.getEmail()); // 커플 연동 처리
             }
+            userResponseDto = UserResponseDto.builder()
+                    .id(saved.getId())
+                    .email(saved.getEmail())
+                    .build();
+            return APIResponse.ofSuccess(ErrorCode.CREATED, userResponseDto);
         }
-        UserResponseDto userResponseDto = UserResponseDto.builder()
-                .id(saved.getId())
-                .email(saved.getEmail())
-                .build();
-        return APIResponse.ofSuccess(ErrorCode.CREATED, userResponseDto);
     }
 
     @GetMapping("/me")

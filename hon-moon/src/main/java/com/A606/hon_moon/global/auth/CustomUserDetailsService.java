@@ -18,9 +18,6 @@ public class CustomUserDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String coupleIdStr) throws UsernameNotFoundException {
-//        User user = userRepository.findByEmail(email)
-//                .orElseThrow(() -> new UsernameNotFoundException("User not found: " + email));
-//        return new CustomUsserDetails(user);
         long coupleId = Long.parseLong(coupleIdStr);
         Couple couple = coupleRepository.findById(coupleId).get();
         return new CustomUserDetails(couple);

@@ -71,8 +71,6 @@ public class InviteService {
 
         sender.setCouple(couple); // 초대 보낸 사람의 사용자 정보(users 테이블)에 coupleId 저장. @Transactional 설정으로, 트랜잭션 종료 시 DB 반영 (Dirty Checking)
         receiver.setCouple(couple); // 초대 수락한 사람의 사용자 정보(users 테이블)에 coupleId 저장. @Transactional 설정으로, 트랜잭션 종료 시 DB 반영 (Dirty Checking)
-//        userRepository.save(sender); // @Transactional 설정으로, 트랜잭션 종료 시 DB 반영 (Dirty Checking)
-//        userRepository.save(receiver); // @Transactional 설정으로, 트랜잭션 종료 시 DB 반영 (Dirty Checking)
 
         redisTemplate.delete("invite:" + code); // Redis에서 코드 제거
 

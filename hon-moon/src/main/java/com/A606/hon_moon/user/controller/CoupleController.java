@@ -16,6 +16,11 @@ import com.A606.hon_moon.user.entity.User;
 import com.A606.hon_moon.user.service.CoupleService;
 import com.A606.hon_moon.user.service.InviteService;
 import com.A606.hon_moon.user.service.UserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
@@ -46,6 +51,8 @@ public class CoupleController {
     private final APIUtil apiUtil;
 
     // 초대 링크 생성
+    @Operation(summary = "초대 코드 생성")
+    @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = String.class)))
     @PostMapping("/invite")
     public APIResponse<?> generateInviteCode(@RequestBody UserRequestDto userRequestDto) {
 //        long coupleId = userDetails.getCoupleId();
@@ -58,6 +65,8 @@ public class CoupleController {
     }
 
     // 초대 수락 및 커플 정보 수정, 수락한 사용자의 JWT 재발급(coupleId값 넣어서)
+    @Operation(summary = "초대 수락")
+    @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(oneOf = {Void.class})))
     @PostMapping("/invite/accept/{inviteCode}")
     public APIResponse<?> acceptInvite(@PathVariable("inviteCode") String inviteCode, @RequestBody UserRequestDto userRequestDto,
                                                               HttpServletResponse response) {
@@ -84,6 +93,13 @@ public class CoupleController {
 
     // 커플 정보 조회
     @GetMapping("/me")
+    @Operation(summary = "커플 정보 조회")
+    @ApiResponse(responseCode = "200",
+            content = @Content(
+                    mediaType = "application/json",
+                    array = @ArraySchema(schema = @Schema(implementation = User.class))
+            )
+    )
     public APIResponse<?> getCouple() {
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();

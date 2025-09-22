@@ -17,7 +17,7 @@ services:
     container_name: ec2-db
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD}
-      MYSQL_DATABASE: todak
+      MYSQL_DATABASE: honmoon
     volumes:
       - mysql_data:/var/lib/mysql
     ports:

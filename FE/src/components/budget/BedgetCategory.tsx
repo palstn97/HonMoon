@@ -207,15 +207,15 @@ const BudgetCategory = () => {
           setCategories([
             {
               id: 1,
-              icon: '💳',
-              title: '드럭스/정장',
+              icon: '👗',
+              title: '드레스/정장',
               used: 800000,
               total: 3000000,
               color: 'red'
             },
             {
               id: 2,
-              icon: '💰',
+              icon: '📸',
               title: '사진/영상',
               used: 1800000,
               total: 2500000,

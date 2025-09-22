@@ -212,13 +212,13 @@ const BudgetSetting = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="bg-gray-50 p-4">
       <div className="max-w-6xl mx-auto">
-        <div className="mb-6">
+        <div className="mb-4">
           <h1 className="text-2xl font-bold text-gray-900 mb-2">예산 설정</h1>
           <p className="text-gray-600">예산 항목을 설정하고 관리하세요</p>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {statsData.map((stat, index) => (
             <StatsCard
               key={index}

@@ -181,7 +181,7 @@ const BudgetSetting = () => {
         </svg>
       ),
       value: data.marketAmount,
-      label: "시중 금액",
+      label: "사용 금액",
       bgColor: "bg-orange-100",
       type: "marketAmount"
     },
@@ -193,7 +193,7 @@ const BudgetSetting = () => {
         </svg>
       ),
       value: data.yearlyPurchase,
-      label: "년간 매입",
+      label: "남은 예산",
       bgColor: "bg-green-100",
       type: "yearlyPurchase"
     },

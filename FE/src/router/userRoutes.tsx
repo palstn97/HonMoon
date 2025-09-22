@@ -16,8 +16,8 @@ const userRoutes = {
     { 
       path: '/budget', 
       children: [
-        { index: true, element: <Budget /> }, // /budget → Budget.tsx
-        { path: 'card-recommend', element: <CardRecommend /> }, // /budget/card-recommend → CardRecommend.tsx
+        { index: true, element: <Budget /> }, 
+        { path: 'card-recommend', element: <CardRecommend /> },
       ]
     },
     { path: '/vendors', element: <Vendors /> },

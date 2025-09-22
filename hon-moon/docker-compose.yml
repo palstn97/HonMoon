@@ -7,10 +7,10 @@ services:
     depends_on:
       ec2-db:
         condition: service_healthy
-      redis-master:
+      redis:
         condition: service_healthy
-    volumes:
-      - ./audio/:/tmp/audio
+    environment:
+      - SPRING_DATA_REDIS_HOST=redis
 
   ec2-db:
     image: mysql:8.0
@@ -18,6 +18,9 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD}
       MYSQL_DATABASE: honmoon
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+
     volumes:
       - mysql_data:/var/lib/mysql
     ports:
@@ -28,7 +31,21 @@ services:
       retries: 10
       timeout: 3s
 
+  redis:
+    image: redis:7
+    container_name: redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
 
 volumes:
   mysql_data:
-  redis_master_data:
+  redis_data:

@@ -14,6 +14,10 @@ import com.A606.hon_moon.user.dto.UserResponseDto;
 import com.A606.hon_moon.user.entity.User;
 import com.A606.hon_moon.user.service.InviteService;
 import com.A606.hon_moon.user.service.UserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -37,6 +41,8 @@ public class UserController {
 
     // 회원가입
     @PostMapping("/signup")
+    @Operation(summary = "회원가입")
+    @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = UserResponseDto.class)))
     public APIResponse<?> signup(@RequestBody UserRequestDto user) {
         Map<String,Object> payload = new HashMap<>();
         payload.put("userId", user.getEmail());
@@ -61,6 +67,8 @@ public class UserController {
     }
 
     @GetMapping("/me")
+    @Operation(summary = "정보 조회")
+    @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = UserResponseDto.class)))
     public APIResponse<?> getUser(@AuthenticationPrincipal CustomUserDetails userDetails) {
         String email = userDetails.getUsername();
         Optional<User> user = userService.getUser(email);

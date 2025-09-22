@@ -388,15 +388,19 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
                 )}
               </div>
 
-              {/* 버튼 그룹 */}
               <div className="w-full flex justify-center">
                 <div className="flex w-full max-w-[520px] items-center justify-center gap-3">
                   {currentStep > 0 && (
-                    <BackButton onClick={handleBack} children={undefined} />
+                    <BackButton onClick={handleBack} size="md" />
                   )}
+
                   <PassButton
                     onClick={handleNext}
                     disabled={selectedOptions.length === 0}
+                    size="md" // ← 크기 더 키우기 (sm/md/lg/xl)
+                    color="rose" // ← 색상 변경: "gold" | "emerald" | "rose" | "slate"
+                    // ← 가로폭 꽉 차게 + max-w(400px)까지
+                    // className="flex-1"  // 두 버튼을 같은 줄에서 비율로 나누고 싶으면 사용
                   >
                     {currentStep === 0 ? '다음' : '완료'}
                   </PassButton>

@@ -1,18 +1,33 @@
 // components/auth/LoginForm.tsx
 import { useEffect, useState } from 'react';
 import { X, Eye, EyeOff } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 export interface LoginFormProps {
   isOpen: boolean;
   onClose: () => void;
   onLogin: (email: string, password: string) => void;
+  /** 상단 로고 이미지 경로 (기본: /logo_2.png) */
+  logoSrc?: string;
+  /** 로고 대체 텍스트 (기본: 혼문 로고) */
+  logoAlt?: string;
+  /** 로고 오른쪽에 붙는 브랜드 텍스트 (기본: 혼문) */
+  brand?: string;
 }
 
-export default function LoginForm({ isOpen, onClose, onLogin }: LoginFormProps) {
+export default function LoginForm({
+  isOpen,
+  onClose,
+  onLogin,
+  logoSrc = '/logo_2.png',
+  logoAlt = '혼문 로고',
+}: LoginFormProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
+  const [errors, setErrors] = useState<{ email?: string; password?: string }>(
+    {},
+  );
   const [isClosing, setIsClosing] = useState(false);
 
   // ESC로 닫기
@@ -30,7 +45,6 @@ export default function LoginForm({ isOpen, onClose, onLogin }: LoginFormProps) 
     if (isOpen) setIsClosing(false);
   }, [isOpen]);
 
-  // 닫힘 애니메이션 후 정리
   const handleClose = () => {
     setIsClosing(true);
     setTimeout(() => {
@@ -38,16 +52,18 @@ export default function LoginForm({ isOpen, onClose, onLogin }: LoginFormProps) 
       setPassword('');
       setErrors({});
       onClose();
-    }, 180); // transition 시간과 맞춤
+    }, 180);
   };
 
   const validate = () => {
     const next: { email?: string; password?: string } = {};
     if (!email) next.email = '이메일을 입력해주세요';
-    else if (!/\S+@\S+\.\S+/.test(email)) next.email = '올바른 이메일 형식을 입력해주세요';
+    else if (!/\S+@\S+\.\S+/.test(email))
+      next.email = '올바른 이메일 형식을 입력해주세요';
 
     if (!password) next.password = '비밀번호를 입력해주세요';
-    else if (password.length < 6) next.password = '비밀번호는 6자 이상이어야 합니다';
+    else if (password.length < 6)
+      next.password = '비밀번호는 6자 이상이어야 합니다';
 
     setErrors(next);
     return Object.keys(next).length === 0;
@@ -59,30 +75,34 @@ export default function LoginForm({ isOpen, onClose, onLogin }: LoginFormProps) 
     onLogin(email, password);
   };
 
-  // 닫힘 중이거나 열려있지 않으면 언마운트
   if (!isOpen && !isClosing) return null;
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4"
+      className={`fixed inset-0 z-[100] flex items-center justify-center p-4 transition-all duration-300 ${
+        isOpen && !isClosing ? 'animate-in fade-in' : ''
+      }`}
     >
-      {/* 오버레이 */}
+      {/* Backdrop */}
       <div
-        className={`absolute inset-0 bg-black/40 transition-opacity duration-150 ${
+        className={`absolute inset-0 bg-black/50 backdrop-blur-sm transition-all duration-300 ${
           isClosing ? 'opacity-0' : 'opacity-100'
         }`}
         onClick={handleClose}
         aria-hidden="true"
       />
 
-      {/* 모달 카드 */}
+      {/* Card */}
       <div
-        className={`relative w-full max-w-md rounded-xl bg-white shadow-xl p-6 transition-all duration-180
-        ${isClosing ? 'opacity-0 translate-y-2 scale-[0.98]' : 'opacity-100 translate-y-0 scale-100'}`}
+        className={`relative w-full max-w-md rounded-2xl bg-white shadow-2xl p-8 transition-all duration-300 ${
+          isClosing
+            ? 'opacity-0 translate-y-4 scale-95'
+            : 'opacity-100 translate-y-0 scale-100 animate-in slide-in-from-bottom-4 zoom-in-95'
+        }`}
       >
-        {/* 닫기 버튼 */}
+        {/* 닫기 */}
         <button
           onClick={handleClose}
           aria-label="닫기"
@@ -91,17 +111,34 @@ export default function LoginForm({ isOpen, onClose, onLogin }: LoginFormProps) 
           <X size={20} />
         </button>
 
-        {/* 헤더 */}
+        {/* ===== 로고 블록 ===== */}
         <div className="mb-6">
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">로그인</h2>
-          <p className="text-gray-600">혼문에 오신 것을 환영합니다</p>
+          <div className="flex items-center justify-center select-none">
+            <img
+              src={logoSrc}
+              alt={logoAlt}
+              className="h-12 w-auto"
+              draggable={false}
+            />
+          </div>
+        </div>
+
+        {/* 타이틀/서브텍스트 */}
+        <div className="mb-6 text-center">
+          <h2 className="text-xl font-semibold text-gray-900">로그인</h2>
+          <p className="text-gray-600 text-sm mt-1">
+            혼문에 오신 것을 환영합니다
+          </p>
         </div>
 
         {/* 폼 */}
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* 이메일 */}
           <div>
-            <label htmlFor="login-email" className="block text-sm font-medium text-gray-700 mb-1">
+            <label
+              htmlFor="login-email"
+              className="block text-sm font-medium text-gray-700 mb-1"
+            >
               이메일
             </label>
             <input
@@ -109,18 +146,23 @@ export default function LoginForm({ isOpen, onClose, onLogin }: LoginFormProps) 
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 ${
+              className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-theme-accent transition-all ${
                 errors.email ? 'border-red-500' : 'border-gray-300'
               }`}
               placeholder="이메일을 입력하세요"
               autoComplete="email"
             />
-            {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email}</p>}
+            {errors.email && (
+              <p className="text-red-500 text-sm mt-1">{errors.email}</p>
+            )}
           </div>
 
           {/* 비밀번호 */}
           <div>
-            <label htmlFor="login-password" className="block text-sm font-medium text-gray-700 mb-1">
+            <label
+              htmlFor="login-password"
+              className="block text-sm font-medium text-gray-700 mb-1"
+            >
               비밀번호
             </label>
             <div className="relative">
@@ -129,7 +171,7 @@ export default function LoginForm({ isOpen, onClose, onLogin }: LoginFormProps) 
                 type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className={`w-full px-3 py-2 pr-10 border rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 ${
+                className={`w-full px-4 py-3 pr-12 border rounded-xl focus:outline-none focus:ring-2 focus:ring-theme-accent transition-all ${
                   errors.password ? 'border-red-500' : 'border-gray-300'
                 }`}
                 placeholder="비밀번호를 입력하세요"
@@ -144,7 +186,9 @@ export default function LoginForm({ isOpen, onClose, onLogin }: LoginFormProps) 
                 {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
               </button>
             </div>
-            {errors.password && <p className="text-red-500 text-sm mt-1">{errors.password}</p>}
+            {errors.password && (
+              <p className="text-red-500 text-sm mt-1">{errors.password}</p>
+            )}
           </div>
 
           {/* 옵션/링크 */}
@@ -155,10 +199,7 @@ export default function LoginForm({ isOpen, onClose, onLogin }: LoginFormProps) 
             </label>
             <button
               type="button"
-              className="text-sm text-pink-600 hover:text-pink-700"
-              onClick={() => {
-                // TODO: 비밀번호 찾기 라우팅 연결
-              }}
+              className="text-sm text-theme-accent hover:opacity-80 transition-opacity"
             >
               비밀번호 찾기
             </button>
@@ -167,7 +208,7 @@ export default function LoginForm({ isOpen, onClose, onLogin }: LoginFormProps) 
           {/* 제출 */}
           <button
             type="submit"
-            className="w-full py-3 px-4 bg-gradient-to-r from-pink-500 to-rose-500 text-white rounded-lg font-medium hover:from-pink-600 hover:to-rose-600 transition-colors"
+            className="w-full py-3 px-4 bg-theme-accent text-theme-accent-contrast rounded-xl font-medium hover:opacity-90 transition-all shadow-sm hover:shadow-md"
           >
             로그인
           </button>
@@ -177,16 +218,13 @@ export default function LoginForm({ isOpen, onClose, onLogin }: LoginFormProps) 
         <div className="mt-6 text-center">
           <p className="text-gray-600">
             계정이 없으신가요?{' '}
-            <button
-              type="button"
-              className="text-pink-600 hover:text-pink-700 font-medium"
-              onClick={() => {
-                // 필요 시 여기서 onClose(); navigate('/signup') 호출 (부모에서 처리 권장)
-                handleClose();
-              }}
+            <Link
+              to="/signup"
+              onClick={handleClose} // 모달 닫기
+              className="text-theme-accent hover:opacity-80 font-medium transition-opacity inline-block"
             >
               회원가입
-            </button>
+            </Link>
           </p>
         </div>
       </div>

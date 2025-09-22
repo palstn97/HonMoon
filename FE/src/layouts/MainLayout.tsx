@@ -7,11 +7,10 @@ import { useAuth } from '../contexts/AuthContext';
 import LoginForm from '../components/auth/LoginForm';
 import SignupForm from '../components/auth/SignupForm';
 import WeddingChecklistCard from '../components/wedding/WeddingChecklistCard';
-
+import AnimatedModal from '../components/common/AnimatedModal';
 export default function MainLayout() {
   const location = useLocation();
   const { isLoggedIn, user, login, logout } = useAuth();
-;
   const [theme, setTheme] = useState<'bright' | 'dark' | 'outdoor'>('bright');
   const [showLoginForm, setShowLoginForm] = useState(false);
   const [showSignupForm, setShowSignupForm] = useState(false);
@@ -106,15 +105,19 @@ export default function MainLayout() {
       {/* Footer: 하단에 도달했을 때만 표시 */}
       {!hideLayout && showFooter && <Footer />}
 
-      {/* 로그인 모달 */}
       {showLoginForm && (
-        <LoginForm
-          isOpen={showLoginForm}
+        <AnimatedModal
+          open={showLoginForm}
           onClose={() => setShowLoginForm(false)}
-          onLogin={handleLogin}
-        />
+          size="md"
+        >
+          <LoginForm
+            isOpen={true} // 내부 로직이 isOpen을 요구한다면 true로 고정
+            onClose={() => setShowLoginForm(false)}
+            onLogin={handleLogin}
+          />
+        </AnimatedModal>
       )}
-
       {/* 체크리스트 카드 → 회원가입 모달 순서 */}
       {showChecklistCard && (
         <WeddingChecklistCard

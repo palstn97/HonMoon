@@ -57,7 +57,7 @@ public class UserController {
                 .id(saved.getId())
                 .email(saved.getEmail())
                 .build();
-        return APIResponse.ofSuccess(ErrorCode.SUCCESS, userResponseDto);
+        return APIResponse.ofSuccess(ErrorCode.CREATED, userResponseDto);
     }
 
     @GetMapping("/me")

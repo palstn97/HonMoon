@@ -22,7 +22,9 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.HttpClientErrorException;
@@ -76,13 +78,16 @@ public class CoupleController {
 //        return ResponseEntity
 //                .status(HttpStatus.CREATED)
 //                .body(ApiResponse_legacy.success(ErrorCode.CREATED)); // 재발급된 JWT 리턴 -> 프론트에서 JWT 바꿔서 저장하기
-        return APIResponse.ofSuccess(ApiResponse_legacy.success(ErrorCode.CREATED));// 재발급된 JWT 리턴 -> 프론트에서 JWT 바꿔서 저장하기
+        return APIResponse.ofSuccess(ErrorCode.SUCCESS, null);//
     }
 
     // 커플 정보 조회
     @GetMapping("/me")
-    public APIResponse<?> getCouple(@AuthenticationPrincipal CustomUserDetails userDetails) {
-        Long coupleId = userDetails.getCoupleId();
+    public APIResponse<?> getCouple() {
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String subject = authentication.getName(); // 여기서 JWT의 subject (userId)가 문자열로 들어옴
+        Long coupleId = Long.parseLong(subject);     // Long으로 변환
 //        if (coupleId == null) { // JWT에 coupleId가 없는 경우, DB에서 조회
 //            User loginUser = userService.getUser(userDetails.getId()).orElseThrow(() -> new RuntimeException("사용자 없음"));
 //            coupleId = loginUser.getCouple().getId();

@@ -1,11 +1,18 @@
 package com.A606.hon_moon.global.auth;
 
+import com.A606.hon_moon.global.common.enums.ErrorCode;
+import com.A606.hon_moon.global.common.exception.UserException;
 import com.A606.hon_moon.global.common.util.JwtUtil;
+import com.A606.hon_moon.user.entity.User;
+import com.A606.hon_moon.user.repository.UserRepository;
+import com.A606.hon_moon.user.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional; // 트랜잭션 관리를 위해 임포트
@@ -15,9 +22,9 @@ import org.springframework.transaction.annotation.Transactional; // 트랜잭션
 @Transactional(readOnly = true) // 서비스 클래스의 기본 트랜잭션을 읽기 전용으로 설정
 public class AuthService {
 
-    private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager; // Spring Security의 인증 관리자 주입
     private final JwtUtil jwtUtil; // JWT 토큰 생성 및 관리를 위한 JwtUtil 주입
+//    private final AuthenticationProvider authenticationProvider;
 
     /**
      * 사용자 로그인 처리 및 JWT 토큰 발급

@@ -414,8 +414,8 @@ export default function Vendors() {
               </div>
 
               {/* 데스크톱 세로 배치 */}
-              <div className="hidden xl:flex xl:flex-col xl:gap-8">
-                <div className="w-full">
+              <div className="hidden xl:flex xl:flex-col xl:gap-8 xl:[&>*]:pr-6">
+                <div className="w-full ">
                   <StoresLists
                     title="업체 종류"
                     categories={categories}
@@ -433,7 +433,7 @@ export default function Vendors() {
                   />
                 </div>
 
-                <div className="w-full">
+                <div>
                   <CartCard
                     className="w-full"
                     selectedVendors={selectedVendors}

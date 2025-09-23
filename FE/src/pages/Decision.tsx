@@ -108,10 +108,10 @@ const Decision = ({
     <div className="min-h-screen bg-theme-bg [font-family:Georgia,serif]">
       {/* 메인 타이틀 섹션 */}
       <div className="text-center py-12 bg-theme-card animate-fade-in">
-        <h1 className="text-4xl font-bold text-theme-text mb-4">
+        <h3 className="text-2xl md:text-3xl lg:text-4xl font-bold text-amber-900 mt-2 [font-family:Georgia,serif] tracking-wide">
           완벽한 나의 웨딩
-        </h1>
-        <p className="text-lg text-theme-muted mb-12">
+        </h3>
+        <p className="text-md text-theme-muted mb-12 pt-6">
           최종 선택을 한 눈에 확인하고 관리하세요.
         </p>
       </div>

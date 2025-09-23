@@ -8,7 +8,7 @@ import { Mail, Phone, MapPin } from "lucide-react";
 
 const Footer = () => {
   return (
-    <footer className="bg-[var(--color-neutral-100)]">
+    <footer className="bg-[var(--color-neutral-100)] [font-family:Georgia,serif]">
       <div className="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8">
         <div>
           

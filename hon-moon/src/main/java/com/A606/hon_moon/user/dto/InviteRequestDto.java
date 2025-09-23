@@ -5,7 +5,6 @@ import com.A606.hon_moon.global.common.exception.UserException;
 import lombok.*;
 
 @Getter
-@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder

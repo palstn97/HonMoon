@@ -2,6 +2,7 @@
 package com.A606.hon_moon.user.controller;
 
 
+import com.A606.hon_moon.checklist.service.ChecklistService;
 import com.A606.hon_moon.global.auth.CustomUserDetails;
 import com.A606.hon_moon.global.common.dto.APIResponse;
 import com.A606.hon_moon.global.common.dto.ApiResponse_legacy;
@@ -39,6 +40,7 @@ public class UserController {
     private final UserService userService;
     private final CoupleService coupleService;
     private final InviteService inviteService;
+    private final ChecklistService checklistService;
     private final APIUtil apiUtil;
 
     // 회원가입
@@ -52,26 +54,34 @@ public class UserController {
         UserResponseDto userResponseDto = null;
         String userKey = null;
         try {
+            saved = userService.saveUser(user);
+
             Map<String, Object> map = apiUtil.postForSsafyMember("/member", payload); // SSAFY 금융망 userKey 발급요청
-            userKey = map.get("userKey").toString();
+            if (map.get("userKey") != null ) {
+                userKey = map.get("userKey").toString();
+            }
         } catch (HttpClientErrorException e) {
             Map<String, Object> errorMap = apiUtil.getErrorMap(e);
             String responseMessage = errorMap.get("responseMessage").toString();
             throw new BaseException(ErrorCode.SSAFY_USERKEY_ERROR, responseMessage);
-        } finally {// userKey 발급 오류 시에도 회원가입 되도록 finally에서 user 저장
-            saved = userService.saveUser(user);
-            Couple couple = coupleService.createCouple(user, userKey); // 커플 생성 및 DB 저장
-            saved.setCouple(couple);
-            userService.saveUser(saved); // 유저에 커플정보 저장
-            if (user.getInviteCode() != null && !user.getInviteCode().isBlank()) { // 초대코드 있는 경우
-                inviteService.acceptInvite(user.getInviteCode(), saved.getEmail()); // 커플 연동 처리
+        } finally {// userKey 발급 오류 시에도 커플 생성 되도록 finally에서 처리
+            // 초대코드 있는 경우, 커플 연동 처리
+            if (user.getInviteCode() != null && !user.getInviteCode().isBlank()) {
+                inviteService.acceptInvite(user.getInviteCode(), saved.getEmail(), user.getSelectedCategories());
+            } else { // 초대코드 없는 경우
+                // 커플 생성 및 DB 저장
+                Couple couple = coupleService.createCouple(user, userKey);
+                // 유저에 커플정보 저장
+                saved.setCouple(couple);
+                userService.saveUser(saved);
+
+                // 체크리스트 생성
+                coupleService.createCoupleChecklist(user.getSelectedCategories(), saved.getCouple().getId());
             }
-            userResponseDto = UserResponseDto.builder()
-                    .id(saved.getId())
-                    .email(saved.getEmail())
-                    .build();
-            return APIResponse.ofSuccess(ErrorCode.CREATED, userResponseDto);
+            userResponseDto = new UserResponseDto(saved);
+
         }
+        return APIResponse.ofSuccess(ErrorCode.CREATED, userResponseDto);
     }
 
     @GetMapping("/me")

@@ -97,7 +97,7 @@ public class CoupleController {
         List<User> coupleUsers = userService.getUserListByCoupleId(coupleId).orElseThrow(() -> new RuntimeException("커플 정보 없음")); // 커플의 유저정보
         List<UserResponseDto> coupleUserList = new ArrayList<>();
         for (User coupleUser : coupleUsers) {
-            coupleUserList.add(UserResponseDto.from(coupleUser));
+            coupleUserList.add(new UserResponseDto(coupleUser));
         }
         return APIResponse.ofSuccess(ErrorCode.SUCCESS, coupleUserList);
     }

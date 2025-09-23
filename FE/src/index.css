@@ -37,3 +37,59 @@ body {
     line-height: 1.25;
   }
 }
+/* === Modal base animation (vanilla 예제 이식) === */
+:root {
+  --modal-duration: 200ms; /* LoginForm의 setTimeout(180ms)와 맞추려면 200ms 권장 */
+}
+
+/* 컨테이너(= 예제의 .black-bg 역할) */
+.modal-root {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  /* 핵심: hidden/opacity 트랜지션 */
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    visibility 0s linear var(--modal-duration),
+    opacity var(--modal-duration) ease;
+}
+
+/* 열림 상태(= 예제의 .show-modal) */
+.modal-root.show {
+  visibility: visible;
+  opacity: 1;
+  transition:
+    visibility 0s linear 0s,
+    opacity var(--modal-duration) ease;
+}
+
+/* 배경 반투명 + 블러 */
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  backdrop-filter: blur(2px);
+  transition: opacity var(--modal-duration) ease;
+}
+
+/* 카드 본체 진입 애니메이션 (살짝 아래→위, scale) */
+.modal-card {
+  position: relative;
+  transform: translateY(12px) scale(0.96);
+  opacity: 0;
+  transition:
+    transform var(--modal-duration) ease,
+    opacity var(--modal-duration) ease;
+}
+
+/* 컨테이너가 show일 때 카드 등장 */
+.modal-root.show .modal-card {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}

@@ -548,9 +548,17 @@ type Step =
       }>;
     };
 
+// bright_day | dark_night | outdoor_wedding  →  bright | dark | outdoor
+const idToVariant = (id: string): 'bright' | 'dark' | 'outdoor' => {
+  if (id === 'dark_night') return 'dark';
+  if (id === 'outdoor_wedding') return 'outdoor';
+  return 'bright';
+};
+
 const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
   const navigate = useNavigate();
   const { login } = useAuth();
+
   // 진행 스텝
   const [currentStep, setCurrentStep] = useState(0);
 
@@ -861,8 +869,8 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
                       return (
                         <div
                           key={option.id}
-                          onClick={() => handleOptionSelect(option.id)}
-                          className={`cursor-pointer transition-all duration-300 ${
+                          // 클릭은 카드 내부 onSelect에서 처리 → 여기선 연출만
+                          className={`transition-all duration-300 ${
                             isSelected
                               ? 'scale-105 opacity-100'
                               : 'scale-100 opacity-90'
@@ -871,7 +879,10 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
                           <ChecklistCard
                             title={option.title}
                             description={option.description ?? ''}
-                            icon={option.icon}
+                            media={option.icon} // icon → media
+                            variant={idToVariant(option.id)} // 테마별 스킨
+                            isSelected={isSelected} // 선택 상태
+                            onSelect={() => handleOptionSelect(option.id)} // 토글
                           />
                         </div>
                       );
@@ -968,43 +979,11 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
       </div>
 
       {/* ✅ 로그인 모달 */}
-      {loginOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-[100] flex items-center justify-center p-4"
-        >
-          <div
-            className="absolute inset-0 bg-black/40"
-            onClick={() => setLoginOpen(false)}
-            aria-hidden="true"
-          />
-          <div className="relative w-full max-w-md rounded-xl bg-white shadow-xl p-6">
-            <button
-              onClick={() => setLoginOpen(false)}
-              aria-label="닫기"
-              className="absolute top-3 right-3 rounded-full p-1 hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-amber-700/40"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                width="20"
-                height="20"
-                fill="currentColor"
-                aria-hidden="true"
-              >
-                <path d="M18.3 5.71a1 1 0 0 0-1.41 0L12 10.59 7.11 5.7A1 1 0 0 0 5.7 7.11L10.59 12l-4.9 4.89a1 1 0 1 0 1.41 1.42L12 13.41l4.89 4.9a1 1 0 0 0 1.42-1.41L13.41 12l4.9-4.89a1 1 0 0 0-.01-1.4z" />
-              </svg>
-            </button>
-
-            {/* LoginForm은 프로젝트에 이미 존재하므로 그대로 렌더링 */}
-            <LoginForm
-              isOpen={loginOpen}
-              onClose={() => setLoginOpen(false)}
-              onLogin={handleLogin}
-            />
-          </div>
-        </div>
-      )}
+      <LoginForm
+        isOpen={loginOpen}
+        onClose={() => setLoginOpen(false)}
+        onLogin={handleLogin}
+      />
     </div>
   );
 };

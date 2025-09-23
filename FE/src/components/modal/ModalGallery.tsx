@@ -1,5 +1,5 @@
-// components/common/ModalGallery.tsx
-import React, { useEffect } from 'react';
+// components/modal/ModalGallery.tsx
+import React, { useEffect, useState } from 'react';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
 import clsx from 'clsx';
 
@@ -16,38 +16,62 @@ type ModalGalleryProps = {
 const ModalGallery: React.FC<ModalGalleryProps> = ({
   open, title, images, index, onClose, onPrev, onNext
 }) => {
+  const [isClosing, setIsClosing] = useState(false);
+
+  useEffect(() => {
+    if (open) setIsClosing(false);
+  }, [open]);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!open) return;
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') handleClose();
       if (e.key === 'ArrowLeft') onPrev();
       if (e.key === 'ArrowRight') onNext();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose, onPrev, onNext]);
+  }, [open, onPrev, onNext]);
 
-  if (!open) return null;
+  const HANDLE_ANIM_MS = 200; // index.css의 --modal-duration과 맞추기
+  const handleClose = () => {
+    setIsClosing(true); // show 클래스를 제거 → fade-out 시작
+    setTimeout(() => {
+      onClose(); // 언마운트
+    }, HANDLE_ANIM_MS);
+  };
+
+  // 닫힘 애니메이션 중엔 DOM 유지, 평상시엔 언마운트
+  if (!open && !isClosing) return null;
 
   const src = images[index];
 
+  // === 여기서 vanilla 스타일을 토글한다 ===
+  // open && !isClosing 상태일 때 .show를 붙여서 visibility/opacity 전환
+  const rootOpenClass = open && !isClosing ? 'show' : '';
+
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center"
       role="dialog"
       aria-modal="true"
       aria-label={title || '이미지 미리보기'}
+      className={`modal-root ${rootOpenClass}`}
+      style={{ zIndex: 70 }}
     >
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/50" onClick={onClose} />
+      <div
+        className="modal-backdrop"
+        onClick={handleClose}
+        aria-hidden="true"
+      />
 
       {/* Dialog */}
-      <div className="relative z-10 w-full max-w-4xl mx-4">
+      <div className="modal-card w-full max-w-4xl mx-4">
         <div className="flex items-center justify-between mb-2">
           <h3 className="text-white/90 text-lg font-semibold">{title}</h3>
           <button
             aria-label="닫기"
-            onClick={onClose}
+            onClick={handleClose}
             className="p-2 rounded-md bg-white/10 hover:bg-white/20 text-white"
           >
             <X className="w-5 h-5" />

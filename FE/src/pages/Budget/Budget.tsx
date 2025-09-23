@@ -11,21 +11,32 @@ import CardBanner from '../../components/budget/CardBanner';
 export default function Budget() {
   const navigate = useNavigate();
 
-  const handleNavigateToCardRecommend = () => {
-    navigate('/budget/card-recommend');
-  };
-
   return (
-    <div className="p-6 space-y-6">
-      <BudgetSetting />
-      <BudgetCategory />
-      
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <RecentExpenses />
-        <TodoList />
+    <div className="min-h-screen bg-gray-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        {/* 페이지 헤더 */}
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">예산 설정</h1>
+          <p className="text-gray-600">예산 항목을 설정하고 관리하세요</p>
+        </div>
+        
+        {/* 나머지는 기존 코드 그대로 */}
+        <div className="mb-8">
+          <BudgetSetting />
+        </div>
+        
+        <div className="mb-8">
+          <BudgetCategory />
+        </div>
+        
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+          <RecentExpenses />
+          <TodoList />
+        </div>
+        
+        <CardBanner onNavigate={() => navigate('/budget/card-recommend')} />
       </div>
-      
-      <CardBanner onNavigate={handleNavigateToCardRecommend} />
     </div>
   );
 }

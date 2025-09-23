@@ -10,6 +10,10 @@ import com.A606.hon_moon.cart.repository.CartRepository;
 import com.A606.hon_moon.shop.repository.ShopRepository;
 import com.A606.hon_moon.user.entity.Couple;
 import com.A606.hon_moon.user.repository.CoupleRepository;
+import com.A606.hon_moon.cart.entity.SelfCart;
+import com.A606.hon_moon.cart.repository.SelfCartRepository;
+import com.A606.hon_moon.shop.dto.SelfVendorCreateRequestDto;
+import com.A606.hon_moon.shop.dto.SelfVendorResponseDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +29,7 @@ public class ShopService {
     private final ShopRepository shopRepository;
     private final CartRepository cartRepository;
     private final CoupleRepository coupleRepository;
+    private final SelfCartRepository selfCartRepository;
 
     public List<VendorResponseDto> getVendors() {
         return shopRepository.findAll().stream()
@@ -65,5 +70,23 @@ public class ShopService {
         return cartRepository.findAllByCoupleId(coupleId).stream()
                 .map(CartResponseDto::from)
                 .collect(Collectors.toList());
+    }
+    
+    @Transactional
+    public SelfVendorResponseDto createSelfVendor(Long coupleId, SelfVendorCreateRequestDto request) {
+        Couple couple = coupleRepository.findById(coupleId)
+                .orElseThrow(() -> new EntityNotFoundException(ErrorCode.COUPLE_NOT_FOUND));
+
+        SelfCart selfCart = SelfCart.builder()
+                .couple(couple)
+                .shopName(request.getName())
+                .name(request.getName())
+                .price(request.getPrice())
+                .memo(request.getMemo())
+                .type(request.getType())
+                .build();
+
+        SelfCart saved = selfCartRepository.save(selfCart);
+        return SelfVendorResponseDto.from(saved);
     }
 }

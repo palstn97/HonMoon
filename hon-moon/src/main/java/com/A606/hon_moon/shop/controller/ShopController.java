@@ -23,6 +23,7 @@ public class ShopController {
         return ResponseEntity.ok(shopService.getVendors());
     }
 
+
     @PostMapping("/{vendorId}/shortlist")
     public ResponseEntity<List<CartResponseDto>> addShortlist(@PathVariable("vendorId") Long vendorId,
                                                               @AuthenticationPrincipal CustomUserDetails userDetails) {

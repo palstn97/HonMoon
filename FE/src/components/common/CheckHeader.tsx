@@ -1,5 +1,5 @@
 // components/common/CheckHeader.tsx
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import clsx from 'clsx';
 
 interface CheckHeaderProps {
@@ -13,6 +13,14 @@ const CheckHeader = ({
   title,
   subtitle,
 }: CheckHeaderProps) => {
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  useEffect(() => {
+    // 컴포넌트 마운트 후 애니메이션 트리거
+    const timer = setTimeout(() => setIsLoaded(true), 200);
+    return () => clearTimeout(timer);
+  }, [currentStep]); // currentStep이 변경될 때마다 애니메이션 재실행
+
   // 디자인 토큰 (CSS 변수 사용)
   const primary500 = 'var(--color-primary-500, #DAA520)';
   const text800 = 'var(--color-text, var(--color-neutral-800, #2D2D2D))';
@@ -38,38 +46,57 @@ const CheckHeader = ({
     <div className="relative z-10 flex flex-col items-center text-center px-8 pt-32 pb-16 bg-transparent">
       <div className="w-full max-w-[900px]">
         {/* 타이틀 */}
-        <h1
-          className="
-            font-light mb-14 [font-family:Georgia,serif]
-            text-[2.75rem] leading-[1.1] tracking-[0.02em]
-            [text-shadow:0_2px_4px_rgba(139,69,19,0.1)]
-            text-[color:var(--color-text,_var(--color-neutral-800,_#2D2D2D))]
-          "
-          style={{ color: text800 }}
+        <div
+          className={`transition-all duration-1000 ease-out ${
+            isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+          }`}
+          style={{ transitionDelay: '0.2s' }}
         >
-          {headerTitle.includes('어떤 것이') ? (
-            <>
-              결혼 준비,{' '}
-              <span className="text-[color:var(--color-primary-500,#DAA520)]">
-                어떤 것이 필요하신가요?
-              </span>
-            </>
-          ) : (
-            headerTitle
-          )}
-        </h1>
+          <h1
+            className="
+              font-light mb-14 [font-family:Georgia,serif]
+              text-[2.75rem] leading-[1.1] tracking-[0.02em]
+              [text-shadow:0_2px_4px_rgba(139,69,19,0.1)]
+              text-[color:var(--color-text,_var(--color-neutral-800,_#2D2D2D))]
+            "
+            style={{ color: text800 }}
+          >
+            {headerTitle.includes('어떤 것이') ? (
+              <>
+                결혼 준비,{' '}
+                <span className="text-[color:var(--color-primary-500,#DAA520)]">
+                  어떤 것이 필요하신가요?
+                </span>
+              </>
+            ) : (
+              headerTitle
+            )}
+          </h1>
+        </div>
 
         {/* 서브타이틀 */}
-        <p
-          className="mb-20 text-[1.05rem] leading-relaxed font-normal [font-family:Georgia,serif]
-                     text-[color:var(--color-text-secondary,_var(--color-neutral-600,_#666666))]"
-          style={{ color: textSecondary }}
+        <div
+          className={`transition-all duration-1000 ease-out ${
+            isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+          }`}
+          style={{ transitionDelay: '0.4s' }}
         >
-          {headerSubtitle}
-        </p>
+          <p
+            className="mb-20 text-[1.05rem] leading-relaxed font-normal [font-family:Georgia,serif]
+                       text-[color:var(--color-text-secondary,_var(--color-neutral-600,_#666666))]"
+            style={{ color: textSecondary }}
+          >
+            {headerSubtitle}
+          </p>
+        </div>
 
         {/* 스텝 인디케이터 */}
-        <div className="flex items-center justify-center gap-12">
+        <div
+          className={`flex items-center justify-center gap-12 transition-all duration-1000 ease-out ${
+            isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+          }`}
+          style={{ transitionDelay: '0.6s' }}
+        >
           {/* 스텝 1 */}
           <div className="flex items-center gap-4">
             <div

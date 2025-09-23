@@ -1098,7 +1098,7 @@
 // export default SignupForm;
 
 import React, { useState, useEffect } from 'react';
-import { Eye, EyeOff, User, Mail, Lock, Key } from 'lucide-react';
+import { Eye, EyeOff, User, Mail, Lock, Key, AlertCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { signup } from '../../api/authService';
 import { getTheme, getChecklistData } from '../../utils/checklistStorage';
@@ -1133,8 +1133,12 @@ const SignupForm: React.FC<SignupFormProps> = ({
   const navigate = useNavigate();
   const [submitting, setSubmitting] = useState(false);
   const [globalError, setGlobalError] = useState<string | null>(null);
+  const [isChecklistMissing, setIsChecklistMissing] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  // 엔트리 애니메이션 트리거
+  const [enter, setEnter] = useState(false);
 
   const [formData, setFormData] = useState<SignupFormView>({
     email: defaultEmail ?? '',
@@ -1153,26 +1157,29 @@ const SignupForm: React.FC<SignupFormProps> = ({
   useEffect(() => {
     const savedTheme = getTheme();
     const savedChecklist = getChecklistData();
-    
     console.log('저장된 테마:', savedTheme);
     console.log('저장된 카테고리:', savedChecklist);
-    
-    // 카테고리 데이터가 없으면 경고
-    if (!savedChecklist || savedChecklist.selectedCategories.length === 0) {
-      setGlobalError('카테고리 선택 정보가 만료되었습니다. 다시 선택해주세요.');
-    }
+    const missing =
+      !savedChecklist ||
+      !Array.isArray(savedChecklist.selectedCategories) ||
+      savedChecklist.selectedCategories.length === 0;
+    setIsChecklistMissing(missing);
   }, []);
 
-  const handleInputChange = (
-    e: React.ChangeEvent<HTMLInputElement>,
-  ) => {
+  // 첫 마운트 시 한 프레임 뒤에 표시 상태로 전환 → 트랜지션 트리거
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setEnter(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value, type, checked } = e.target;
-    
-    setFormData((prev) => ({ 
-      ...prev, 
-      [name]: type === 'checkbox' ? checked : value 
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: type === 'checkbox' ? checked : value,
     }));
-    
+
     // 변경 시 해당 필드 에러는 즉시 지워줌
     setFormErrors((prev) => ({ ...prev, [name]: undefined }));
     setGlobalError(null);
@@ -1234,7 +1241,7 @@ const SignupForm: React.FC<SignupFormProps> = ({
     try {
       // 로컬 스토리지에서 카테고리 데이터 가져오기
       const savedChecklist = getChecklistData();
-      
+
       // API 페이로드 구성
       const payload: SignupPayload = {
         email: formData.email,
@@ -1246,7 +1253,7 @@ const SignupForm: React.FC<SignupFormProps> = ({
 
       console.log('회원가입 요청 시작:', payload);
       const result = await signup(payload);
-      
+
       console.log('회원가입 성공:', result);
       
       // 성공 콜백 호출
@@ -1275,7 +1282,13 @@ const SignupForm: React.FC<SignupFormProps> = ({
   };
 
   return (
-    <div className="w-full">
+    <div
+      className={
+        `w-full transform transition-all duration-500 ease-out
+         ${enter ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}
+         motion-reduce:transition-none motion-reduce:transform-none`
+      }
+    >
       <div className="space-y-6">
         <div>
           <p className="text-center text-sm text-gray-600">
@@ -1288,6 +1301,27 @@ const SignupForm: React.FC<SignupFormProps> = ({
               로그인하기
             </button>
           </p>
+
+          {/* 카테고리 안내 배너 (비차단) */}
+          {isChecklistMissing && (
+            <div className="mt-4 flex gap-3 rounded-md bg-amber-50 p-3 text-sm text-amber-800">
+              <AlertCircle className="h-5 w-5 shrink-0" />
+              <div>
+                <b>카테고리 선택이 필요해요.</b>
+                <div className="mt-0.5">
+                  회원가입은 바로 진행할 수 있지만, 맞춤 추천을 위해{' '}
+                  <button
+                    type="button"
+                    onClick={() => navigate('/checklist')}
+                    className="underline decoration-amber-600 hover:text-amber-900"
+                  >
+                    카테고리를 먼저 선택
+                  </button>
+                  하는 편이 좋아요.
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* 글로벌 에러(서버 응답 등) */}
           {globalError && (
@@ -1359,9 +1393,7 @@ const SignupForm: React.FC<SignupFormProps> = ({
                   type="button"
                   className="absolute inset-y-0 right-0 pr-3 flex items-center"
                   onClick={() => setShowPassword(!showPassword)}
-                  aria-label={
-                    showPassword ? '비밀번호 숨기기' : '비밀번호 보기'
-                  }
+                  aria-label={showPassword ? '비밀번호 숨기기' : '비밀번호 보기'}
                 >
                   {showPassword ? (
                     <EyeOff className="h-5 w-5 text-gray-400" />
@@ -1407,7 +1439,9 @@ const SignupForm: React.FC<SignupFormProps> = ({
                 <button
                   type="button"
                   className="absolute inset-y-0 right-0 pr-3 flex items-center"
-                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                  onClick={() =>
+                    setShowConfirmPassword(!showConfirmPassword)
+                  }
                   aria-label={
                     showConfirmPassword
                       ? '비밀번호 확인 숨기기'
@@ -1484,10 +1518,13 @@ const SignupForm: React.FC<SignupFormProps> = ({
                 />
               </div>
               {formErrors.inviteCode && (
-                <p className="mt-1 text-sm text-red-600">{formErrors.inviteCode}</p>
+                <p className="mt-1 text-sm text-red-600">
+                  {formErrors.inviteCode}
+                </p>
               )}
               <p className="mt-1 text-xs text-gray-500">
-                초대코드가 있으면 입력하세요. 없으면 가입 후 파트너를 초대할 수 있습니다.
+                초대코드가 있으면 입력하세요. 없으면 가입 후 파트너를 초대할 수
+                있습니다.
               </p>
             </div>
           </div>
@@ -1498,8 +1535,7 @@ const SignupForm: React.FC<SignupFormProps> = ({
               id="agreeToTerms"
               label={
                 <>
-                  <span className="text-red-500">*</span> 이용약관에
-                  동의합니다
+                  <span className="text-red-500">*</span> 이용약관에 동의합니다
                 </>
               }
               checked={formData.agreeToTerms}

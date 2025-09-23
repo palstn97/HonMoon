@@ -29,9 +29,9 @@ export const BackButton: React.FC<BackButtonProps> = ({
       onClick={onClick}
       disabled={disabled}
       className={clsx(
-        'inline-flex items-center justify-center rounded-2xl font-medium border border-slate-300 bg-white text-slate-700',
-        'transition-all duration-300 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-black/20 focus-visible:ring-offset-2',
-        'cursor-pointer disabled:cursor-not-allowed disabled:opacity-60', // ← 요기!
+        'inline-flex items-center justify-center rounded-2xl font-medium bg-transparent text-slate-600 ',
+        'transition-all duration-300 hover:bg-slate-600 hover:text-white hover:border-slate-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-black/20 focus-visible:ring-offset-2',
+        'cursor-pointer disabled:cursor-not-allowed disabled:opacity-60',
         sizeClasses[size],
         className,
       )}

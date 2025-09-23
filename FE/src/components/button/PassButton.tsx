@@ -24,29 +24,22 @@ const sizeClasses: Record<Size, string> = {
 };
 
 const colorClasses: Record<Color, string> = {
-  // 기존 골드 그라데이션 느낌
+  // 투명 배경 + 호버 시 컬러
   gold:
-    'bg-gradient-to-br from-amber-400 to-amber-600 text-white ' +
-    'shadow-[0_8px_25px_rgba(245,158,11,0.35)] ' +
-    'hover:from-amber-500 hover:to-amber-700',
-  // 선호 색상 몇 가지 프리셋
+    'bg-transparent text-amber-600  ' +
+    'hover:bg-amber-600 hover:text-white hover:border-amber-600',
   indigo:
-    'bg-gradient-to-br from-indigo-500 to-violet-600 text-white ' +
-    'shadow-[0_8px_25px_rgba(99,102,241,0.35)] ' +
-    'hover:from-indigo-600 hover:to-violet-700',
+    'bg-transparent text-indigo-600 ' +
+    'hover:bg-indigo-600 hover:text-white hover:border-indigo-600',
   emerald:
-    'bg-gradient-to-br from-emerald-500 to-teal-600 text-white ' +
-    'shadow-[0_8px_25px_rgba(16,185,129,0.35)] ' +
-    'hover:from-emerald-600 hover:to-teal-700',
+    'bg-transparent text-emerald-600  ' +
+    'hover:bg-emerald-600 hover:text-white hover:border-emerald-600',
   rose:
-    'bg-gradient-to-br from-rose-500 to-pink-600 text-white ' +
-    'shadow-[0_8px_25px_rgba(244,63,94,0.30)] ' +
-    'hover:from-rose-600 hover:to-pink-700',
-  // 중립(비강조) 테마
+    'bg-transparent text-rose-600  ' +
+    'hover:bg-rose-600 hover:text-white hover:border-rose-600',
   slate:
-    'bg-gradient-to-br from-slate-400 to-slate-500 text-white ' +
-    'shadow-[0_8px_25px_rgba(100,116,139,0.25)] ' +
-    'hover:from-slate-500 hover:to-slate-600',
+    'bg-transparent text-slate-600  ' +
+    'hover:bg-slate-600 hover:text-white hover:border-slate-600',
 };
 
 export const PassButton: React.FC<PassButtonProps> = ({

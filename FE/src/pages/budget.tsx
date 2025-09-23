@@ -1,7 +1,7 @@
 import React, {useState, useEffect, useRef} from 'react';
 
 import BudgetSetting from '../components/budget/BudgetSetting';
-import BudgetCategory from '../components/budget/BedgetCategory';
+import BudgetCategory from '../components/budget/BudgetCategory';
 import CardRecommend from '../components/budget/CardRecommend';
 
 export default function Budget() {

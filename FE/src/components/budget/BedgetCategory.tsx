@@ -1,31 +1,44 @@
-import React from 'react';
+// src/components/budget/BudgetCategory.tsx
+import React from 'react'
+import { useBudgetStore, selectCategories, selectLoading } from '../../store/budgetStore'
+import type { BudgetCategoryFormData, BudgetCategoryItemProps } from '../../types/budget'
 
-const BudgetCategoryItem = ({ icon, title, used, total, percentage, color, onEdit, onDelete }) => {
-  const getColorClasses = (color) => {
+// BudgetCategoryItem 컴포넌트
+const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
+  icon,
+  title,
+  used,
+  total,
+  percentage,
+  color,
+  onEdit,
+  onDelete,
+}) => {
+  const getColorClasses = (color: 'red' | 'yellow' | 'green') => {
     const colorMap = {
       red: {
         bg: 'bg-red-50',
         icon: 'bg-red-100',
         text: 'text-red-600',
-        progress: 'bg-red-500'
+        progress: 'bg-red-500',
       },
       yellow: {
         bg: 'bg-yellow-50',
         icon: 'bg-yellow-100',
         text: 'text-yellow-600',
-        progress: 'bg-yellow-500'
+        progress: 'bg-yellow-500',
       },
       green: {
         bg: 'bg-green-50',
         icon: 'bg-green-100',
         text: 'text-green-600',
-        progress: 'bg-green-500'
-      }
-    };
-    return colorMap[color] || colorMap.yellow;
-  };
+        progress: 'bg-green-500',
+      },
+    }
+    return colorMap[color] || colorMap.yellow
+  }
 
-  const colorClasses = getColorClasses(color);
+  const colorClasses = getColorClasses(color)
 
   return (
     <div className={`${colorClasses.bg} rounded-2xl p-4 mb-4`}>
@@ -43,82 +56,115 @@ const BudgetCategoryItem = ({ icon, title, used, total, percentage, color, onEdi
         </div>
         <div className="flex items-center gap-2">
           <span className={`${colorClasses.text} font-bold text-lg`}>{percentage}%</span>
-          <button
-            onClick={onEdit}
-            className="text-gray-400 hover:text-gray-600 p-1"
-          >
+          <button onClick={onEdit} className="text-gray-400 hover:text-gray-600 p-1">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-              <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-              <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+              <path
+                d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
             </svg>
           </button>
-          <button
-            onClick={onDelete}
-            className="text-gray-400 hover:text-red-600 p-1"
-          >
+          <button onClick={onDelete} className="text-gray-400 hover:text-red-600 p-1">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-              <polyline points="3,6 5,6 21,6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-              <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+              <polyline
+                points="3,6 5,6 21,6"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
             </svg>
           </button>
         </div>
       </div>
-      
+
       <div className="w-full bg-gray-200 rounded-full h-2">
         <div
           className={`${colorClasses.progress} h-2 rounded-full transition-all duration-300`}
           style={{ width: `${Math.min(percentage, 100)}%` }}
-        ></div>
+        />
       </div>
     </div>
-  );
-};
+  )
+}
 
-const Modal = ({ isOpen, onClose, title, onSave, initialData }) => {
-  const [formData, setFormData] = React.useState({
+// Modal 컴포넌트 (전체 코드 포함)
+const Modal = ({
+  isOpen,
+  onClose,
+  title,
+  onSave,
+  initialData,
+}: {
+  isOpen: boolean
+  onClose: () => void
+  title: string
+  onSave: (data: BudgetCategoryFormData) => void
+  initialData: BudgetCategoryFormData | null
+}) => {
+  const [formData, setFormData] = React.useState<BudgetCategoryFormData>({
     title: '',
     used: 0,
     total: 0,
-    color: 'yellow'
-  });
+    color: 'yellow',
+  })
 
   React.useEffect(() => {
     if (initialData) {
-      setFormData(initialData);
+      setFormData(initialData)
     } else {
-      setFormData({ title: '', used: 0, total: 0, color: 'yellow' });
+      setFormData({ title: '', used: 0, total: 0, color: 'yellow' })
     }
-  }, [initialData, isOpen]);
+  }, [initialData, isOpen])
 
   const handleSave = () => {
     if (formData.title.trim()) {
-      onSave(formData);
-      onClose();
+      onSave(formData)
+      onClose()
     }
-  };
+  }
 
-  if (!isOpen) return null;
+  if (!isOpen) return null
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
       <div className="bg-white rounded-lg p-6 w-96 max-w-md mx-4">
         <div className="flex justify-between items-center mb-4">
           <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
-          <button
-            onClick={onClose}
-            className="text-gray-400 hover:text-gray-600"
-          >
+          <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-              <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+              <path
+                d="M18 6L6 18M6 6l12 12"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
             </svg>
           </button>
         </div>
-        
+
+        {/* 입력 폼 */}
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              카테고리 이름
-            </label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">카테고리 이름</label>
             <input
               type="text"
               value={formData.title}
@@ -129,9 +175,7 @@ const Modal = ({ isOpen, onClose, title, onSave, initialData }) => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              사용 금액
-            </label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">사용 금액</label>
             <input
               type="number"
               value={formData.used}
@@ -142,9 +186,7 @@ const Modal = ({ isOpen, onClose, title, onSave, initialData }) => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              예산
-            </label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">예산</label>
             <input
               type="number"
               value={formData.total}
@@ -155,12 +197,10 @@ const Modal = ({ isOpen, onClose, title, onSave, initialData }) => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              색상
-            </label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">색상</label>
             <select
               value={formData.color}
-              onChange={(e) => setFormData({ ...formData, color: e.target.value })}
+              onChange={(e) => setFormData({ ...formData, color: e.target.value as 'red' | 'yellow' | 'green' })}
               className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
               <option value="red">빨간색</option>
@@ -170,179 +210,76 @@ const Modal = ({ isOpen, onClose, title, onSave, initialData }) => {
           </div>
         </div>
 
+        {/* 버튼 */}
         <div className="flex justify-end gap-2 mt-6">
-          <button
-            onClick={onClose}
-            className="px-4 py-2 text-gray-600 bg-gray-100 rounded-md hover:bg-gray-200"
-          >
+          <button onClick={onClose} className="px-4 py-2 text-gray-600 bg-gray-100 rounded-md hover:bg-gray-200">
             취소
           </button>
-          <button
-            onClick={handleSave}
-            className="px-4 py-2 text-white bg-blue-600 rounded-md hover:bg-blue-700"
-          >
+          <button onClick={handleSave} className="px-4 py-2 text-white bg-blue-600 rounded-md hover:bg-blue-700">
             저장
           </button>
         </div>
       </div>
     </div>
-  );
-};
+  )
+}
 
+// 메인 BudgetCategory 컴포넌트
 const BudgetCategory = () => {
-  const [categories, setCategories] = React.useState([]);
-  const [loading, setLoading] = React.useState(true);
+  const categories = useBudgetStore(selectCategories)
+  const loading = useBudgetStore(selectLoading)
+  const { fetchCategories, addCategory, updateCategory, deleteCategory } = useBudgetStore()
 
-  // DB에서 카테고리 데이터 로드
   React.useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        // TODO: 실제 API 엔드포인트로 교체
-        // const response = await fetch('/api/budget-categories');
-        // const data = await response.json();
-        // setCategories(data);
-        
-        // 임시 데이터 (API 연결 전까지)
-        setTimeout(() => {
-          setCategories([
-            {
-              id: 1,
-              icon: '👗',
-              title: '드레스/정장',
-              used: 800000,
-              total: 3000000,
-              color: 'red'
-            },
-            {
-              id: 2,
-              icon: '📸',
-              title: '사진/영상',
-              used: 1800000,
-              total: 2500000,
-              color: 'yellow'
-            },
-            {
-              id: 3,
-              icon: '💄',
-              title: '메이크업',
-              used: 900000,
-              total: 1500000,
-              color: 'yellow'
-            },
-            {
-              id: 4,
-              icon: '🎁',
-              title: '기타',
-              used: 1200000,
-              total: 3000000,
-              color: 'green'
-            }
-          ]);
-          setLoading(false);
-        }, 500); // 로딩 시뮬레이션
-      } catch (error) {
-        console.error('카테고리 데이터 로드 실패:', error);
-        setCategories([]);
-        setLoading(false);
-      }
-    };
-
-    fetchCategories();
-  }, []);
+    fetchCategories()
+  }, [fetchCategories])
 
   const [modalState, setModalState] = React.useState({
     isOpen: false,
-    type: 'add', // 'add' or 'edit'
-    editingId: null,
-    initialData: null
-  });
+    type: 'add' as 'add' | 'edit',
+    editingId: null as number | null,
+    initialData: null as BudgetCategoryFormData | null,
+  })
 
   const openAddModal = () => {
-    setModalState({
-      isOpen: true,
-      type: 'add',
-      editingId: null,
-      initialData: null
-    });
-  };
+    setModalState({ isOpen: true, type: 'add', editingId: null, initialData: null })
+  }
 
-  const openEditModal = (category) => {
+  const openEditModal = (category: any) => {
     setModalState({
       isOpen: true,
       type: 'edit',
       editingId: category.id,
-      initialData: category
-    });
-  };
+      initialData: {
+        title: category.title,
+        used: category.used,
+        total: category.total,
+        color: category.color,
+      },
+    })
+  }
 
   const closeModal = () => {
-    setModalState({
-      isOpen: false,
-      type: 'add',
-      editingId: null,
-      initialData: null
-    });
-  };
+    setModalState({ isOpen: false, type: 'add', editingId: null, initialData: null })
+  }
 
-  const handleSave = async (formData) => {
-    try {
-      if (modalState.type === 'add') {
-        // TODO: 실제 API 엔드포인트로 교체
-        // const response = await fetch('/api/budget-categories', {
-        //   method: 'POST',
-        //   headers: { 'Content-Type': 'application/json' },
-        //   body: JSON.stringify(formData)
-        // });
-        // const newCategory = await response.json();
-        
-        // 임시: 로컬 상태 업데이트
-        const newCategory = {
-          id: Date.now(),
-          icon: '📝',
-          ...formData
-        };
-        setCategories([...categories, newCategory]);
-      } else {
-        // TODO: 실제 API 엔드포인트로 교체
-        // await fetch(`/api/budget-categories/${modalState.editingId}`, {
-        //   method: 'PUT',
-        //   headers: { 'Content-Type': 'application/json' },
-        //   body: JSON.stringify(formData)
-        // });
-        
-        // 임시: 로컬 상태 업데이트
-        setCategories(categories.map(cat => 
-          cat.id === modalState.editingId 
-            ? { ...cat, ...formData }
-            : cat
-        ));
-      }
-    } catch (error) {
-      console.error('카테고리 저장 실패:', error);
-      // TODO: 에러 처리 (토스트 메시지 등)
+  const handleSave = (formData: BudgetCategoryFormData) => {
+    if (modalState.type === 'add') {
+      addCategory(formData)
+    } else if (modalState.editingId !== null) {
+      updateCategory(modalState.editingId, formData)
     }
-  };
+  }
 
-  const handleDelete = async (id) => {
+  const handleDelete = (id: number) => {
     if (window.confirm('이 카테고리를 삭제하시겠습니까?')) {
-      try {
-        // TODO: 실제 API 엔드포인트로 교체
-        // await fetch(`/api/budget-categories/${id}`, {
-        //   method: 'DELETE'
-        // });
-        
-        // 임시: 로컬 상태 업데이트
-        setCategories(categories.filter(cat => cat.id !== id));
-      } catch (error) {
-        console.error('카테고리 삭제 실패:', error);
-        // TODO: 에러 처리 (토스트 메시지 등)
-      }
+      deleteCategory(id)
     }
-  };
+  }
 
-  const calculatePercentage = (used, total) => {
-    return total > 0 ? Math.round((used / total) * 100) : 0;
-  };
+  const calculatePercentage = (used: number, total: number) => {
+    return total > 0 ? Math.round((used / total) * 100) : 0
+  }
 
   return (
     <div className="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden">
@@ -369,10 +306,7 @@ const BudgetCategory = () => {
           <div className="text-center py-12">
             <div className="text-gray-400 text-lg mb-2">📊</div>
             <p className="text-gray-500 mb-4">아직 등록된 카테고리가 없습니다.</p>
-            <button
-              onClick={openAddModal}
-              className="text-yellow-600 hover:text-yellow-700 font-medium"
-            >
+            <button onClick={openAddModal} className="text-yellow-600 hover:text-yellow-700 font-medium">
               첫 번째 카테고리 추가하기
             </button>
           </div>
@@ -403,7 +337,7 @@ const BudgetCategory = () => {
         initialData={modalState.initialData}
       />
     </div>
-  );
-};
+  )
+}
 
-export default BudgetCategory;
+export default BudgetCategory

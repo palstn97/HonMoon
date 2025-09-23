@@ -1,5 +1,8 @@
-import React from 'react';
+import React from 'react'
+import { useBudgetStore, selectBudgetSettings } from '../../store/budgetStore'
+import type { CompletedItems } from '../../types/budget'
 
+// Modal 컴포넌트는 기존 코드 그대로 유지
 const Modal = ({ isOpen, onClose, title, value, onSave, label }) => {
   const [inputValue, setInputValue] = React.useState(value);
 
@@ -87,6 +90,7 @@ const Modal = ({ isOpen, onClose, title, value, onSave, label }) => {
   );
 };
 
+// StatsCard 컴포넌트도 기존 코드 그대로 유지
 const StatsCard = ({ icon, value, label, bgColor, onEdit }) => {
   return (
     <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-100 hover:shadow-md transition-shadow min-h-[120px] flex flex-col">
@@ -121,31 +125,30 @@ const StatsCard = ({ icon, value, label, bgColor, onEdit }) => {
   );
 };
 
+// 메인 BudgetSetting 컴포넌트 - Zustand 사용으로 변경
 const BudgetSetting = () => {
-  const [data, setData] = React.useState({
-    totalBudget: 0,
-    marketAmount: 0,
-    yearlyPurchase: 0,
-    completedItems: { completed: 0, total: 0 }
-  });
+  // Zustand에서 상태와 액션 가져오기
+  const budgetSettings = useBudgetStore(selectBudgetSettings)
+  const updateBudgetSetting = useBudgetStore((state) => state.updateBudgetSetting)
 
+  // 모달 상태 (로컬 상태로 유지)
   const [modalState, setModalState] = React.useState({
     isOpen: false,
     type: '',
     title: '',
     value: 0,
     label: ''
-  });
+  })
 
-  const openModal = (type, title, value, label) => {
+  const openModal = (type: keyof typeof budgetSettings, title: string, value: number | CompletedItems, label: string) => {
     setModalState({
       isOpen: true,
       type,
       title,
       value,
       label
-    });
-  };
+    })
+  }
 
   const closeModal = () => {
     setModalState({
@@ -154,16 +157,17 @@ const BudgetSetting = () => {
       title: '',
       value: 0,
       label: ''
-    });
-  };
+    })
+  }
 
-  const handleSave = (newValue) => {
-    setData(prevData => ({
-      ...prevData,
-      [modalState.type]: newValue
-    }));
-  };
+  // Zustand 액션 사용
+  const handleSave = (newValue: number | CompletedItems) => {
+    if (modalState.type) {
+      updateBudgetSetting(modalState.type as keyof typeof budgetSettings, newValue)
+    }
+  }
 
+  // 통계 데이터 (Zustand의 budgetSettings 사용)
   const statsData = [
     {
       icon: (
@@ -172,10 +176,10 @@ const BudgetSetting = () => {
           <circle cx="12" cy="12" r="3" fill="#F59E0B"/>
         </svg>
       ),
-      value: data.totalBudget,
+      value: budgetSettings.totalBudget,
       label: "총 예산",
       bgColor: "bg-yellow-100",
-      type: "totalBudget"
+      type: "totalBudget" as const
     },
     {
       icon: (
@@ -183,10 +187,10 @@ const BudgetSetting = () => {
           <path d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" stroke="#F97316" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
         </svg>
       ),
-      value: data.marketAmount,
+      value: budgetSettings.marketAmount,
       label: "사용 금액",
       bgColor: "bg-orange-100",
-      type: "marketAmount"
+      type: "marketAmount" as const
     },
     {
       icon: (
@@ -195,10 +199,10 @@ const BudgetSetting = () => {
           <path d="M9 9h6v6H9z" fill="#10B981"/>
         </svg>
       ),
-      value: data.yearlyPurchase,
+      value: budgetSettings.yearlyPurchase,
       label: "남은 예산",
       bgColor: "bg-green-100",
-      type: "yearlyPurchase"
+      type: "yearlyPurchase" as const
     },
     {
       icon: (
@@ -207,12 +211,12 @@ const BudgetSetting = () => {
           <polyline points="12,6 12,12 16,14" stroke="#3B82F6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
         </svg>
       ),
-      value: data.completedItems,
+      value: budgetSettings.completedItems,
       label: "완료된 항목",
       bgColor: "bg-blue-100",
-      type: "completedItems"
+      type: "completedItems" as const
     }
-  ];
+  ]
 
   return (
     <>
@@ -238,7 +242,7 @@ const BudgetSetting = () => {
         onSave={handleSave}
       />
     </>
-  );
-};
+  )
+}
 
-export default BudgetSetting;
+export default BudgetSetting

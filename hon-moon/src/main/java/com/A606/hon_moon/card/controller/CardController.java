@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.HttpClientErrorException;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -29,6 +30,15 @@ public class CardController {
         cardService.linkCard(coupleId,cardReqeust);
 
         return APIResponse.ofSuccess(null);
+
+    }
+
+    @PostMapping("/recommend")
+    public APIResponse<?> recommendCard(Long coupleId) {
+
+        List<Map<String,Object>> cardList = cardService.recommendCard(coupleId);
+
+        return APIResponse.ofSuccess(cardList);
 
     }
 

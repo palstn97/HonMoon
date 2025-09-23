@@ -1,11 +1,12 @@
-import React from 'react';
+// Home.tsx
+import React, { useEffect, useRef, useState } from 'react';
 import { useUserStore } from '../store/useUserStore';
 import JourneySimple from '../components/card/JourneySimple';
 
 export default function Home() {
   const { isLoggedIn, user } = useUserStore();
 
-  // 샘플 여정 데이터 (이미지와 동일하게)
+  // 샘플 여정 데이터 (동일)
   const journeyData = [
     {
       title: '웨딩 드레스 & 정장 준비',
@@ -133,94 +134,344 @@ export default function Home() {
     },
   ];
 
+  // ───────────────── Hero Slider (로그인 시 상단 오렌지 영역 대체) ─────────────────
+  const heroImages = [
+    '/coupleImg/couple_img_1.jpg',
+    '/coupleImg/couple_img_2.jpg',
+    '/coupleImg/couple_img_3.jpg',
+    '/coupleImg/couple_img_4.jpg',
+  ];
+
+  const [index, setIndex] = useState(0);
+  const [isHover, setIsHover] = useState(false);
+  const heroRef = useRef<HTMLDivElement | null>(null);
+  const intervalRef = useRef<number | null>(null);
+  const DURATION = 3500;
+
+  const go = (to: number) =>
+    setIndex(() => (to + heroImages.length) % heroImages.length);
+  const next = () => go(index + 1);
+  const prev = () => go(index - 1);
+
+  // 자동재생: 호버 중/뷰포트 밖에서는 일시정지
+  useEffect(() => {
+    const el = heroRef.current;
+    let visible = true;
+
+    const start = () => {
+      if (intervalRef.current) return;
+      intervalRef.current = window.setInterval(() => {
+        if (!isHover && visible) setIndex((v) => (v + 1) % heroImages.length);
+      }, DURATION);
+    };
+    const stop = () => {
+      if (intervalRef.current) {
+        window.clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
+    };
+
+    // 가시성 관찰
+    const io =
+      el &&
+      new IntersectionObserver(
+        ([entry]) => {
+          visible = entry.isIntersecting;
+          if (visible) start();
+          else stop();
+        },
+        { threshold: 0.3 },
+      );
+
+    if (el && io) io.observe(el);
+    start();
+
+    return () => {
+      stop();
+      if (el && io) io.disconnect();
+    };
+  }, [isHover, heroImages.length]);
+
+  // 키보드로 좌우 이동
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowRight') next();
+      if (e.key === 'ArrowLeft') prev();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
   if (isLoggedIn && user) {
     return (
       <div className="min-h-screen bg-theme-bg">
-        {/* 헤더 섹션 */}
-        <div
-          style={{
-            background: 'linear-gradient(135deg, #fef3c7 0%, #fde68a 100%)',
-            padding: '48px 24px',
-            marginBottom: '24px',
-          }}
-        >
-          <div
-            style={{
-              maxWidth: '1142px',
-              margin: '0 auto',
-              textAlign: 'center',
-            }}
-          >
+        <div style={{ padding: '32px 24px', marginBottom: '24px' }}>
+          <div style={{ maxWidth: '1142px', margin: '0 auto' }}>
             <div
+              ref={heroRef}
+              onMouseEnter={() => setIsHover(true)}
+              onMouseLeave={() => setIsHover(false)}
               style={{
-                width: '64px',
-                height: '64px',
-                backgroundColor: '#fbbf24',
-                borderRadius: '50%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                margin: '0 auto 16px auto',
-                fontSize: '28px',
+                position: 'relative',
+                height: '450px',
+                borderRadius: '12px',
+                overflow: 'hidden',
+                background: 'linear-gradient(135deg, #f59e0b 0%, #fde68a 100%)', // 로딩 전 배경
+                isolation: 'isolate',
               }}
+              aria-roledescription="carousel"
+              aria-label="커플 사진 슬라이드"
             >
-              👋
+              {/* 슬라이드 트랙 (이 블록으로 교체) */}
+              <div
+                style={{
+                  position: 'relative',
+                  height: '100%',
+                  overflow: 'hidden',
+                }}
+              >
+                {/* 가로 트랙 */}
+                <div
+                  style={{
+                    display: 'flex',
+                    width: `${heroImages.length * 100}%`,
+                    height: '100%',
+                    transform: `translateX(-${
+                      (index * 100) / heroImages.length
+                    }%)`,
+                    transition: 'transform .6s cubic-bezier(0.22,1,0.36,1)',
+                  }}
+                >
+                  {heroImages.map((src, i) => (
+                    <div
+                      key={src + i}
+                      style={{
+                        width: `${100 / heroImages.length}%`,
+                        height: '100%',
+                        position: 'relative',
+                        flexShrink: 0,
+                      }}
+                      aria-hidden={index !== i}
+                    >
+                      <img
+                        src={src}
+                        alt={`커플 사진 ${i + 1}`}
+                        loading={i === 0 ? 'eager' : 'lazy'}
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                          objectFit: 'cover',
+                          display: 'block',
+                          filter: 'brightness(0.95) contrast(1.05)', // 사진 보정(선택)
+                        }}
+                      />
+                    </div>
+                  ))}
+                </div>
+
+                {/* 스크림(어둡게) */}
+                <div
+                  aria-hidden
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    background:
+                      'linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,.25) 55%, rgba(0,0,0,0) 100%)',
+                  }}
+                />
+
+                <div
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    display: 'flex',
+                    alignItems: 'flex-end',
+                    justifyContent: 'flex-start',
+                    padding: '32px 36px 40px',
+                  }}
+                >
+                  <div
+                    style={{
+                      maxWidth: 720,
+                      color: '#fff',
+                      padding: '16px 20px',
+                    }}
+                  >
+                    <h1
+                      style={{
+                        fontSize: 28,
+                        lineHeight: 1.25,
+                        fontWeight: 800,
+                        margin: '0 0 8px 0',
+                        textShadow: '0 1px 2px rgba(0,0,0,.45)',
+                      }}
+                    >
+                      안녕하세요, {user.name}님!
+                    </h1>
+                    <p
+                      style={{
+                        fontSize: 15,
+                        margin: '0 0 14px 0',
+                        opacity: 0.9,
+                        textShadow: '0 1px 2px rgba(0,0,0,.35)',
+                      }}
+                    >
+                      결혼준비 여행을 시작하기 위해 웨딩 일정을 등록해 주세요
+                    </p>
+
+                    <div
+                      style={{
+                        display: 'flex',
+                        gap: 10,
+                        alignItems: 'center',
+                        flexWrap: 'wrap',
+                      }}
+                    >
+                      <button
+                        style={{
+                          padding: '10px 14px',
+                          borderRadius: 9999,
+                          background: 'rgba(255,255,255,.96)',
+                          color: '#111827',
+                          border: '1px solid rgba(17,24,39,.06)',
+                          fontSize: 14,
+                          fontWeight: 700,
+                          letterSpacing: '.2px',
+                          cursor: 'pointer',
+                          transition:
+                            'transform .15s ease, box-shadow .15s ease, background .15s',
+                          boxShadow: '0 10px 20px rgba(0,0,0,.18)',
+                        }}
+                        onMouseOver={(e) => {
+                          e.currentTarget.style.transform = 'translateY(-1px)';
+                          e.currentTarget.style.background = '#fff';
+                        }}
+                        onMouseOut={(e) => {
+                          e.currentTarget.style.transform = 'translateY(0)';
+                          e.currentTarget.style.background =
+                            'rgba(255,255,255,.96)';
+                        }}
+                      >
+                        웨딩 일정 등록하기 →
+                      </button>
+
+                      <button
+                        style={{
+                          padding: '8px 10px',
+                          borderRadius: 9999,
+                          background: 'rgba(255,255,255,.12)',
+                          color: '#fff',
+                          border: '1px solid rgba(255,255,255,.25)',
+                          fontSize: 13,
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                          transition: 'background .15s ease',
+                        }}
+                        onMouseOver={(e) =>
+                          (e.currentTarget.style.background =
+                            'rgba(255,255,255,.18)')
+                        }
+                        onMouseOut={(e) =>
+                          (e.currentTarget.style.background =
+                            'rgba(255,255,255,.12)')
+                        }
+                      >
+                        나중에 볼게요
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* 좌우 네비게이션 */}
+              <button
+                aria-label="이전 사진"
+                onClick={prev}
+                style={{
+                  position: 'absolute',
+                  left: 12,
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  width: 44,
+                  height: 44,
+                 
+                  color: '#1f2937',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                  backdropFilter: 'blur(4px)',
+                }}
+              >
+                ‹
+              </button>
+              <button
+                aria-label="다음 사진"
+                onClick={next}
+                style={{
+                  position: 'absolute',
+                  right: 12,
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  width: 44,
+                  height: 44,
+                  
+                  color: '#1f2937',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                  backdropFilter: 'blur(4px)',
+                }}
+              >
+                ›
+              </button>
+
+              {/* 인디케이터 */}
+              <div
+                role="tablist"
+                aria-label="슬라이드 인디케이터"
+                style={{
+                  position: 'absolute',
+                  left: 0,
+                  right: 0,
+                  bottom: 14,
+                  display: 'flex',
+                  justifyContent: 'center',
+                  gap: 8,
+                }}
+              >
+                {heroImages.map((_, i) => (
+                  <button
+                    key={i}
+                    role="tab"
+                    aria-selected={index === i}
+                    aria-label={`${i + 1}번 슬라이드로 이동`}
+                    onClick={() => go(i)}
+                    style={{
+                      width: index === i ? 26 : 10,
+                      height: 10,
+                      borderRadius: 999,
+                      border: '1px solid rgba(255,255,255,.7)',
+                      background:
+                        index === i
+                          ? 'rgba(255,255,255,.95)'
+                          : 'rgba(255,255,255,.6)',
+                      transition: 'width .25s ease, background .2s ease',
+                      cursor: 'pointer',
+                      backdropFilter: 'blur(2px)',
+                    }}
+                  />
+                ))}
+              </div>
             </div>
-            <h1
-              style={{
-                fontSize: '28px',
-                fontWeight: '700',
-                color: '#111827',
-                margin: '0 0 8px 0',
-              }}
-            >
-              안녕하세요, {user.name}님! 👋
-            </h1>
-            <p
-              style={{
-                fontSize: '16px',
-                color: '#6b7280',
-                margin: '0 0 24px 0',
-                lineHeight: '1.5',
-              }}
-            >
-              결혼준비 여행을 시작하기 위해 웨딩 일정을 등록해 주세요
-            </p>
-            <button
-              style={{
-                backgroundColor: '#3b82f6',
-                color: 'white',
-                padding: '12px 24px',
-                borderRadius: '8px',
-                border: 'none',
-                fontSize: '16px',
-                fontWeight: '500',
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
-              }}
-              onMouseOver={(e) =>
-                ((e.target as HTMLButtonElement).style.backgroundColor =
-                  '#2563eb')
-              }
-              onMouseOut={(e) =>
-                ((e.target as HTMLButtonElement).style.backgroundColor =
-                  '#3b82f6')
-              }
-            >
-              웨딩 일정 등록하기 (웨딩 날짜만 입력해 주세요!)
-            </button>
           </div>
         </div>
 
-        {/* 메인 콘텐츠 */}
+        {/* 메인 콘텐츠 (기존 그대로) */}
         <div
-          style={{
-            maxWidth: '1142px',
-            margin: '0 auto',
-            padding: '0 24px',
-          }}
+          style={{ maxWidth: '1142px', margin: '0 auto', padding: '0 24px' }}
         >
-          {/* 여정 리스트 헤더 */}
           <div
             style={{
               display: 'flex',
@@ -239,22 +490,14 @@ export default function Home() {
             >
               결혼준비 여정
             </h2>
-            <span
-              style={{
-                fontSize: '14px',
-                color: '#6b7280',
-              }}
-            >
-              총 9개
-            </span>
+            <span style={{ fontSize: '14px', color: '#6b7280' }}>총 9개</span>
           </div>
 
-          {/* 여정 카드들 */}
           <div style={{ marginBottom: '48px' }}>
-            {journeyData.map((journey, index) => (
+            {journeyData.map((journey, i) => (
               <JourneySimple
-                key={index}
-                index={index}
+                key={i}
+                index={i}
                 title={journey.title}
                 subtitle={journey.subtitle}
                 badge={journey.badge}
@@ -266,7 +509,6 @@ export default function Home() {
             ))}
           </div>
 
-          {/* 페이지네이션 */}
           <div
             style={{
               display: 'flex',
@@ -293,14 +535,7 @@ export default function Home() {
             >
               ←
             </button>
-            <span
-              style={{
-                fontSize: '14px',
-                color: '#6b7280',
-              }}
-            >
-              1
-            </span>
+            <span style={{ fontSize: '14px', color: '#6b7280' }}>1</span>
             <button
               style={{
                 width: '32px',
@@ -319,18 +554,14 @@ export default function Home() {
               →
             </button>
             <span
-              style={{
-                fontSize: '14px',
-                color: '#6b7280',
-                marginLeft: '16px',
-              }}
+              style={{ fontSize: '14px', color: '#6b7280', marginLeft: 16 }}
             >
               2/3페이지
             </span>
           </div>
         </div>
 
-        {/* 하단 섹션 */}
+        {/* 하단 섹션 (그대로) */}
         <div
           style={{
             backgroundColor: 'white',
@@ -338,12 +569,7 @@ export default function Home() {
             textAlign: 'center',
           }}
         >
-          <div
-            style={{
-              maxWidth: '1142px',
-              margin: '0 auto',
-            }}
-          >
+          <div style={{ maxWidth: '1142px', margin: '0 auto' }}>
             <h2
               style={{
                 fontSize: '24px',
@@ -374,177 +600,31 @@ export default function Home() {
                 margin: '0 auto',
               }}
             >
-              <div style={{ textAlign: 'center' }}>
-                <div
-                  style={{
-                    width: '48px',
-                    height: '48px',
-                    backgroundColor: '#dbeafe',
-                    borderRadius: '50%',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    margin: '0 auto 12px auto',
-                  }}
-                >
-                  <div
-                    style={{
-                      width: '24px',
-                      height: '24px',
-                      backgroundColor: '#3b82f6',
-                      borderRadius: '50%',
-                    }}
-                  ></div>
-                </div>
-                <h3
-                  style={{
-                    fontSize: '16px',
-                    fontWeight: '600',
-                    color: '#111827',
-                    margin: '0 0 8px 0',
-                  }}
-                >
-                  체계적 관리
-                </h3>
-                <p
-                  style={{
-                    fontSize: '14px',
-                    color: '#6b7280',
-                    margin: '0',
-                  }}
-                >
-                  모든 준비 과정을 단계별로
-                </p>
-              </div>
-
-              <div style={{ textAlign: 'center' }}>
-                <div
-                  style={{
-                    width: '48px',
-                    height: '48px',
-                    backgroundColor: '#fce7f3',
-                    borderRadius: '50%',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    margin: '0 auto 12px auto',
-                  }}
-                >
-                  <div
-                    style={{
-                      width: '24px',
-                      height: '24px',
-                      backgroundColor: '#ec4899',
-                      borderRadius: '50%',
-                    }}
-                  ></div>
-                </div>
-                <h3
-                  style={{
-                    fontSize: '16px',
-                    fontWeight: '600',
-                    color: '#111827',
-                    margin: '0 0 8px 0',
-                  }}
-                >
-                  맞춤 플래닝
-                </h3>
-                <p
-                  style={{
-                    fontSize: '14px',
-                    color: '#6b7280',
-                    margin: '0',
-                  }}
-                >
-                  개인별 맞춤 계획 수립
-                </p>
-              </div>
-
-              <div style={{ textAlign: 'center' }}>
-                <div
-                  style={{
-                    width: '48px',
-                    height: '48px',
-                    backgroundColor: '#fef2f2',
-                    borderRadius: '50%',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    margin: '0 auto 12px auto',
-                  }}
-                >
-                  <div
-                    style={{
-                      width: '24px',
-                      height: '24px',
-                      backgroundColor: '#ef4444',
-                      borderRadius: '50%',
-                    }}
-                  ></div>
-                </div>
-                <h3
-                  style={{
-                    fontSize: '16px',
-                    fontWeight: '600',
-                    color: '#111827',
-                    margin: '0 0 8px 0',
-                  }}
-                >
-                  예산 관리
-                </h3>
-                <p
-                  style={{
-                    fontSize: '14px',
-                    color: '#6b7280',
-                    margin: '0',
-                  }}
-                >
-                  스마트한 예산 계획
-                </p>
-              </div>
-
-              <div style={{ textAlign: 'center' }}>
-                <div
-                  style={{
-                    width: '48px',
-                    height: '48px',
-                    backgroundColor: '#f0fdf4',
-                    borderRadius: '50%',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    margin: '0 auto 12px auto',
-                  }}
-                >
-                  <div
-                    style={{
-                      width: '24px',
-                      height: '24px',
-                      backgroundColor: '#22c55e',
-                      borderRadius: '50%',
-                    }}
-                  ></div>
-                </div>
-                <h3
-                  style={{
-                    fontSize: '16px',
-                    fontWeight: '600',
-                    color: '#111827',
-                    margin: '0 0 8px 0',
-                  }}
-                >
-                  실시간 추적
-                </h3>
-                <p
-                  style={{
-                    fontSize: '14px',
-                    color: '#6b7280',
-                    margin: '0',
-                  }}
-                >
-                  진행 상황 실시간 확인
-                </p>
-              </div>
+              {/* 카드 4개 (동일) */}
+              <FeatureCard
+                bg="#dbeafe"
+                dot="#3b82f6"
+                title="체계적 관리"
+                desc="모든 준비 과정을 단계별로"
+              />
+              <FeatureCard
+                bg="#fce7f3"
+                dot="#ec4899"
+                title="맞춤 플래닝"
+                desc="개인별 맞춤 계획 수립"
+              />
+              <FeatureCard
+                bg="#fef2f2"
+                dot="#ef4444"
+                title="예산 관리"
+                desc="스마트한 예산 계획"
+              />
+              <FeatureCard
+                bg="#f0fdf4"
+                dot="#22c55e"
+                title="실시간 추적"
+                desc="진행 상황 실시간 확인"
+              />
             </div>
           </div>
         </div>
@@ -552,7 +632,7 @@ export default function Home() {
     );
   }
 
-  // 로그인하지 않은 사용자용 페이지
+  // 로그인 X 화면은 기존 그대로
   return (
     <div className="min-h-screen bg-gradient-to-br from-pink-50 to-pink-100">
       <div className="container mx-auto px-6 py-16">
@@ -608,6 +688,56 @@ export default function Home() {
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+// 작은 프리젠테이션 카드 컴포넌트
+function FeatureCard({
+  bg,
+  dot,
+  title,
+  desc,
+}: {
+  bg: string;
+  dot: string;
+  title: string;
+  desc: string;
+}) {
+  return (
+    <div style={{ textAlign: 'center' }}>
+      <div
+        style={{
+          width: 48,
+          height: 48,
+          backgroundColor: bg,
+          borderRadius: '50%',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          margin: '0 auto 12px',
+        }}
+      >
+        <div
+          style={{
+            width: 24,
+            height: 24,
+            backgroundColor: dot,
+            borderRadius: '50%',
+          }}
+        />
+      </div>
+      <h3
+        style={{
+          fontSize: 16,
+          fontWeight: 600,
+          color: '#111827',
+          margin: '0 0 8px 0',
+        }}
+      >
+        {title}
+      </h3>
+      <p style={{ fontSize: 14, color: '#6b7280', margin: 0 }}>{desc}</p>
     </div>
   );
 }

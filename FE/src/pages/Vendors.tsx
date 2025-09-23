@@ -216,8 +216,6 @@ export default function Vendors() {
     '헤어·메이크업': 'makeup',
     플로리스트: 'flower',
     예식장: 'hall',
-    // '스냅': 'snap',
-    // '영상': 'video',
   };
 
   // 검색 필터(이름/지역 부분일치)
@@ -228,8 +226,7 @@ export default function Vendors() {
     .filter((v) => {
       const catOk =
         selectedCategory === 'all' || v.category === selectedCategory;
-      // 지역 필터는 데모 데이터에 정확한 매핑이 없어서 보류.
-      const regionOk = selectedRegion === 'all' || true;
+      const regionOk = selectedRegion === 'all' || true; // 데모용
       const keywordOk =
         q.length === 0 ||
         norm(v.name).includes(q) ||
@@ -241,7 +238,7 @@ export default function Vendors() {
       if (sortBy === '가격 높은순') return b.discountPrice - a.discountPrice;
       if (sortBy === '할인률 높은순')
         return (b.discountPercent ?? 0) - (a.discountPercent ?? 0);
-      return 0; // 인기순(데모): 그대로
+      return 0; // 인기순(데모)
     });
 
   // 핸들러
@@ -275,11 +272,10 @@ export default function Vendors() {
   };
 
   const toggleCartModal = () => {
-    console.log('Toggling cart modal, current state:', cartModalOpen);
     setCartModalOpen((v) => !v);
   };
 
-  // 모바일 장바구니 모달 ESC 닫기
+  // 모달 ESC 닫기
   useEffect(() => {
     if (!cartModalOpen) return;
     const onKey = (e: KeyboardEvent) => {
@@ -287,6 +283,17 @@ export default function Vendors() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
+  }, [cartModalOpen]);
+
+  // 모달 열릴 때 바디 스크롤 잠금
+  useEffect(() => {
+    if (cartModalOpen) {
+      const { overflow } = document.body.style;
+      document.body.style.overflow = 'hidden';
+      return () => {
+        document.body.style.overflow = overflow;
+      };
+    }
   }, [cartModalOpen]);
 
   return (
@@ -361,11 +368,9 @@ export default function Vendors() {
                     key={tag}
                     type="button"
                     onClick={() => {
-                      // 검색어 추가(중복 방지)
                       if (!searchQuery.includes(tag)) {
                         setSearchQuery((q) => (q ? `${q} ${tag}` : tag));
                       }
-                      // 카테고리도 매핑되면 반영
                       const mapped = chipToCategory[tag];
                       if (mapped) setSelectedCategory(mapped);
                     }}
@@ -490,18 +495,18 @@ export default function Vendors() {
         </div>
       </main>
 
-      {/* 모바일 하단 고정 장바구니 요약 */}
+      {/* 하단 고정 장바구니 요약 (모든 해상도에서 표시) */}
       {selectedVendors.length > 0 && (
-        <div className="xl:hidden fixed bottom-0 left-0 right-0 z-[100] bg-white border-t border-amber-200 shadow-2xl">
+        <div className="fixed bottom-0 left-0 right-0 z-[60] bg-white border-t border-amber-200 shadow-2xl">
           <div className="px-4 py-3">
             <button
               onClick={toggleCartModal}
               className="w-full bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 text-white font-medium py-3 px-4 rounded-lg transition-all duration-200 [font-family:Georgia,serif] flex items-center justify-between shadow-lg hover:shadow-xl transform hover:scale-[1.02]"
               aria-expanded={cartModalOpen}
-              aria-controls="mobile-cart-panel"
+              aria-controls="cart-dialog"
             >
               <div className="flex items-center gap-2">
-                <span className="bg-white text-amber-600 text-sm font-bold px-2 py-1 rounded-full animate-pulse">
+                <span className="bg-white text-amber-600 text-sm font-bold px-2 py-1 rounded-full">
                   {selectedVendors.length}
                 </span>
                 <span>선택한 업체 보기</span>
@@ -517,30 +522,29 @@ export default function Vendors() {
         </div>
       )}
 
-      {/* 모바일 장바구니 모달 */}
+      {/* 장바구니 모달 (모든 해상도) */}
       {cartModalOpen && (
-        <div className="xl:hidden fixed inset-0 z-[9999] flex items-end">
+        <div
+          className="fixed inset-0 z-[100] flex items-end md:items-center justify-center"
+          role="dialog"
+          aria-modal="true"
+          id="cart-dialog"
+        >
           {/* 배경 오버레이 */}
           <div
             className="absolute inset-0 bg-black/50 animate-fade-in"
             onClick={() => setCartModalOpen(false)}
             aria-hidden="true"
           />
-          {/* 모달 패널 */}
-          <div
-            id="mobile-cart-panel"
-            className="relative w-full bg-white rounded-t-2xl max-h-[80vh] overflow-hidden shadow-2xl animate-slide-up"
-            style={{
-              animation: 'slideUp 0.3s ease-out',
-            }}
-          >
-            {/* 드래그 핸들 */}
-            <div className="flex justify-center pt-3 pb-1">
+          {/* 모달 패널: 모바일 바텀시트 / 데스크톱 중앙 카드 */}
+          <div className="relative w-full md:max-w-xl md:mx-auto bg-white rounded-t-2xl md:rounded-2xl max-h-[80vh] md:max-h-[85vh] overflow-hidden shadow-2xl animate-slide-up md:animate-slide-up">
+            {/* 드래그 핸들 (모바일) */}
+            <div className="flex justify-center pt-3 pb-1 md:hidden">
               <div className="w-12 h-1 bg-gray-300 rounded-full"></div>
             </div>
 
             {/* 헤더 */}
-            <div className="px-4 py-2 border-b border-gray-100">
+            <div className="px-4 py-3 border-b border-gray-100">
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-semibold text-amber-900 [font-family:Georgia,serif]">
                   선택한 업체
@@ -555,8 +559,8 @@ export default function Vendors() {
               </div>
             </div>
 
-            {/* 장바구니 내용 */}
-            <div className="px-4 py-4 overflow-y-auto max-h-[60vh]">
+            {/* 내용 */}
+            <div className="px-4 py-4 overflow-y-auto max-h-[60vh] md:max-h-[70vh]">
               <CartCard
                 className="w-full"
                 selectedVendors={selectedVendors}
@@ -573,34 +577,17 @@ export default function Vendors() {
       )}
 
       {/* 애니메이션 스타일 */}
-      <style jsx>{`
+      <style>{`
         @keyframes slideUp {
-          from {
-            transform: translateY(100%);
-            opacity: 0;
-          }
-          to {
-            transform: translateY(0);
-            opacity: 1;
-          }
+          from { transform: translateY(100%); opacity: 0; }
+          to   { transform: translateY(0); opacity: 1; }
         }
-
         @keyframes fade-in {
-          from {
-            opacity: 0;
-          }
-          to {
-            opacity: 1;
-          }
+          from { opacity: 0; }
+          to   { opacity: 1; }
         }
-
-        .animate-slide-up {
-          animation: slideUp 0.3s ease-out;
-        }
-
-        .animate-fade-in {
-          animation: fade-in 0.3s ease-out;
-        }
+        .animate-slide-up { animation: slideUp 0.3s ease-out; }
+        .animate-fade-in { animation: fade-in 0.3s ease-out; }
       `}</style>
     </div>
   );

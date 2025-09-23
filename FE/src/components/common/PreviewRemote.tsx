@@ -1,75 +1,52 @@
 // components/common/PreviewRemote.tsx
 import React from 'react';
-import { X, Image as ImageIcon } from 'lucide-react';
+import { Monitor } from 'lucide-react';
 
-type Item = {
+interface Item {
   id: string;
   label: string;
   onClick: () => void;
-};
-
-type PreviewRemoteProps = {
+}
+interface PreviewRemoteProps {
   title?: string;
   items: Item[];
-  onClose?: () => void;
-};
+}
 
-const PreviewRemote: React.FC<PreviewRemoteProps> = ({ title = '테마 체험', items, onClose }) => {
+export default function PreviewRemote({
+  title = '프리뷰',
+  items,
+}: PreviewRemoteProps) {
   return (
-    <aside
-      className="
-        fixed right-6 bottom-10 z-[60]
-        hidden md:flex
-        flex-col gap-3
-        rounded-2xl border border-amber-900/10 bg-white/90
-        shadow-[0_10px_30px_rgba(0,0,0,0.12)]
-        backdrop-blur
-        p-4 w-[240px]
-      "
-      aria-label="테마 미리보기 리모컨"
-    >
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2 text-amber-900">
-          <ImageIcon className="w-5 h-5" />
-          <span className="font-semibold">{title}</span>
+    <>
+      {/* 데스크톱: 오른쪽 중앙 플로팅 */}
+      <div className="fixed right-4 top-1/2 hidden -translate-y-1/2 flex-col gap-2 rounded-2xl bg-white/90 p-3 shadow-lg ring-1 ring-black/5 md:flex">
+        <div className="mb-1 flex items-center gap-2 text-sm font-medium text-amber-900">
+          <Monitor className="h-4 w-4" />
+          {title}
         </div>
-        {onClose && (
+        {items.map((it) => (
           <button
-            aria-label="닫기"
-            className="p-1 rounded-md hover:bg-gray-100"
-            onClick={onClose}
+            key={it.id}
+            onClick={it.onClick}
+            className="rounded-lg border border-amber-700/20 px-3 py-1.5 text-sm text-amber-900 transition-colors hover:bg-amber-50"
           >
-            <X className="w-4 h-4" />
+            {it.label}
           </button>
-        )}
+        ))}
       </div>
 
-      <div className="h-px bg-amber-900/10" />
-
-      <ul className="space-y-2">
+      {/* 모바일: 하단 고정 바 */}
+      <div className="fixed inset-x-0 bottom-4 z-40 mx-auto flex max-w-[520px] items-center justify-center gap-2 rounded-2xl bg-white/95 p-2 shadow-lg ring-1 ring-black/5 md:hidden">
         {items.map((it) => (
-          <li key={it.id}>
-            <button
-              onClick={it.onClick}
-              className="
-                w-full text-left
-                rounded-lg border border-amber-900/10 px-3 py-2
-                hover:border-amber-500/40 hover:shadow
-                transition
-                text-sm text-amber-900
-              "
-            >
-              {it.label} 체험
-            </button>
-          </li>
+          <button
+            key={it.id}
+            onClick={it.onClick}
+            className="flex-1 rounded-xl border border-amber-700/20 px-3 py-2 text-sm text-amber-900 transition-colors hover:bg-amber-50"
+          >
+            {it.label}
+          </button>
         ))}
-      </ul>
-
-      <p className="text-[11px] text-amber-900/60 mt-1">
-        버튼을 누르면 예시 사진을 모달로 띄워드려요.
-      </p>
-    </aside>
+      </div>
+    </>
   );
-};
-
-export default PreviewRemote;
+}

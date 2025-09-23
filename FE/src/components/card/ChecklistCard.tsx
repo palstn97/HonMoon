@@ -26,6 +26,7 @@ interface ChecklistCardProps {
   isSelected?: boolean;
   className?: string;
   variant?: Variant; // 카드 무드 스킨
+  subItems?: string[];
 }
 
 const VARIANT_STYLE: Record<Variant, VariantStyle> = {

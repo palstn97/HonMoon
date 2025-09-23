@@ -207,15 +207,15 @@ const BudgetCategory = () => {
           setCategories([
             {
               id: 1,
-              icon: '💳',
-              title: '드럭스/정장',
+              icon: '👗',
+              title: '드레스/정장',
               used: 800000,
               total: 3000000,
               color: 'red'
             },
             {
               id: 2,
-              icon: '💰',
+              icon: '📸',
               title: '사진/영상',
               used: 1800000,
               total: 2500000,
@@ -345,22 +345,38 @@ const BudgetCategory = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-8">
-      <div className="max-w-4xl mx-auto">
-        <div className="bg-white rounded-lg p-6 shadow-sm">
-          <div className="flex justify-between items-center mb-6">
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900">예산 관리</h1>
-              <p className="text-gray-600">카테고리별 예산을 설정하고 관리하세요</p>
-            </div>
+    <div className="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden">
+      <div className="p-6">
+        <div className="flex justify-between items-center mb-6">
+          <div>
+            <h2 className="text-xl font-bold text-gray-900">예산 관리</h2>
+            <p className="text-gray-600">카테고리별 예산을 설정하고 관리하세요</p>
+          </div>
+          <button
+            onClick={openAddModal}
+            className="bg-yellow-500 text-white px-4 py-2 rounded-lg hover:bg-yellow-600 font-medium transition-colors"
+          >
+            카테고리 추가
+          </button>
+        </div>
+
+        {loading ? (
+          <div className="flex items-center justify-center py-12">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-yellow-500"></div>
+            <span className="ml-3 text-gray-600">로딩 중...</span>
+          </div>
+        ) : categories.length === 0 ? (
+          <div className="text-center py-12">
+            <div className="text-gray-400 text-lg mb-2">📊</div>
+            <p className="text-gray-500 mb-4">아직 등록된 카테고리가 없습니다.</p>
             <button
               onClick={openAddModal}
-              className="bg-yellow-500 text-white px-4 py-2 rounded-md hover:bg-yellow-600 font-medium"
+              className="text-yellow-600 hover:text-yellow-700 font-medium"
             >
-              카테고리 추가
+              첫 번째 카테고리 추가하기
             </button>
           </div>
-
+        ) : (
           <div className="space-y-4">
             {categories.map((category) => (
               <BudgetCategoryItem
@@ -376,7 +392,7 @@ const BudgetCategory = () => {
               />
             ))}
           </div>
-        </div>
+        )}
       </div>
 
       <Modal

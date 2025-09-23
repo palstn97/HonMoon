@@ -430,7 +430,7 @@ export default function Header({
             <nav>
               <ul className="flex flex-col gap-4">
                 {[
-                  { label: '홈', href: '/' },
+                  { label: '홈', href: '/home' },
                   { label: '예산관리', href: '/budget' },
                   { label: '업체관리', href: '/vendors' },
                   { label: '커플관리', href: '/couple' },

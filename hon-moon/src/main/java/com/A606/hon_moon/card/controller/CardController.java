@@ -15,6 +15,8 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.HttpClientErrorException;
 
@@ -32,7 +34,8 @@ public class CardController {
     @PostMapping("/link")
     @Operation(summary = "카드 연동")
     @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(oneOf = {Void.class})))
-    public APIResponse<?> linkCard(Long coupleId, @RequestBody CardReqeust cardReqeust) {
+    public APIResponse<?> linkCard(@AuthenticationPrincipal Authentication authentication, @RequestBody CardReqeust cardReqeust) {
+        Long coupleId = Long.parseLong(authentication.getName());
 
         cardService.linkCard(coupleId,cardReqeust);
 
@@ -40,7 +43,7 @@ public class CardController {
 
     }
 
-    @PostMapping("/recommend")
+    @GetMapping("/recommend")
     @Operation(summary = "카드 추천")
     @ApiResponse(responseCode = "200",
             content = @Content(
@@ -48,14 +51,14 @@ public class CardController {
                     array = @ArraySchema(schema = @Schema(implementation = Map.class))
             )
     )
-    public APIResponse<?> recommendCard(Long coupleId) {
-
+    public APIResponse<?> recommendCard(@AuthenticationPrincipal Authentication authentication) {
+        Long coupleId = Long.parseLong(authentication.getName());
         List<Map<String,Object>> cardList = cardService.recommendCard(coupleId);
 
         return APIResponse.ofSuccess(cardList);
     }
 
-    @PostMapping("/transactions")
+    @GetMapping("/transactions")
     @Operation(summary = "거래 내역")
     @ApiResponse(responseCode = "200",
             content = @Content(
@@ -63,8 +66,9 @@ public class CardController {
                     array = @ArraySchema(schema = @Schema(implementation = Map.class))
             )
     )
-    public APIResponse<?> transactions(Long coupleId) {
+    public APIResponse<?> transactions(@AuthenticationPrincipal Authentication authentication) {
 
+        Long coupleId = Long.parseLong(authentication.getName());
         List<Map<String,Object>> transactionList = cardService.recommendCard(coupleId);
 
         return APIResponse.ofSuccess(transactionList);

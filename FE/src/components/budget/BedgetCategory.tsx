@@ -28,7 +28,7 @@ const BudgetCategoryItem = ({ icon, title, used, total, percentage, color, onEdi
   const colorClasses = getColorClasses(color);
 
   return (
-    <div className={`${colorClasses.bg} rounded-lg p-4 mb-4`}>
+    <div className={`${colorClasses.bg} rounded-2xl p-4 mb-4`}>
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-3">
           <div className={`${colorClasses.icon} w-8 h-8 rounded-full flex items-center justify-center`}>

@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import SignupForm from '../components/auth/SignupForm';
-import SignupChecklist from '../components/auth/SignupChecklist';
+import LoginForm from '../components/auth/LoginForm';
 
 // 선택/체크리스트 데이터를 위한 타입
 type PrefPayload = {
@@ -35,6 +35,7 @@ export default function Signup() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const emailPrefill = params.get('email') ?? '';
+  const [openLogin, setOpenLogin] = useState(false);
 
   // 체크리스트나 이전 단계에서 넘어온 선택값
   const location = useLocation() as { state?: PrefPayload };
@@ -114,17 +115,13 @@ export default function Signup() {
               Sign Up for Free
             </h1>
             <p className="mt-3 text-white/80">
-              몇 가지 질문과 회원가입만으로 예산·규모·스타일에 맞춘 추천과
+              몇 가지 질문과 회원가입만으로 
+              <br />
+              예산·규모·스타일에 맞춘 추천과
               체크리스트를 시작해요.
             </p>
 
-            <button
-              type="button"
-              onClick={() => setOpenChecklist(true)}
-              className="mt-6 inline-flex items-center rounded-xl bg-amber-500/90 px-5 py-3 text-black font-semibold hover:bg-amber-400 transition-colors"
-            >
-              빠른 맞춤 설정 시작하기
-            </button>
+           
           </div>
 
           {/* 우측: 회원가입 폼 카드 */}
@@ -221,6 +218,7 @@ export default function Signup() {
               <div className="p-6 md:p-8">
                 <SignupForm
                   defaultEmail={emailPrefill}
+                  onLoginClick={() => setOpenLogin(true)}
                   onSuccess={async (userData) => {
                     if (!userData) return;
                     const userId =
@@ -273,11 +271,14 @@ export default function Signup() {
         </div>
       </section>
 
-      {/* 체크리스트 모달 */}
-      <SignupChecklist
-        isOpen={openChecklist}
-        onClose={() => setOpenChecklist(false)}
-        onComplete={handleChecklistComplete}
+      {/* 로그인 모달 */}
+      <LoginForm
+        isOpen={openLogin}
+        onClose={() => setOpenLogin(false)}
+        onLogin={(email, password) => {
+          console.log('로그인 시도:', { email, password });
+          setOpenLogin(false);
+        }}
       />
     </main>
   );

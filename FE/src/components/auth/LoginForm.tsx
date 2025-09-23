@@ -81,9 +81,9 @@ export default function LoginForm({
     <div
       role="dialog"
       aria-modal="true"
-      className={`fixed inset-0 z-[100] flex items-center justify-center p-4 transition-all duration-300 ${
+      className={`fixed inset-0 z-50 flex items-center justify-center p-4 transition-all duration-300 ${
         isOpen && !isClosing ? 'animate-in fade-in' : ''
-      }`}
+      } ${isClosing ? 'pointer-events-none' : ''}`}
     >
       {/* Backdrop */}
       <div

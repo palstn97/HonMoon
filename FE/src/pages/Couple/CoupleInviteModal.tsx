@@ -1,301 +1,160 @@
-import React, { useState, useEffect } from 'react';
+// CoupleInviteModal.tsx
+import React, { useEffect, useRef, useState } from 'react';
+import { Link as LinkIcon, Copy, Check, X, RefreshCw } from 'lucide-react';
 import { generateInviteCode } from '../../utils/generateInviteCode';
-import { Link } from 'lucide-react'
 
 interface CoupleInviteModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
-const CoupleInviteModal: React.FC<CoupleInviteModalProps> = ({
-  isOpen,
-  onClose,
-}) => {
+const CoupleInviteModal: React.FC<CoupleInviteModalProps> = ({ isOpen, onClose }) => {
   const [inviteCode, setInviteCode] = useState('');
   const [isCopied, setIsCopied] = useState(false);
+  const copyBtnRef = useRef<HTMLButtonElement>(null);
 
-  // 클립보드에 코드 복사
+  // open → generate + focus + lock scroll
+  useEffect(() => {
+    if (!isOpen) return;
+    setInviteCode(generateInviteCode());
+    setIsCopied(false);
+    setTimeout(() => copyBtnRef.current?.focus(), 0);
+
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = prev; };
+  }, [isOpen]);
+
+  // ESC close
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
+
+  const regenerate = () => {
+    setInviteCode(generateInviteCode());
+    setIsCopied(false);
+    setTimeout(() => copyBtnRef.current?.focus(), 0);
+  };
+
   const copyToClipboard = async () => {
     try {
       await navigator.clipboard.writeText(inviteCode);
       setIsCopied(true);
-      setTimeout(() => setIsCopied(false), 2000);
-    } catch (error) {
-      console.error('클립보드 복사 실패:', error);
-      // fallback: 구형 브라우저 지원
-      const textArea = document.createElement('textarea');
-      textArea.value = inviteCode;
-      document.body.appendChild(textArea);
-      textArea.select();
+      setTimeout(() => setIsCopied(false), 1200);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = inviteCode;
+      document.body.appendChild(ta);
+      ta.select();
       try {
         document.execCommand('copy');
         setIsCopied(true);
-        setTimeout(() => setIsCopied(false), 2000);
-      } catch (fallbackError) {
-        console.error('fallback 복사도 실패:', fallbackError);
+        setTimeout(() => setIsCopied(false), 1200);
+      } finally {
+        document.body.removeChild(ta);
       }
-      document.body.removeChild(textArea);
     }
   };
-
-  // 모달이 열릴 때마다 즉시 새 코드 생성
-  useEffect(() => {
-    if (isOpen) {
-      // 유틸 함수를 사용하여 즉시 랜덤 코드 생성
-      const newCode = generateInviteCode();
-      setInviteCode(newCode);
-      setIsCopied(false);
-    }
-  }, [isOpen]);
 
   if (!isOpen) return null;
 
   return (
-    <div style={{
-      position: 'fixed',
-      top: 0,
-      left: 0,
-      right: 0,
-      bottom: 0,
-      zIndex: 50,
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center'
-    }}>
-      {/* 배경 오버레이 */}
-      <div 
-        style={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          backgroundColor: 'rgba(0, 0, 0, 0.5)'
-        }}
+    <div
+      className="fixed inset-0 z-[1000] flex items-center justify-center font-sans"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="invite-modal-title"
+      aria-describedby="invite-modal-desc"
+    >
+      {/* Overlay */}
+      <div
+        className="absolute inset-0 bg-black/50 animate-fade-in"
         onClick={onClose}
+        aria-hidden="true"
       />
-      
-      {/* 모달 컨텐츠 */}
-      <div style={{
-        position: 'relative',
-        backgroundColor: 'white',
-        borderRadius: '20px',
-        padding: '32px',
-        width: '100%',
-        maxWidth: '400px',
-        margin: '0 16px',
-        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)'
-      }}>
-        {/* 헤더 */}
-        <div style={{
-          textAlign: 'center',
-          marginBottom: '32px'
-        }}>
-          <h2 style={{
-            fontSize: '20px',
-            fontWeight: '700',
-            color: '#111827',
-            margin: 0
-          }}>파트너 초대</h2>
-        </div>
 
-        {/* 링크 아이콘 */}
-        <div style={{
-          display: 'flex',
-          justifyContent: 'center',
-          marginBottom: '32px'
-        }}>
-          <div style={{
-            width: '40px',
-            height: '40px',
-            backgroundColor: '#3b82f6', /* --color-couple */
-            borderRadius: '50%',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center'
-          }}>
-            <Link size={20} color="white" strokeWidth={2.5} />
-          </div>
-        </div>
+      {/* Panel */}
+      <div className="relative mx-4 w-full max-w-md rounded-2xl border border-slate-200 bg-white/95 backdrop-blur-sm shadow-xl animate-pop">
+        {/* Close */}
+        <button
+          onClick={onClose}
+          className="absolute right-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-slate-300"
+          aria-label="모달 닫기"
+        >
+          <X className="h-5 w-5" />
+        </button>
 
-        {/* 제목과 설명 */}
-        <div style={{ textAlign: 'center', marginBottom: '32px' }}>
-          <h3 style={{
-            fontSize: '20px',
-            fontWeight: '700',
-            color: '#111827',
-            marginBottom: '8px',
-            margin: '0 0 8px 0'
-          }}>
-            초대 코드 생성 완료
-          </h3>
-          <p style={{
-            fontSize: '16px',
-            color: '#6b7280',
-            margin: 0
-          }}>
-            아래 코드를 파트너에게 보내주세요
-          </p>
-        </div>
-
-        {/* 초대 코드 필드 */}
-        <div style={{ marginBottom: '32px' }}>
-          <label style={{
-            display: 'block',
-            fontSize: '16px',
-            fontWeight: '600',
-            color: '#374151',
-            marginBottom: '12px'
-          }}>
-            초대 코드
-          </label>
-          <div style={{
-            width: '100%',
-            padding: '16px',
-            border: '2px solid #e5e7eb',
-            borderRadius: '12px',
-            backgroundColor: '#f9fafb',
-            fontSize: '24px',
-            fontWeight: '700',
-            color: '#111827',
-            textAlign: 'center',
-            letterSpacing: '3px',
-            fontFamily: 'monospace',
-            minHeight: '60px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            boxSizing: 'border-box',
-            wordBreak: 'break-all'
-          }}>
-            {inviteCode}
-          </div>
-        </div>
-
-        {/* 버튼들 */}
-        <div style={{
-          display: 'flex',
-          gap: '12px',
-          marginBottom: '24px'
-        }}>
-          {/* 복사하기 버튼 */}
-          <button
-            onClick={copyToClipboard}
-            disabled={!inviteCode}
-            style={{
-              flex: 1,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '8px',
-              padding: '14px 20px',
-              border: '2px solid #d1d5db',
-              borderRadius: '12px',
-              backgroundColor: 'white',
-              cursor: !inviteCode ? 'not-allowed' : 'pointer',
-              opacity: !inviteCode ? 0.5 : 1,
-              transition: 'all 0.2s',
-              fontSize: '16px',
-              fontWeight: '600',
-              color: '#374151',
-              boxSizing: 'border-box'
-            }}
-            onMouseEnter={(e) => {
-              if (inviteCode) {
-                e.currentTarget.style.backgroundColor = '#f9fafb';
-                e.currentTarget.style.borderColor = '#9ca3af';
-              }
-            }}
-            onMouseLeave={(e) => {
-              if (inviteCode) {
-                e.currentTarget.style.backgroundColor = 'white';
-                e.currentTarget.style.borderColor = '#d1d5db';
-              }
-            }}
-          >
-            <svg style={{ width: '20px', height: '20px' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-            </svg>
-            {isCopied ? '복사됨!' : '복사하기'}
-          </button>
-
-          {/* 닫기 버튼 */}
-          <button
-            onClick={onClose}
-            style={{
-              flex: 1,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '8px',
-              padding: '14px 20px',
-              border: '2px solid #d1d5db',
-              borderRadius: '12px',
-              backgroundColor: 'white',
-              cursor: 'pointer',
-              transition: 'all 0.2s',
-              fontSize: '16px',
-              fontWeight: '600',
-              color: '#374151',
-              boxSizing: 'border-box'
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = '#f9fafb';
-              e.currentTarget.style.borderColor = '#9ca3af';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = 'white';
-              e.currentTarget.style.borderColor = '#d1d5db';
-            }}
-          >
-            <svg style={{ width: '20px', height: '20px' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
-            닫기
-          </button>
-        </div>
-
-        {/* 안내 메시지 */}
-        <div style={{
-          backgroundColor: '#dbeafe',
-          border: '1px solid #93c5fd',
-          borderRadius: '12px',
-          padding: '16px'
-        }}>
-          <div style={{
-            display: 'flex',
-            alignItems: 'flex-start',
-            gap: '12px'
-          }}>
-            <div style={{
-              flexShrink: 0,
-              width: '24px',
-              height: '24px',
-              backgroundColor: '#3b82f6',
-              borderRadius: '50%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center'
-            }}>
-              <span style={{
-                color: 'white',
-                fontSize: '14px',
-                fontWeight: 'bold'
-              }}>!</span>
+        <div className="px-6 py-7">
+          {/* Header */}
+          <div className="mb-6 flex flex-col items-center text-center">
+            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-slate-900 text-white">
+              <LinkIcon className="h-5 w-5" />
             </div>
-            <div style={{ fontSize: '12px', color: '#1e40af' }}>
-              <p style={{
-                fontWeight: '600',
-                marginBottom: '4px',
-                margin: '0 0 4px 0'
-              }}>사용법</p>
-              <p style={{ margin: 0, lineHeight: '1.5' }}>
-                파트너에게 초대 코드를 전달하고 코드를 입력하면 연동이 됩니다. 코드는 한 번만 사용 가능합니다.
-              </p>
+            <h2 id="invite-modal-title" className="text-lg font-semibold text-slate-900">
+              파트너 초대
+            </h2>
+            <p id="invite-modal-desc" className="mt-1 text-sm text-slate-500">
+              아래 코드를 파트너에게 전달하세요.
+            </p>
+          </div>
+
+          {/* Code */}
+          <label className="mb-2 block text-xs font-medium text-slate-700">초대 코드</label>
+          <div className="relative mb-5">
+            <div className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-4 text-center">
+              <div className="font-mono text-2xl md:text-3xl font-semibold tracking-[0.18em] text-slate-900 break-all">
+                {inviteCode}
+              </div>
             </div>
+            <button
+              ref={copyBtnRef}
+              onClick={copyToClipboard}
+              className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-sm hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-300"
+              aria-label="코드 복사"
+            >
+              {isCopied ? <Check className="h-4 w-4 text-rose-500" /> : <Copy className="h-4 w-4" />}
+              {isCopied ? '복사됨' : '복사'}
+            </button>
+          </div>
+
+          {/* Actions */}
+          <div className="mb-6 flex gap-3">
+            <button
+              onClick={regenerate}
+              className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-medium text-slate-800 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-300"
+            >
+              <RefreshCw className="h-4 w-4" />
+              코드 재생성
+            </button>
+            <button
+              onClick={onClose}
+              className="flex-1 inline-flex items-center justify-center rounded-xl bg-slate-900 px-4 py-3 text-sm font-medium text-white hover:bg-black focus:outline-none focus:ring-2 focus:ring-slate-300"
+            >
+              닫기
+            </button>
+          </div>
+
+          {/* Tip */}
+          <div className="rounded-xl border border-slate-200 bg-rose-50/60 px-4 py-3 text-[13px] text-slate-800">
+            <p className="mb-1 font-medium">안내</p>
+            <p className="leading-relaxed">
+              상대가 이 코드를 입력하면 연동됩니다. 코드는 한 번만 사용할 수 있어요.
+            </p>
           </div>
         </div>
       </div>
+
+      {/* animations (필요하면 전역 CSS로 이동 가능) */}
+      <style>{`
+        @keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+        @keyframes pop { from { transform: translateY(6px) scale(.98); opacity: 0 }
+                         to   { transform: translateY(0)   scale(1);   opacity: 1 } }
+        .animate-fade-in { animation: fadeIn .2s ease-out; }
+        .animate-pop     { animation: pop .22s ease-out; }
+      `}</style>
     </div>
   );
 };

@@ -1,7 +1,8 @@
 // components/auth/LoginForm.tsx
-import { useEffect, useState } from 'react';
-import { X, Eye, EyeOff } from 'lucide-react';
+import { useEffect, useState, useRef } from 'react';
+import { Eye, EyeOff, LogIn } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import BaseModal from '../common/BaseModal';
 
 export interface LoginFormProps {
   isOpen: boolean;
@@ -23,41 +24,20 @@ export default function LoginForm({
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
-  const [isClosing, setIsClosing] = useState(false);   // ✅ 누락 복구
-  const [isShown, setIsShown] = useState(false);       // 첫 등장 애니메이션 트리거
+  const emailRef = useRef<HTMLInputElement>(null);
 
-  // ESC 닫기 (isOpen일 때만 바인딩)
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') handleClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [isOpen]);
-
-  // open될 때: 닫힘상태 해제 → 다음 프레임에 show 추가 (첫 렌더 애니메이션)
+  // Focus first input when modal opens
   useEffect(() => {
     if (isOpen) {
-      setIsClosing(false);
-      setIsShown(false);
-      const id = requestAnimationFrame(() => setIsShown(true));
-      return () => cancelAnimationFrame(id);
-    } else {
-      setIsShown(false);
+      setTimeout(() => emailRef.current?.focus(), 100);
     }
   }, [isOpen]);
 
-  const HANDLE_ANIM_MS = 200; // index.css의 --modal-duration과 맞추기
   const handleClose = () => {
-    setIsClosing(true);   // show 제거 → fade-out
-    setIsShown(false);
-    setTimeout(() => {
-      setEmail('');
-      setPassword('');
-      setErrors({});
-      onClose();          // 언마운트
-    }, HANDLE_ANIM_MS);
+    setEmail('');
+    setPassword('');
+    setErrors({});
+    onClose();
   };
 
   const validate = () => {
@@ -76,122 +56,112 @@ export default function LoginForm({
     onLogin(email, password);
   };
 
-  // 닫힘 애니메이션 중엔 DOM 유지, 평소엔 언마운트
-  if (!isOpen && !isClosing) return null;
-
-  const rootOpenClass = isShown && !isClosing ? 'show' : '';
-
   return (
-    <div role="dialog" aria-modal="true" className={`modal-root ${rootOpenClass}`}>
-      {/* Backdrop */}
-      <div className="modal-backdrop" onClick={handleClose} aria-hidden="true" />
+    <BaseModal isOpen={isOpen} onClose={handleClose} titleId="login-title" descId="login-desc">
+      {/* Header */}
+      <div className="mb-6 flex flex-col items-center text-center">
+        <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-slate-900 text-white">
+          <LogIn className="h-5 w-5" />
+        </div>
+        <h2 id="login-title" className="text-lg font-semibold text-slate-900">
+          로그인
+        </h2>
+        <p id="login-desc" className="mt-1 text-sm text-slate-500">
+          혼문에 오신 것을 환영합니다
+        </p>
+      </div>
 
-      {/* Card */}
-      <div className="modal-card w-full max-w-md rounded-2xl bg-white shadow-2xl p-8 text-gray-900">
-        {/* 닫기 */}
-        <button
-          onClick={handleClose}
-          aria-label="닫기"
-          className="absolute top-3 right-3 rounded-full p-1 hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-amber-700/40"
-        >
-          <X size={20} />
-        </button>
+      {/* Logo */}
+      <div className="mb-6 flex items-center justify-center">
+        <img src={logoSrc} alt={logoAlt} className="h-12 w-auto" draggable={false} />
+      </div>
 
-        {/* 로고 */}
-        <div className="mb-6">
-          <div className="flex items-center justify-center select-none">
-            <img src={logoSrc} alt={logoAlt} className="h-12 w-auto" draggable={false} />
-          </div>
+      {/* Form */}
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {/* Email */}
+        <div>
+          <label htmlFor="login-email" className="block text-sm font-medium text-slate-700 mb-2">
+            이메일
+          </label>
+          <input
+            ref={emailRef}
+            id="login-email"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className={`w-full px-4 py-3 border rounded-xl bg-white text-slate-900 placeholder-slate-400
+                       focus:outline-none focus:ring-2 focus:ring-slate-300 focus:border-slate-300 transition-all ${
+                         errors.email ? 'border-red-300' : 'border-slate-200'
+                       }`}
+            placeholder="이메일을 입력하세요"
+            autoComplete="email"
+          />
+          {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email}</p>}
         </div>
 
-        {/* 타이틀 */}
-        <div className="mb-6 text-center">
-          <h2 className="text-xl font-semibold text-gray-900">로그인</h2>
-          <p className="text-gray-600 text-sm mt-1">혼문에 오신 것을 환영합니다</p>
-        </div>
-
-        {/* 폼 */}
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {/* 이메일 */}
-          <div>
-            <label htmlFor="login-email" className="block text-sm font-medium text-gray-700 mb-1">
-              이메일
-            </label>
+        {/* Password */}
+        <div>
+          <label htmlFor="login-password" className="block text-sm font-medium text-slate-700 mb-2">
+            비밀번호
+          </label>
+          <div className="relative">
             <input
-              id="login-email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className={`w-full px-4 py-3 border rounded-xl bg-white text-gray-900 placeholder-gray-400 caret-amber-600
-                          focus:outline-none focus:ring-2 focus:ring-amber-600 focus:border-amber-600 transition-all ${
-                            errors.email ? 'border-red-500' : 'border-gray-300'
-                          }`}
-              placeholder="이메일을 입력하세요"
-              autoComplete="email"
+              id="login-password"
+              type={showPassword ? 'text' : 'password'}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className={`w-full px-4 py-3 pr-12 border rounded-xl bg-white text-slate-900 placeholder-slate-400
+                         focus:outline-none focus:ring-2 focus:ring-slate-300 focus:border-slate-300 transition-all ${
+                           errors.password ? 'border-red-300' : 'border-slate-200'
+                         }`}
+              placeholder="비밀번호를 입력하세요"
+              autoComplete="current-password"
             />
-            {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email}</p>}
-          </div>
-
-          {/* 비밀번호 */}
-          <div>
-            <label htmlFor="login-password" className="block text-sm font-medium text-gray-700 mb-1">
-              비밀번호
-            </label>
-            <div className="relative">
-              <input
-                id="login-password"
-                type={showPassword ? 'text' : 'password'}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className={`w-full px-4 py-3 pr-12 border rounded-xl bg-white text-gray-900 placeholder-gray-400 caret-amber-600
-                            focus:outline-none focus:ring-2 focus:ring-amber-600 focus:border-amber-600 transition-all ${
-                              errors.password ? 'border-red-500' : 'border-gray-300'
-                            }`}
-                placeholder="비밀번호를 입력하세요"
-                autoComplete="current-password"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((v) => !v)}
-                className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
-                aria-label={showPassword ? '비밀번호 숨기기' : '비밀번호 표시'}
-              >
-                {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-              </button>
-            </div>
-            {errors.password && <p className="text-red-500 text-sm mt-1">{errors.password}</p>}
-          </div>
-
-          {/* 옵션/링크 */}
-          <div className="flex items-center justify-between">
-            <label className="flex items-center">
-              <input type="checkbox" className="mr-2" />
-              <span className="text-sm text-gray-600">로그인 상태 유지</span>
-            </label>
-            <button type="button" className="text-sm text-amber-600 hover:opacity-80 transition-opacity">
-              비밀번호 찾기
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600"
+              aria-label={showPassword ? '비밀번호 숨기기' : '비밀번호 표시'}
+            >
+              {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
             </button>
           </div>
-
-          {/* 제출 */}
-          <button
-            type="submit"
-            className="w-full py-3 px-4 bg-amber-600 text-white rounded-xl font-medium hover:bg-amber-700 transition-all shadow-sm hover:shadow-md"
-          >
-            로그인
-          </button>
-        </form>
-
-        {/* 회원가입 유도 */}
-        <div className="mt-6 text-center">
-          <p className="text-gray-600">
-            계정이 없으신가요?{' '}
-            <Link to="/signup" onClick={handleClose} className="text-amber-600 hover:opacity-80 font-medium transition-opacity inline-block">
-              회원가입
-            </Link>
-          </p>
+          {errors.password && <p className="text-red-500 text-sm mt-1">{errors.password}</p>}
         </div>
+
+        {/* Options */}
+        <div className="flex items-center justify-between py-2">
+          <label className="flex items-center">
+            <input type="checkbox" className="mr-2 rounded border-slate-300" />
+            <span className="text-sm text-slate-600">로그인 상태 유지</span>
+          </label>
+          <button type="button" className="text-sm text-slate-600 hover:text-slate-800 transition-colors">
+            비밀번호 찾기
+          </button>
+        </div>
+
+        {/* Submit */}
+        <button
+          type="submit"
+          className="w-full py-3 px-4 bg-slate-900 text-white rounded-xl font-medium hover:bg-black transition-all shadow-sm hover:shadow-md focus:outline-none focus:ring-2 focus:ring-slate-300"
+        >
+          로그인
+        </button>
+      </form>
+
+      {/* Signup Link */}
+      <div className="mt-6 text-center">
+        <p className="text-slate-600">
+          계정이 없으신가요?{' '}
+          <Link
+            to="/signup"
+            onClick={handleClose}
+            className="text-slate-900 hover:text-slate-700 font-medium transition-colors inline-block"
+          >
+            회원가입
+          </Link>
+        </p>
       </div>
-    </div>
+    </BaseModal>
   );
 }

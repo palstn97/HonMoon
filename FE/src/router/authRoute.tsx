@@ -2,6 +2,7 @@
 
 import Landing from '../pages/Landing';
 import Signup from '../pages/Signup';
+import Login from '../pages/Login';
 
 // 인증 관련 라우트: MainLayout 안 쓰고 독립적으로 표시
 const authRoutes = {
@@ -9,6 +10,7 @@ const authRoutes = {
   children: [
     { path: '/', element: <Landing /> },
     { path: '/signup', element: <Signup /> },
+    { path: '/login', element: <Login /> },
   ],
 };
 

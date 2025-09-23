@@ -548,9 +548,17 @@ type Step =
       }>;
     };
 
+// bright_day | dark_night | outdoor_wedding  →  bright | dark | outdoor
+const idToVariant = (id: string): 'bright' | 'dark' | 'outdoor' => {
+  if (id === 'dark_night') return 'dark';
+  if (id === 'outdoor_wedding') return 'outdoor';
+  return 'bright';
+};
+
 const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
   const navigate = useNavigate();
   const { login } = useAuth();
+
   // 진행 스텝
   const [currentStep, setCurrentStep] = useState(0);
 
@@ -861,8 +869,8 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
                       return (
                         <div
                           key={option.id}
-                          onClick={() => handleOptionSelect(option.id)}
-                          className={`cursor-pointer transition-all duration-300 ${
+                          // 클릭은 카드 내부 onSelect에서 처리 → 여기선 연출만
+                          className={`transition-all duration-300 ${
                             isSelected
                               ? 'scale-105 opacity-100'
                               : 'scale-100 opacity-90'
@@ -871,7 +879,10 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
                           <ChecklistCard
                             title={option.title}
                             description={option.description ?? ''}
-                            icon={option.icon}
+                            media={option.icon} // icon → media
+                            variant={idToVariant(option.id)} // 테마별 스킨
+                            isSelected={isSelected} // 선택 상태
+                            onSelect={() => handleOptionSelect(option.id)} // 토글
                           />
                         </div>
                       );

@@ -1,9 +1,9 @@
 import React from 'react';
-import { useAuth } from '../contexts/AuthContext';
+import { useUserStore } from '../store/useUserStore';
 import JourneySimple from '../components/card/JourneySimple';
 
 export default function Home() {
-  const { isLoggedIn, user } = useAuth();
+  const { isLoggedIn, user } = useUserStore();
 
   // 샘플 여정 데이터 (이미지와 동일하게)
   const journeyData = [
@@ -174,7 +174,7 @@ export default function Home() {
                 margin: '0 0 8px 0',
               }}
             >
-              안녕하세요, 데모 사용자님! 👋
+              안녕하세요, {user.name}님! 👋
             </h1>
             <p
               style={{

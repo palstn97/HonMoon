@@ -73,8 +73,8 @@ public class CoupleController {
 //        long userId = userDetails.getId();
         Map<String, String> map = inviteService.acceptInvite(inviteCode, userRequestDto.getEmail());// 커플 연동 처리
 
-        // Access Token을 응답 헤더에 추가
-        response.addHeader(JwtUtil.AUTHORIZATION_HEADER, JwtUtil.BEARER_PREFIX + JwtUtil.BEARER_PREFIX+map.get("accessToken"));
+        // Access Token을 응답 헤더에 추가 (Bearer 접두사는 한 번만 붙임)
+        response.addHeader(JwtUtil.AUTHORIZATION_HEADER, JwtUtil.BEARER_PREFIX + map.get("accessToken"));
         // Refresh Token을 HTTP-only 쿠키에 추가
         ResponseCookie refreshTokenCookie = ResponseCookie.from(JwtUtil.REFRESH_TOKEN_HEADER, map.get("refreshToken"))
                 .httpOnly(true)

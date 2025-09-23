@@ -1,12 +1,13 @@
 package com.A606.hon_moon.shop.controller;
 
+import com.A606.hon_moon.global.auth.CustomUserDetails;
+import com.A606.hon_moon.shop.dto.CartResponseDto;
 import com.A606.hon_moon.shop.dto.VendorResponseDto;
 import com.A606.hon_moon.shop.service.ShopService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -20,5 +21,19 @@ public class ShopController {
     @GetMapping
     public ResponseEntity<List<VendorResponseDto>> getVendors() {
         return ResponseEntity.ok(shopService.getVendors());
+    }
+
+    @PostMapping("/{vendorId}/shortlist")
+    public ResponseEntity<List<CartResponseDto>> addShortlist(@PathVariable("vendorId") Long vendorId,
+                                                              @AuthenticationPrincipal CustomUserDetails userDetails) {
+        List<CartResponseDto> updatedCart = shopService.addShortlist(userDetails.getCoupleId(), vendorId);
+        return ResponseEntity.ok(updatedCart);
+    }
+
+    @DeleteMapping("/{vendorId}/shortlist")
+    public ResponseEntity<List<CartResponseDto>> removeShortlist(@PathVariable("vendorId") Long vendorId,
+                                                                 @AuthenticationPrincipal CustomUserDetails userDetails) {
+        List<CartResponseDto> updatedCart = shopService.removeShortlist(userDetails.getCoupleId(), vendorId);
+        return ResponseEntity.ok(updatedCart);
     }
 }

@@ -1,7 +1,15 @@
 package com.A606.hon_moon.shop.service;
 
+import com.A606.hon_moon.global.common.enums.ErrorCode;
+import com.A606.hon_moon.global.common.exception.EntityNotFoundException;
+import com.A606.hon_moon.shop.dto.CartResponseDto;
 import com.A606.hon_moon.shop.dto.VendorResponseDto;
+import com.A606.hon_moon.cart.entity.Cart;
+import com.A606.hon_moon.shop.entity.Shop;
+import com.A606.hon_moon.cart.repository.CartRepository;
 import com.A606.hon_moon.shop.repository.ShopRepository;
+import com.A606.hon_moon.user.entity.Couple;
+import com.A606.hon_moon.user.repository.CoupleRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,10 +23,47 @@ import java.util.stream.Collectors;
 public class ShopService {
 
     private final ShopRepository shopRepository;
+    private final CartRepository cartRepository;
+    private final CoupleRepository coupleRepository;
 
     public List<VendorResponseDto> getVendors() {
         return shopRepository.findAll().stream()
                 .map(VendorResponseDto::from)
+                .collect(Collectors.toList());
+    }
+
+    @Transactional
+    public List<CartResponseDto> addShortlist(Long coupleId, Long vendorId) {
+        if (cartRepository.existsByCoupleIdAndShopId(coupleId, vendorId)) {
+            throw new IllegalArgumentException("이미 추가된 업체입니다.");
+        }
+
+        Couple couple = coupleRepository.findById(coupleId)
+                .orElseThrow(() -> new EntityNotFoundException(ErrorCode.COUPLE_NOT_FOUND));
+        Shop shop = shopRepository.findById(vendorId)
+                .orElseThrow(() -> new EntityNotFoundException(ErrorCode.SHOP_NOT_FOUND));
+
+        Cart cart = Cart.builder()
+                .couple(couple)
+                .shop(shop)
+                .build();
+
+        cartRepository.save(cart);
+
+        return cartRepository.findAllByCoupleId(coupleId).stream()
+                .map(CartResponseDto::from)
+                .collect(Collectors.toList());
+    }
+
+    @Transactional
+    public List<CartResponseDto> removeShortlist(Long coupleId, Long vendorId) {
+        Cart cart = cartRepository.findByCoupleIdAndShopId(coupleId, vendorId)
+                .orElseThrow(() -> new IllegalArgumentException("선택 목록에 없는 업체입니다."));
+
+        cartRepository.delete(cart);
+
+        return cartRepository.findAllByCoupleId(coupleId).stream()
+                .map(CartResponseDto::from)
                 .collect(Collectors.toList());
     }
 }

@@ -1,4 +1,5 @@
-import { useState } from 'react';
+// src/layouts/MainLayout.tsx
+import { useEffect, useState } from 'react';
 import { useLocation, Outlet } from 'react-router-dom';
 import Header from '../components/common/Header';
 import Footer from '../components/common/Footer';
@@ -6,20 +7,55 @@ import { useAuth } from '../contexts/AuthContext';
 import LoginForm from '../components/auth/LoginForm';
 import SignupForm from '../components/auth/SignupForm';
 import WeddingChecklistCard from '../components/wedding/WeddingChecklistCard';
-
+import AnimatedModal from '../components/common/AnimatedModal';
 export default function MainLayout() {
   const location = useLocation();
   const { isLoggedIn, user, login, logout } = useAuth();
-
   const [theme, setTheme] = useState<'bright' | 'dark' | 'outdoor'>('bright');
   const [showLoginForm, setShowLoginForm] = useState(false);
   const [showSignupForm, setShowSignupForm] = useState(false);
   const [showChecklistCard, setShowChecklistCard] = useState(false);
 
-  // 특정 경로(Landing,Cheklist)에서 Header/Footer 숨김
+  // 특정 경로(Landing, Checklist)에서 Header/Footer 숨김
   const isLandingPage = location.pathname === '/';
   const isChecklistPage = location.pathname === '/checklist';
   const hideLayout = isLandingPage || isChecklistPage;
+
+  // Footer를 맨 아래 도달했을 때만 노출
+  const [showFooter, setShowFooter] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      // 페이지 전체 높이와 현재 스크롤 위치 계산
+      const windowHeight = window.innerHeight;
+      const documentHeight = Math.max(
+        document.body.scrollHeight,
+        document.body.offsetHeight,
+        document.documentElement.clientHeight,
+        document.documentElement.scrollHeight,
+        document.documentElement.offsetHeight,
+      );
+      const scrollTop =
+        window.pageYOffset || document.documentElement.scrollTop;
+
+      // 하단에 도달했는지 확인 (약간의 여유값 추가)
+      const isAtBottom = scrollTop + windowHeight >= documentHeight - 10;
+      setShowFooter(isAtBottom);
+    };
+
+    // 초기 계산
+    handleScroll();
+
+    // 스크롤 이벤트 리스너 등록
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
+
+    // 컴포넌트 언마운트 시 이벤트 리스너 제거
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+    };
+  }, [location.pathname]); // 라우트 변경 시에도 재계산
 
   const handleLogin = async (email: string, password: string) => {
     try {
@@ -35,14 +71,15 @@ export default function MainLayout() {
   const handleSignupClick = () => setShowChecklistCard(true);
 
   const handleChecklistComplete = (selectedItems: string[]) => {
+    // 체크리스트 완료 후 회원가입 진행
     console.log('Selected items:', selectedItems);
     setShowChecklistCard(false);
     setShowSignupForm(true);
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-white">
-      {/* ✅ /, /checklist에서는 Header/Footer 숨김 */}
+    <div className="min-h-screen flex flex-col">
+      {/* Header - Landing과 Checklist 페이지에서는 숨김 */}
       {!hideLayout && (
         <Header
           isLoggedIn={isLoggedIn}
@@ -53,24 +90,35 @@ export default function MainLayout() {
           onLoginClick={handleLoginClick}
           onSignupClick={handleSignupClick}
           onLogout={handleLogout}
+          // transparent 속성을 명시적으로 전달하지 않으면 Header 내부에서 자동 판단
         />
       )}
 
-      {/* ✅ Header fixed 대응 padding-top */}
-      <main className={`flex-1 ${!hideLayout ? 'pt-24' : ''}`}>
-        <Outlet />
+      {/* Main Content */}
+      <main className="flex-1 relative">
+        {/* Header가 fixed이므로 컨텐츠에 상단 패딩 추가 (Header 높이만큼) */}
+        <div className={!hideLayout ? 'pt-24' : ''}>
+          <Outlet />
+        </div>
       </main>
 
-      {!hideLayout && <Footer />}
+      {/* Footer: 하단에 도달했을 때만 표시 */}
+      {!hideLayout && showFooter && <Footer />}
 
       {showLoginForm && (
-        <LoginForm
-          isOpen={showLoginForm}
+        <AnimatedModal
+          open={showLoginForm}
           onClose={() => setShowLoginForm(false)}
-          onLogin={handleLogin}
-        />
+          size="md"
+        >
+          <LoginForm
+            isOpen={true} // 내부 로직이 isOpen을 요구한다면 true로 고정
+            onClose={() => setShowLoginForm(false)}
+            onLogin={handleLogin}
+          />
+        </AnimatedModal>
       )}
-
+      {/* 체크리스트 카드 → 회원가입 모달 순서 */}
       {showChecklistCard && (
         <WeddingChecklistCard
           onComplete={handleChecklistComplete}

@@ -1,66 +1,42 @@
-// BackButton.tsx
+// components/common/BackButton.tsx
 import React from 'react';
+import clsx from 'clsx';
 
 interface BackButtonProps {
   onClick: () => void;
   disabled?: boolean;
-  children: React.ReactNode;
-  fullWidth?: boolean; // 긴 버튼인지 여부
+  children?: React.ReactNode;
+  size?: 'sm' | 'md' | 'lg' | 'xl';
+  className?: string;
 }
 
+const sizeClasses = {
+  sm: 'h-10 px-4 text-sm',
+  md: 'h-12 px-5 text-base',
+  lg: 'h-14 px-6 text-lg',
+  xl: 'h-16 px-8 text-xl',
+};
 
-const BackButton: React.FC<BackButtonProps> = ({
+export const BackButton: React.FC<BackButtonProps> = ({
   onClick,
   disabled = false,
-
-  fullWidth = false,
-
   children = '이전',
+  size = 'lg',
+  className,
 }) => {
   return (
     <button
       onClick={onClick}
       disabled={disabled}
-      style={{
-        position: fullWidth ? 'relative' : 'static',
-        zIndex: 1,
-        width: fullWidth ? '100%' : '48px',
-        maxWidth: fullWidth ? '400px' : '48px',
-        height: fullWidth ? 'auto' : '48px',
-        padding: fullWidth ? '1.2rem 2rem' : '0',
-        borderRadius: '12px',
-        background: disabled
-          ? 'rgba(156, 163, 175, 0.5)'
-          : 'linear-gradient(135deg, rgba(218, 165, 32, 0.9) 0%, rgba(184, 134, 11, 0.9) 100%)',
-        color: 'white',
-        border: disabled
-          ? '1px solid rgba(156, 163, 175, 0.3)'
-          : '1px solid rgba(218, 165, 32, 0.3)',
-        fontSize: fullWidth ? '1.1rem' : '20px',
-        fontWeight: fullWidth ? '500' : '400',
-        cursor: disabled ? 'not-allowed' : 'pointer',
-        fontFamily: 'Georgia, serif',
-        boxShadow: disabled
-          ? '0 4px 12px rgba(156, 163, 175, 0.2)'
-          : '0 8px 25px rgba(218, 165, 32, 0.3)',
-        transition: 'all 0.3s ease',
-      }}
-      onMouseEnter={(e) => {
-        if (!disabled) {
-          e.currentTarget.style.transform = 'translateY(-2px)';
-          e.currentTarget.style.background =
-            'linear-gradient(135deg, rgba(218, 165, 32, 1) 0%, rgba(184, 134, 11, 1) 100%)';
-        }
-      }}
-      onMouseLeave={(e) => {
-        if (!disabled) {
-          e.currentTarget.style.transform = 'translateY(0)';
-          e.currentTarget.style.background =
-            'linear-gradient(135deg, rgba(218, 165, 32, 0.9) 0%, rgba(184, 134, 11, 0.9) 100%)';
-        }
-      }}
+      className={clsx(
+        'inline-flex items-center justify-center rounded-2xl font-medium border border-slate-300 bg-white text-slate-700',
+        'transition-all duration-300 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-black/20 focus-visible:ring-offset-2',
+        'cursor-pointer disabled:cursor-not-allowed disabled:opacity-60', // ← 요기!
+        sizeClasses[size],
+        className,
+      )}
     >
-      {children}
+      {children ?? '이전'}
     </button>
   );
 };

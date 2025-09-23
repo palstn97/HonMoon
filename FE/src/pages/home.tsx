@@ -135,415 +135,417 @@ export default function Home() {
 
   if (isLoggedIn && user) {
     return (
-      <div style={{ minHeight: '100vh', backgroundColor: '#f9fafb' }}>
-        {/* 헤더 섹션 */}
-        <div
-          style={{
-            background: 'linear-gradient(135deg, #fef3c7 0%, #fde68a 100%)',
-            padding: '48px 24px',
-            marginBottom: '24px',
-          }}
-        >
+      <div className="bg-theme-bg">
+        <div style={{ paddingTop: '96px' }}>
+          {/* 헤더 섹션 */}
+          <div
+            style={{
+              background: 'linear-gradient(135deg, #fef3c7 0%, #fde68a 100%)',
+              padding: '48px 24px',
+              marginBottom: '24px',
+            }}
+          >
+            <div
+              style={{
+                maxWidth: '1142px',
+                margin: '0 auto',
+                textAlign: 'center',
+              }}
+            >
+              <div
+                style={{
+                  width: '64px',
+                  height: '64px',
+                  backgroundColor: '#fbbf24',
+                  borderRadius: '50%',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  margin: '0 auto 16px auto',
+                  fontSize: '28px',
+                }}
+              >
+                👋
+              </div>
+              <h1
+                style={{
+                  fontSize: '28px',
+                  fontWeight: '700',
+                  color: '#111827',
+                  margin: '0 0 8px 0',
+                }}
+              >
+                안녕하세요, 데모 사용자님! 👋
+              </h1>
+              <p
+                style={{
+                  fontSize: '16px',
+                  color: '#6b7280',
+                  margin: '0 0 24px 0',
+                  lineHeight: '1.5',
+                }}
+              >
+                결혼준비 여행을 시작하기 위해 웨딩 일정을 등록해 주세요
+              </p>
+              <button
+                style={{
+                  backgroundColor: '#3b82f6',
+                  color: 'white',
+                  padding: '12px 24px',
+                  borderRadius: '8px',
+                  border: 'none',
+                  fontSize: '16px',
+                  fontWeight: '500',
+                  cursor: 'pointer',
+                  transition: 'all 0.2s ease',
+                }}
+                onMouseOver={(e) =>
+                  ((e.target as HTMLButtonElement).style.backgroundColor =
+                    '#2563eb')
+                }
+                onMouseOut={(e) =>
+                  ((e.target as HTMLButtonElement).style.backgroundColor =
+                    '#3b82f6')
+                }
+              >
+                웨딩 일정 등록하기 (웨딩 날짜만 입력해 주세요!)
+              </button>
+            </div>
+          </div>
+
+          {/* 메인 콘텐츠 */}
           <div
             style={{
               maxWidth: '1142px',
               margin: '0 auto',
+              padding: '0 24px',
+            }}
+          >
+            {/* 여정 리스트 헤더 */}
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginBottom: '24px',
+              }}
+            >
+              <h2
+                style={{
+                  fontSize: '20px',
+                  fontWeight: '600',
+                  color: '#111827',
+                  margin: '0',
+                }}
+              >
+                결혼준비 여정
+              </h2>
+              <span
+                style={{
+                  fontSize: '14px',
+                  color: '#6b7280',
+                }}
+              >
+                총 9개
+              </span>
+            </div>
+
+            {/* 여정 카드들 */}
+            <div style={{ marginBottom: '48px' }}>
+              {journeyData.map((journey, index) => (
+                <JourneySimple
+                  key={index}
+                  index={index}
+                  title={journey.title}
+                  subtitle={journey.subtitle}
+                  badge={journey.badge}
+                  items={journey.items}
+                  theme={journey.theme}
+                  status={journey.status}
+                  progress={journey.progress}
+                />
+              ))}
+            </div>
+
+            {/* 페이지네이션 */}
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                gap: '16px',
+                marginBottom: '48px',
+              }}
+            >
+              <button
+                style={{
+                  width: '32px',
+                  height: '32px',
+                  borderRadius: '50%',
+                  backgroundColor: '#e5e7eb',
+                  border: 'none',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#6b7280',
+                  cursor: 'pointer',
+                  fontSize: '14px',
+                }}
+              >
+                ←
+              </button>
+              <span
+                style={{
+                  fontSize: '14px',
+                  color: '#6b7280',
+                }}
+              >
+                1
+              </span>
+              <button
+                style={{
+                  width: '32px',
+                  height: '32px',
+                  borderRadius: '50%',
+                  backgroundColor: '#e5e7eb',
+                  border: 'none',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#6b7280',
+                  cursor: 'pointer',
+                  fontSize: '14px',
+                }}
+              >
+                →
+              </button>
+              <span
+                style={{
+                  fontSize: '14px',
+                  color: '#6b7280',
+                  marginLeft: '16px',
+                }}
+              >
+                2/3페이지
+              </span>
+            </div>
+          </div>
+
+          {/* 하단 섹션 */}
+          <div
+            style={{
+              backgroundColor: 'white',
+              padding: '64px 24px',
               textAlign: 'center',
             }}
           >
             <div
               style={{
-                width: '64px',
-                height: '64px',
-                backgroundColor: '#fbbf24',
-                borderRadius: '50%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                margin: '0 auto 16px auto',
-                fontSize: '28px',
-              }}
-            >
-              👋
-            </div>
-            <h1
-              style={{
-                fontSize: '28px',
-                fontWeight: '700',
-                color: '#111827',
-                margin: '0 0 8px 0',
-              }}
-            >
-              안녕하세요, 데모 사용자님! 👋
-            </h1>
-            <p
-              style={{
-                fontSize: '16px',
-                color: '#6b7280',
-                margin: '0 0 24px 0',
-                lineHeight: '1.5',
-              }}
-            >
-              결혼준비 여행을 시작하기 위해 웨딩 일정을 등록해 주세요
-            </p>
-            <button
-              style={{
-                backgroundColor: '#3b82f6',
-                color: 'white',
-                padding: '12px 24px',
-                borderRadius: '8px',
-                border: 'none',
-                fontSize: '16px',
-                fontWeight: '500',
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
-              }}
-              onMouseOver={(e) =>
-                ((e.target as HTMLButtonElement).style.backgroundColor =
-                  '#2563eb')
-              }
-              onMouseOut={(e) =>
-                ((e.target as HTMLButtonElement).style.backgroundColor =
-                  '#3b82f6')
-              }
-            >
-              웨딩 일정 등록하기 (웨딩 날짜만 입력해 주세요!)
-            </button>
-          </div>
-        </div>
-
-        {/* 메인 콘텐츠 */}
-        <div
-          style={{
-            maxWidth: '1142px',
-            margin: '0 auto',
-            padding: '0 24px',
-          }}
-        >
-          {/* 여정 리스트 헤더 */}
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              marginBottom: '24px',
-            }}
-          >
-            <h2
-              style={{
-                fontSize: '20px',
-                fontWeight: '600',
-                color: '#111827',
-                margin: '0',
-              }}
-            >
-              결혼준비 여정
-            </h2>
-            <span
-              style={{
-                fontSize: '14px',
-                color: '#6b7280',
-              }}
-            >
-              총 9개
-            </span>
-          </div>
-
-          {/* 여정 카드들 */}
-          <div style={{ marginBottom: '48px' }}>
-            {journeyData.map((journey, index) => (
-              <JourneySimple
-                key={index}
-                index={index}
-                title={journey.title}
-                subtitle={journey.subtitle}
-                badge={journey.badge}
-                items={journey.items}
-                theme={journey.theme}
-                status={journey.status}
-                progress={journey.progress}
-              />
-            ))}
-          </div>
-
-          {/* 페이지네이션 */}
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              gap: '16px',
-              marginBottom: '48px',
-            }}
-          >
-            <button
-              style={{
-                width: '32px',
-                height: '32px',
-                borderRadius: '50%',
-                backgroundColor: '#e5e7eb',
-                border: 'none',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#6b7280',
-                cursor: 'pointer',
-                fontSize: '14px',
-              }}
-            >
-              ←
-            </button>
-            <span
-              style={{
-                fontSize: '14px',
-                color: '#6b7280',
-              }}
-            >
-              1
-            </span>
-            <button
-              style={{
-                width: '32px',
-                height: '32px',
-                borderRadius: '50%',
-                backgroundColor: '#e5e7eb',
-                border: 'none',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#6b7280',
-                cursor: 'pointer',
-                fontSize: '14px',
-              }}
-            >
-              →
-            </button>
-            <span
-              style={{
-                fontSize: '14px',
-                color: '#6b7280',
-                marginLeft: '16px',
-              }}
-            >
-              2/3페이지
-            </span>
-          </div>
-        </div>
-
-        {/* 하단 섹션 */}
-        <div
-          style={{
-            backgroundColor: 'white',
-            padding: '64px 24px',
-            textAlign: 'center',
-          }}
-        >
-          <div
-            style={{
-              maxWidth: '1142px',
-              margin: '0 auto',
-            }}
-          >
-            <h2
-              style={{
-                fontSize: '24px',
-                fontWeight: '700',
-                color: '#111827',
-                margin: '0 0 16px 0',
-              }}
-            >
-              완벽한 웨딩을 위한 모든 것
-            </h2>
-            <p
-              style={{
-                fontSize: '16px',
-                color: '#6b7280',
-                margin: '0 0 48px 0',
-              }}
-            >
-              체계적인 준비로 완벽한 결혼식을 만들어 보세요. 모든 단계를
-              도와드립니다.
-            </p>
-
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
-                gap: '32px',
-                maxWidth: '800px',
+                maxWidth: '1142px',
                 margin: '0 auto',
               }}
             >
-              <div style={{ textAlign: 'center' }}>
-                <div
-                  style={{
-                    width: '48px',
-                    height: '48px',
-                    backgroundColor: '#dbeafe',
-                    borderRadius: '50%',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    margin: '0 auto 12px auto',
-                  }}
-                >
-                  <div
-                    style={{
-                      width: '24px',
-                      height: '24px',
-                      backgroundColor: '#3b82f6',
-                      borderRadius: '50%',
-                    }}
-                  ></div>
-                </div>
-                <h3
-                  style={{
-                    fontSize: '16px',
-                    fontWeight: '600',
-                    color: '#111827',
-                    margin: '0 0 8px 0',
-                  }}
-                >
-                  체계적 관리
-                </h3>
-                <p
-                  style={{
-                    fontSize: '14px',
-                    color: '#6b7280',
-                    margin: '0',
-                  }}
-                >
-                  모든 준비 과정을 단계별로
-                </p>
-              </div>
+              <h2
+                style={{
+                  fontSize: '24px',
+                  fontWeight: '700',
+                  color: '#111827',
+                  margin: '0 0 16px 0',
+                }}
+              >
+                완벽한 웨딩을 위한 모든 것
+              </h2>
+              <p
+                style={{
+                  fontSize: '16px',
+                  color: '#6b7280',
+                  margin: '0 0 48px 0',
+                }}
+              >
+                체계적인 준비로 완벽한 결혼식을 만들어 보세요. 모든 단계를
+                도와드립니다.
+              </p>
 
-              <div style={{ textAlign: 'center' }}>
-                <div
-                  style={{
-                    width: '48px',
-                    height: '48px',
-                    backgroundColor: '#fce7f3',
-                    borderRadius: '50%',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    margin: '0 auto 12px auto',
-                  }}
-                >
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
+                  gap: '32px',
+                  maxWidth: '800px',
+                  margin: '0 auto',
+                }}
+              >
+                <div style={{ textAlign: 'center' }}>
                   <div
                     style={{
-                      width: '24px',
-                      height: '24px',
-                      backgroundColor: '#ec4899',
+                      width: '48px',
+                      height: '48px',
+                      backgroundColor: '#dbeafe',
                       borderRadius: '50%',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      margin: '0 auto 12px auto',
                     }}
-                  ></div>
+                  >
+                    <div
+                      style={{
+                        width: '24px',
+                        height: '24px',
+                        backgroundColor: '#3b82f6',
+                        borderRadius: '50%',
+                      }}
+                    ></div>
+                  </div>
+                  <h3
+                    style={{
+                      fontSize: '16px',
+                      fontWeight: '600',
+                      color: '#111827',
+                      margin: '0 0 8px 0',
+                    }}
+                  >
+                    체계적 관리
+                  </h3>
+                  <p
+                    style={{
+                      fontSize: '14px',
+                      color: '#6b7280',
+                      margin: '0',
+                    }}
+                  >
+                    모든 준비 과정을 단계별로
+                  </p>
                 </div>
-                <h3
-                  style={{
-                    fontSize: '16px',
-                    fontWeight: '600',
-                    color: '#111827',
-                    margin: '0 0 8px 0',
-                  }}
-                >
-                  맞춤 플래닝
-                </h3>
-                <p
-                  style={{
-                    fontSize: '14px',
-                    color: '#6b7280',
-                    margin: '0',
-                  }}
-                >
-                  개인별 맞춤 계획 수립
-                </p>
-              </div>
 
-              <div style={{ textAlign: 'center' }}>
-                <div
-                  style={{
-                    width: '48px',
-                    height: '48px',
-                    backgroundColor: '#fef2f2',
-                    borderRadius: '50%',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    margin: '0 auto 12px auto',
-                  }}
-                >
+                <div style={{ textAlign: 'center' }}>
                   <div
                     style={{
-                      width: '24px',
-                      height: '24px',
-                      backgroundColor: '#ef4444',
+                      width: '48px',
+                      height: '48px',
+                      backgroundColor: '#fce7f3',
                       borderRadius: '50%',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      margin: '0 auto 12px auto',
                     }}
-                  ></div>
+                  >
+                    <div
+                      style={{
+                        width: '24px',
+                        height: '24px',
+                        backgroundColor: '#ec4899',
+                        borderRadius: '50%',
+                      }}
+                    ></div>
+                  </div>
+                  <h3
+                    style={{
+                      fontSize: '16px',
+                      fontWeight: '600',
+                      color: '#111827',
+                      margin: '0 0 8px 0',
+                    }}
+                  >
+                    맞춤 플래닝
+                  </h3>
+                  <p
+                    style={{
+                      fontSize: '14px',
+                      color: '#6b7280',
+                      margin: '0',
+                    }}
+                  >
+                    개인별 맞춤 계획 수립
+                  </p>
                 </div>
-                <h3
-                  style={{
-                    fontSize: '16px',
-                    fontWeight: '600',
-                    color: '#111827',
-                    margin: '0 0 8px 0',
-                  }}
-                >
-                  예산 관리
-                </h3>
-                <p
-                  style={{
-                    fontSize: '14px',
-                    color: '#6b7280',
-                    margin: '0',
-                  }}
-                >
-                  스마트한 예산 계획
-                </p>
-              </div>
 
-              <div style={{ textAlign: 'center' }}>
-                <div
-                  style={{
-                    width: '48px',
-                    height: '48px',
-                    backgroundColor: '#f0fdf4',
-                    borderRadius: '50%',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    margin: '0 auto 12px auto',
-                  }}
-                >
+                <div style={{ textAlign: 'center' }}>
                   <div
                     style={{
-                      width: '24px',
-                      height: '24px',
-                      backgroundColor: '#22c55e',
+                      width: '48px',
+                      height: '48px',
+                      backgroundColor: '#fef2f2',
                       borderRadius: '50%',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      margin: '0 auto 12px auto',
                     }}
-                  ></div>
+                  >
+                    <div
+                      style={{
+                        width: '24px',
+                        height: '24px',
+                        backgroundColor: '#ef4444',
+                        borderRadius: '50%',
+                      }}
+                    ></div>
+                  </div>
+                  <h3
+                    style={{
+                      fontSize: '16px',
+                      fontWeight: '600',
+                      color: '#111827',
+                      margin: '0 0 8px 0',
+                    }}
+                  >
+                    예산 관리
+                  </h3>
+                  <p
+                    style={{
+                      fontSize: '14px',
+                      color: '#6b7280',
+                      margin: '0',
+                    }}
+                  >
+                    스마트한 예산 계획
+                  </p>
                 </div>
-                <h3
-                  style={{
-                    fontSize: '16px',
-                    fontWeight: '600',
-                    color: '#111827',
-                    margin: '0 0 8px 0',
-                  }}
-                >
-                  실시간 추적
-                </h3>
-                <p
-                  style={{
-                    fontSize: '14px',
-                    color: '#6b7280',
-                    margin: '0',
-                  }}
-                >
-                  진행 상황 실시간 확인
-                </p>
+
+                <div style={{ textAlign: 'center' }}>
+                  <div
+                    style={{
+                      width: '48px',
+                      height: '48px',
+                      backgroundColor: '#f0fdf4',
+                      borderRadius: '50%',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      margin: '0 auto 12px auto',
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: '24px',
+                        height: '24px',
+                        backgroundColor: '#22c55e',
+                        borderRadius: '50%',
+                      }}
+                    ></div>
+                  </div>
+                  <h3
+                    style={{
+                      fontSize: '16px',
+                      fontWeight: '600',
+                      color: '#111827',
+                      margin: '0 0 8px 0',
+                    }}
+                  >
+                    실시간 추적
+                  </h3>
+                  <p
+                    style={{
+                      fontSize: '14px',
+                      color: '#6b7280',
+                      margin: '0',
+                    }}
+                  >
+                    진행 상황 실시간 확인
+                  </p>
+                </div>
               </div>
             </div>
           </div>
@@ -556,188 +558,192 @@ export default function Home() {
   return (
     <div
       style={{
-        minHeight: '100vh',
+       
+        inset: 0,
         background: 'linear-gradient(135deg, #fdf2f8 0%, #fce7f3 100%)',
+        overflow: 'auto',
       }}
     >
-      <div
-        style={{
-          maxWidth: '1200px',
-          margin: '0 auto',
-          padding: '48px 24px',
-        }}
-      >
+      <div style={{ paddingTop: '96px' }}>
         <div
           style={{
-            textAlign: 'center',
-            marginBottom: '48px',
+            maxWidth: '1200px',
+            margin: '0 auto',
+            padding: '48px 24px',
           }}
         >
-          <h1
-            style={{
-              fontSize: '48px',
-              fontWeight: '700',
-              color: '#111827',
-              margin: '0 0 24px 0',
-            }}
-          >
-            혼문에 오신 것을 환영합니다 💕
-          </h1>
-          <p
-            style={{
-              fontSize: '20px',
-              color: '#6b7280',
-              margin: '0 0 32px 0',
-            }}
-          >
-            완벽한 결혼준비를 위한 당신의 웨딩 플래너
-          </p>
-        </div>
-
-        <div style={{ marginTop: '64px', textAlign: 'center' }}>
-          <h2
-            style={{
-              fontSize: '32px',
-              fontWeight: '700',
-              color: '#111827',
-              margin: '0 0 32px 0',
-            }}
-          >
-            혼문과 함께하는 완벽한 결혼준비
-          </h2>
           <div
             style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-              gap: '32px',
-              maxWidth: '1000px',
-              margin: '0 auto',
+              textAlign: 'center',
+              marginBottom: '48px',
             }}
           >
-            <div
+            <h1
               style={{
-                backgroundColor: 'white',
-                borderRadius: '16px',
-                padding: '32px',
-                boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
+                fontSize: '48px',
+                fontWeight: '700',
+                color: '#111827',
+                margin: '0 0 24px 0',
               }}
             >
-              <div
-                style={{
-                  width: '64px',
-                  height: '64px',
-                  backgroundColor: '#fce7f3',
-                  borderRadius: '50%',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  margin: '0 auto 16px auto',
-                }}
-              >
-                📅
-              </div>
-              <h3
-                style={{
-                  fontSize: '20px',
-                  fontWeight: '600',
-                  color: '#111827',
-                  margin: '0 0 8px 0',
-                }}
-              >
-                체계적인 일정 관리
-              </h3>
-              <p
-                style={{
-                  color: '#6b7280',
-                  margin: '0',
-                }}
-              >
-                결혼 준비의 모든 단계를 체계적으로 관리하고 추적하세요
-              </p>
-            </div>
+              혼문에 오신 것을 환영합니다 💕
+            </h1>
+            <p
+              style={{
+                fontSize: '20px',
+                color: '#6b7280',
+                margin: '0 0 32px 0',
+              }}
+            >
+              완벽한 결혼준비를 위한 당신의 웨딩 플래너
+            </p>
+          </div>
 
+          <div style={{ marginTop: '64px', textAlign: 'center' }}>
+            <h2
+              style={{
+                fontSize: '32px',
+                fontWeight: '700',
+                color: '#111827',
+                margin: '0 0 32px 0',
+              }}
+            >
+              혼문과 함께하는 완벽한 결혼준비
+            </h2>
             <div
               style={{
-                backgroundColor: 'white',
-                borderRadius: '16px',
-                padding: '32px',
-                boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+                gap: '32px',
+                maxWidth: '1000px',
+                margin: '0 auto',
               }}
             >
               <div
                 style={{
-                  width: '64px',
-                  height: '64px',
-                  backgroundColor: '#f3e8ff',
-                  borderRadius: '50%',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  margin: '0 auto 16px auto',
+                  backgroundColor: 'white',
+                  borderRadius: '16px',
+                  padding: '32px',
+                  boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
                 }}
               >
-                💕
+                <div
+                  style={{
+                    width: '64px',
+                    height: '64px',
+                    backgroundColor: '#fce7f3',
+                    borderRadius: '50%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    margin: '0 auto 16px auto',
+                  }}
+                >
+                  📅
+                </div>
+                <h3
+                  style={{
+                    fontSize: '20px',
+                    fontWeight: '600',
+                    color: '#111827',
+                    margin: '0 0 8px 0',
+                  }}
+                >
+                  체계적인 일정 관리
+                </h3>
+                <p
+                  style={{
+                    color: '#6b7280',
+                    margin: '0',
+                  }}
+                >
+                  결혼 준비의 모든 단계를 체계적으로 관리하고 추적하세요
+                </p>
               </div>
-              <h3
-                style={{
-                  fontSize: '20px',
-                  fontWeight: '600',
-                  color: '#111827',
-                  margin: '0 0 8px 0',
-                }}
-              >
-                맞춤형 체크리스트
-              </h3>
-              <p
-                style={{
-                  color: '#6b7280',
-                  margin: '0',
-                }}
-              >
-                개인의 스타일과 예산에 맞는 맞춤형 체크리스트를 제공합니다
-              </p>
-            </div>
 
-            <div
-              style={{
-                backgroundColor: 'white',
-                borderRadius: '16px',
-                padding: '32px',
-                boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
-              }}
-            >
               <div
                 style={{
-                  width: '64px',
-                  height: '64px',
-                  backgroundColor: '#fef3c7',
-                  borderRadius: '50%',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  margin: '0 auto 16px auto',
+                  backgroundColor: 'white',
+                  borderRadius: '16px',
+                  padding: '32px',
+                  boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
                 }}
               >
-                🎁
+                <div
+                  style={{
+                    width: '64px',
+                    height: '64px',
+                    backgroundColor: '#f3e8ff',
+                    borderRadius: '50%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    margin: '0 auto 16px auto',
+                  }}
+                >
+                  💕
+                </div>
+                <h3
+                  style={{
+                    fontSize: '20px',
+                    fontWeight: '600',
+                    color: '#111827',
+                    margin: '0 0 8px 0',
+                  }}
+                >
+                  맞춤형 체크리스트
+                </h3>
+                <p
+                  style={{
+                    color: '#6b7280',
+                    margin: '0',
+                  }}
+                >
+                  개인의 스타일과 예산에 맞는 맞춤형 체크리스트를 제공합니다
+                </p>
               </div>
-              <h3
+
+              <div
                 style={{
-                  fontSize: '20px',
-                  fontWeight: '600',
-                  color: '#111827',
-                  margin: '0 0 8px 0',
+                  backgroundColor: 'white',
+                  borderRadius: '16px',
+                  padding: '32px',
+                  boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
                 }}
               >
-                스마트 예산 관리
-              </h3>
-              <p
-                style={{
-                  color: '#6b7280',
-                  margin: '0',
-                }}
-              >
-                웨딩 예산을 효율적으로 계획하고 실시간으로 추적하세요
-              </p>
+                <div
+                  style={{
+                    width: '64px',
+                    height: '64px',
+                    backgroundColor: '#fef3c7',
+                    borderRadius: '50%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    margin: '0 auto 16px auto',
+                  }}
+                >
+                  🎁
+                </div>
+                <h3
+                  style={{
+                    fontSize: '20px',
+                    fontWeight: '600',
+                    color: '#111827',
+                    margin: '0 0 8px 0',
+                  }}
+                >
+                  스마트 예산 관리
+                </h3>
+                <p
+                  style={{
+                    color: '#6b7280',
+                    margin: '0',
+                  }}
+                >
+                  웨딩 예산을 효율적으로 계획하고 실시간으로 추적하세요
+                </p>
+              </div>
             </div>
           </div>
         </div>

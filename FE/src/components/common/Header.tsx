@@ -23,7 +23,7 @@ export default function Header({
   onChangeTheme,
   onLoginClick,
   onLogout,
-  transparent = true,
+  transparent,
 }: Props) {
   const [themeOpen, setThemeOpen] = useState(false);
   const [, setUserOpen] = useState(false);
@@ -33,14 +33,13 @@ export default function Header({
   const userRef = useRef<HTMLDivElement>(null);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
 
-  // 스크롤 감지로 투명도 조절
   useEffect(() => {
-    const handleScroll = () => setScrollY(window.scrollY);
-    if (transparent) {
-      window.addEventListener('scroll', handleScroll);
-      return () => window.removeEventListener('scroll', handleScroll);
-    }
-  }, [transparent]);
+    const handleScroll = () =>
+      setScrollY(window.pageYOffset || document.documentElement.scrollTop);
+    handleScroll(); // 첫 렌더에서 현재 위치 반영
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   useEffect(() => {
     const onDoc = (e: MouseEvent) => {
@@ -64,57 +63,60 @@ export default function Header({
     { key: 'outdoor', label: '야외 웨딩', icon: <Cloud size={16} /> },
   ];
 
-  // 스크롤에 따른 배경 투명도 계산
-  const backgroundOpacity = transparent
-    ? Math.min(scrollY / 200, 0.95) // 스크롤 시 점진적으로 불투명해짐
+  // transparent가 명시적으로 전달되지 않으면 스크롤 위치에 따라 자동 결정
+  const shouldBeTransparent =
+    transparent !== undefined ? transparent : scrollY <= 50;
+
+  // 스크롤에 따른 배경 불투명도 계산 (0에서 시작해서 점진적으로 증가)
+  const backgroundOpacity = shouldBeTransparent
+    ? Math.min(scrollY / 100, 0.95) // 100px 스크롤할 때까지 점진적으로 불투명해짐
     : 0.95;
 
-  const headerStyle = transparent
-    ? {
-        background: `rgba(255, 255, 255, ${backgroundOpacity})`,
-        backdropFilter: `blur(${Math.min(scrollY / 50, 20)}px)`,
-        borderBottom:
-          scrollY > 50 ? '1px solid rgba(218, 165, 32, 0.1)' : 'none',
-        boxShadow:
-          scrollY > 50 ? '0 4px 20px rgba(218, 165, 32, 0.05)' : 'none',
-        transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-      }
-    : {
-        background: 'rgba(255, 255, 255, 0.95)',
-        backdropFilter: 'blur(6px)',
-      };
+  // 블러 효과도 스크롤에 따라 증가
+  const blurAmount = shouldBeTransparent
+    ? Math.min(scrollY / 20, 20) // 최대 20px 블러
+    : 10;
 
+  const headerStyle = {
+    background: `rgba(255, 255, 255, ${backgroundOpacity})`,
+    backdropFilter: `blur(${blurAmount}px)`,
+    borderBottom: scrollY > 50 ? '1px solid rgba(218, 165, 32, 0.1)' : 'none',
+    boxShadow: scrollY > 50 ? '0 4px 20px rgba(218, 165, 32, 0.05)' : 'none',
+    transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+  };
+
+  // 텍스트 색상도 스크롤에 따라 조정
   const textColor =
-    transparent && scrollY < 100
-      ? 'rgba(139, 69, 19, 0.9)' // 골드/브라운 계열
+    shouldBeTransparent && scrollY < 100
+      ? `rgba(139, 69, 19, ${Math.max(0.7, Math.min(1, 0.5 + scrollY / 200))})` // 스크롤할수록 진해짐
       : '#374151';
 
-  const hoverColor = transparent
-    ? 'rgba(218, 165, 32, 0.8)' // 골드
+  const hoverColor = shouldBeTransparent
+    ? 'rgba(218, 165, 32, 0.8)'
     : '#e81a72';
 
   return (
     <header className="w-full fixed top-0 left-0 z-50" style={headerStyle}>
       <div className="w-full h-24">
         <div className="w-full mx-auto px-6 md:px-20 h-full flex items-center justify-center">
-          <div className="w-full  px-2 md:px-6 py-6">
+          <div className="w-full px-2 md:px-6 py-6">
             <div className="w-full h-16 flex justify-between items-center">
               {/* 로고 섹션 */}
               <div className="flex items-center gap-3">
                 <a href="/" className="flex items-center">
                   <img
                     className="w-12 h-12 md:w-16 md:h-16 transition-all duration-300 pl-2"
-                    src={transparent ? '/logo_2.png' : '/logo.png'}
+                    src={shouldBeTransparent ? '/logo_2.png' : '/logo.png'}
                     alt="혼문 로고"
                     style={{
                       filter:
-                        transparent && scrollY < 50
+                        shouldBeTransparent && scrollY < 50
                           ? 'drop-shadow(0 2px 4px rgba(139, 69, 19, 0.1))'
                           : 'none',
                     }}
                   />
                 </a>
-                {transparent && (
+                {shouldBeTransparent && (
                   <span
                     className="hidden md:block text-lg font-light tracking-wider transition-all duration-300"
                     style={{
@@ -145,16 +147,20 @@ export default function Header({
                         className="text-base font-medium leading-normal no-underline transition-all duration-300 hover:scale-105"
                         style={{
                           color: textColor,
-                          fontFamily: transparent ? 'Georgia, serif' : 'Roboto',
-                          letterSpacing: transparent ? '0.5px' : 'normal',
+                          fontFamily: shouldBeTransparent
+                            ? 'Georgia, serif'
+                            : 'Roboto',
+                          letterSpacing: shouldBeTransparent
+                            ? '0.5px'
+                            : 'normal',
                           textShadow:
-                            transparent && scrollY < 50
+                            shouldBeTransparent && scrollY < 50
                               ? '0 1px 2px rgba(139, 69, 19, 0.1)'
                               : 'none',
                         }}
                         onMouseOver={(e) => {
                           e.currentTarget.style.color = hoverColor;
-                          if (transparent) {
+                          if (shouldBeTransparent) {
                             e.currentTarget.style.textShadow =
                               '0 2px 4px rgba(218, 165, 32, 0.3)';
                           }
@@ -162,7 +168,7 @@ export default function Header({
                         onMouseOut={(e) => {
                           e.currentTarget.style.color = textColor;
                           e.currentTarget.style.textShadow =
-                            transparent && scrollY < 50
+                            shouldBeTransparent && scrollY < 50
                               ? '0 1px 2px rgba(139, 69, 19, 0.1)'
                               : 'none';
                         }}
@@ -181,11 +187,14 @@ export default function Header({
                   onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                   className="lg:hidden w-10 h-10 rounded-lg flex items-center justify-center transition-all duration-300"
                   style={{
-                    background: transparent
-                      ? 'rgba(255, 255, 255, 0.2)'
+                    background: shouldBeTransparent
+                      ? `rgba(255, 255, 255, ${Math.max(
+                          0.2,
+                          backgroundOpacity,
+                        )})`
                       : 'rgba(0, 0, 0, 0.05)',
                     backdropFilter: 'blur(10px)',
-                    border: transparent
+                    border: shouldBeTransparent
                       ? '1px solid rgba(218, 165, 32, 0.2)'
                       : 'none',
                   }}
@@ -203,11 +212,14 @@ export default function Header({
                       onClick={() => setThemeOpen((v) => !v)}
                       className="w-10 h-10 md:w-12 md:h-12 rounded-2xl inline-flex justify-center items-center transition-all duration-300 hover:scale-110"
                       style={{
-                        background: transparent
-                          ? 'rgba(255, 255, 255, 0.2)'
+                        background: shouldBeTransparent
+                          ? `rgba(255, 255, 255, ${Math.max(
+                              0.2,
+                              backgroundOpacity,
+                            )})`
                           : 'rgba(0, 0, 0, 0.05)',
                         backdropFilter: 'blur(10px)',
-                        border: transparent
+                        border: shouldBeTransparent
                           ? '1px solid rgba(218, 165, 32, 0.2)'
                           : 'none',
                       }}
@@ -215,7 +227,7 @@ export default function Header({
                       aria-expanded={themeOpen}
                       title="테마 선택"
                       onMouseEnter={(e) => {
-                        if (transparent) {
+                        if (shouldBeTransparent) {
                           e.currentTarget.style.background =
                             'rgba(218, 165, 32, 0.1)';
                           e.currentTarget.style.border =
@@ -223,9 +235,11 @@ export default function Header({
                         }
                       }}
                       onMouseLeave={(e) => {
-                        if (transparent) {
-                          e.currentTarget.style.background =
-                            'rgba(255, 255, 255, 0.2)';
+                        if (shouldBeTransparent) {
+                          e.currentTarget.style.background = `rgba(255, 255, 255, ${Math.max(
+                            0.2,
+                            backgroundOpacity,
+                          )})`;
                           e.currentTarget.style.border =
                             '1px solid rgba(218, 165, 32, 0.2)';
                         }
@@ -284,23 +298,25 @@ export default function Header({
                     onClick={onLogout}
                     className="hidden lg:flex items-center gap-2 px-4 py-2 md:px-6 md:py-3 rounded-xl text-sm md:text-base font-medium transition-all duration-300 hover:scale-105"
                     style={{
-                      background: transparent
+                      background: shouldBeTransparent
                         ? 'linear-gradient(135deg, rgba(218, 165, 32, 0.9) 0%, rgba(184, 134, 11, 0.9) 100%)'
                         : '#6366f1',
                       color: 'white',
                       backdropFilter: 'blur(10px)',
-                      border: transparent
+                      border: shouldBeTransparent
                         ? '1px solid rgba(218, 165, 32, 0.3)'
                         : 'none',
                       textShadow: '0 1px 2px rgba(0, 0, 0, 0.2)',
-                      boxShadow: transparent
+                      boxShadow: shouldBeTransparent
                         ? '0 8px 25px rgba(218, 165, 32, 0.3)'
                         : '0 4px 12px rgba(99, 102, 241, 0.3)',
-                      fontFamily: transparent ? 'Georgia, serif' : 'inherit',
-                      letterSpacing: transparent ? '0.5px' : 'normal',
+                      fontFamily: shouldBeTransparent
+                        ? 'Georgia, serif'
+                        : 'inherit',
+                      letterSpacing: shouldBeTransparent ? '0.5px' : 'normal',
                     }}
                     onMouseEnter={(e) => {
-                      if (transparent) {
+                      if (shouldBeTransparent) {
                         e.currentTarget.style.background =
                           'linear-gradient(135deg, rgba(218, 165, 32, 1) 0%, rgba(184, 134, 11, 1) 100%)';
                         e.currentTarget.style.boxShadow =
@@ -310,7 +326,7 @@ export default function Header({
                       }
                     }}
                     onMouseLeave={(e) => {
-                      if (transparent) {
+                      if (shouldBeTransparent) {
                         e.currentTarget.style.background =
                           'linear-gradient(135deg, rgba(218, 165, 32, 0.9) 0%, rgba(184, 134, 11, 0.9) 100%)';
                         e.currentTarget.style.boxShadow =
@@ -328,16 +344,21 @@ export default function Header({
                     onClick={onLoginClick}
                     className="hidden lg:block px-4 py-2 md:px-6 md:py-3 rounded-xl text-sm md:text-base font-medium transition-all duration-300 hover:scale-105"
                     style={{
-                      background: transparent
-                        ? 'rgba(255, 255, 255, 0.2)'
+                      background: shouldBeTransparent
+                        ? `rgba(255, 255, 255, ${Math.max(
+                            0.2,
+                            backgroundOpacity,
+                          )})`
                         : '#6366f1',
-                      color: transparent ? textColor : 'white',
+                      color: shouldBeTransparent ? textColor : 'white',
                       backdropFilter: 'blur(10px)',
-                      border: transparent
+                      border: shouldBeTransparent
                         ? '1px solid rgba(218, 165, 32, 0.3)'
                         : 'none',
-                      fontFamily: transparent ? 'Georgia, serif' : 'inherit',
-                      letterSpacing: transparent ? '0.5px' : 'normal',
+                      fontFamily: shouldBeTransparent
+                        ? 'Georgia, serif'
+                        : 'inherit',
+                      letterSpacing: shouldBeTransparent ? '0.5px' : 'normal',
                     }}
                   >
                     로그인
@@ -348,19 +369,24 @@ export default function Header({
                       onClick={onLoginClick}
                       className="px-4 py-2 md:px-6 md:py-3 rounded-xl text-sm md:text-base font-medium transition-all duration-300 hover:scale-105"
                       style={{
-                        background: transparent
-                          ? 'rgba(255, 255, 255, 0.15)'
+                        background: shouldBeTransparent
+                          ? `rgba(255, 255, 255, ${Math.max(
+                              0.15,
+                              backgroundOpacity * 0.5,
+                            )})`
                           : '#6366f1',
-                        color: transparent ? textColor : 'white',
+                        color: shouldBeTransparent ? textColor : 'white',
                         backdropFilter: 'blur(10px)',
-                        border: transparent
+                        border: shouldBeTransparent
                           ? '1px solid rgba(218, 165, 32, 0.2)'
                           : 'none',
-                        fontFamily: transparent ? 'Georgia, serif' : 'inherit',
-                        letterSpacing: transparent ? '0.5px' : 'normal',
+                        fontFamily: shouldBeTransparent
+                          ? 'Georgia, serif'
+                          : 'inherit',
+                        letterSpacing: shouldBeTransparent ? '0.5px' : 'normal',
                       }}
                       onMouseEnter={(e) => {
-                        if (transparent) {
+                        if (shouldBeTransparent) {
                           e.currentTarget.style.background =
                             'rgba(218, 165, 32, 0.1)';
                           e.currentTarget.style.border =
@@ -368,9 +394,11 @@ export default function Header({
                         }
                       }}
                       onMouseLeave={(e) => {
-                        if (transparent) {
-                          e.currentTarget.style.background =
-                            'rgba(255, 255, 255, 0.15)';
+                        if (shouldBeTransparent) {
+                          e.currentTarget.style.background = `rgba(255, 255, 255, ${Math.max(
+                            0.15,
+                            backgroundOpacity * 0.5,
+                          )})`;
                           e.currentTarget.style.border =
                             '1px solid rgba(218, 165, 32, 0.2)';
                         }

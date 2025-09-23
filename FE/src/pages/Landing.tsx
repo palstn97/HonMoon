@@ -1,17 +1,21 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { login } from '../api/authService';
 import LoginForm from '../components/auth/LoginForm';
+
 const Landing: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isLoaded, setIsLoaded] = useState(false);
   const navigate = useNavigate();
-  const handleLogin = () => {
-    setIsModalOpen(true); // 모달 열기
-  };
 
-  const handleClose = () => {
-    setIsModalOpen(false);
-  };
+  useEffect(() => {
+    // 컴포넌트 마운트 후 애니메이션 트리거
+    const timer = setTimeout(() => setIsLoaded(true), 300);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const handleLogin = () => setIsModalOpen(true);
+  const handleClose = () => setIsModalOpen(false);
 
   const handleStartClick = () => {
     navigate('/checklist');
@@ -37,7 +41,7 @@ const Landing: React.FC = () => {
         style={{
           backgroundImage:
             "linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('/coupleImg/couple_img_5.jpg')",
-          backgroundPosition: 'center 60%', // ← 아래쪽을 더 보여주고 싶으면 50%보다 큰 값
+          backgroundPosition: 'center 60%',
           backgroundSize: 'cover',
           backgroundRepeat: 'no-repeat',
         }}
@@ -49,73 +53,72 @@ const Landing: React.FC = () => {
         >
           로그인
         </button>
-        <div>
-          <h1
-            className="text-8xl mt-8 mb-24 text-[#FAEBD7]"
-            style={{
-              fontFamily: 'Champignon, cursive',
-              textShadow: '2px 2px 6px rgba(0,0,0,0.5)',
-            }}
-          >
-            <span
-              className="text-8xl mr-2"
-              style={{ fontFamily: 'Champignon, cursive' }}
-            >
-              H
-            </span>
-            <span style={{ fontFamily: 'Derivia, cursive' }}>ONMOON</span>
-          </h1>
-        </div>
-        {/* 중앙 컨텐츠 */}
-        <div className="max-w-2xl px-8 z-10">
-          <p
-            className="text-3xl font-light tracking-wider mb-4 leading-snug opacity-90 text-[#FAEBD7]"
-            style={{ textShadow: '2px 2px 4px rgba(0,0,0,0.5)' }}
-          >
-            웨딩 플래닝 전문가가 제공하는 가이드
-          </p>
-          <p
-            className="text-xl font-light tracking-wide mb-8 leading-relaxed opacity-80 text-[#F5F5DC]"
-            style={{ textShadow: '1px 1px 3px rgba(0,0,0,0.5)' }}
-          >
-            스마트하고 체계적인 결혼 준비를 시작하세요
-          </p>
 
-          <button
-            onClick={handleStartClick}
-            className="px-8 py-3 bg-transparent text-white text-lg cursor-pointer rounded-lg transition-all duration-300 font-medium tracking-wide hover:bg-white hover:text-gray-800 hover:-translate-y-0.5"
+        {/* 로고 이미지 (상단 중앙) */}
+        <div className="absolute top-16 left-1/2 transform -translate-x-1/2 flex items-center justify-center select-none">
+          <img
+            src="/logo_2.png"
+            alt="혼문 로고"
+            draggable={false}
+            className="h-28 md:h-36 lg:h-40 w-auto pointer-events-none"
+            style={{
+              filter: 'brightness(1.2) contrast(1.3) drop-shadow(2px 2px 8px rgba(0,0,0,0.7))',
+            }}
+          />
+        </div>
+
+        {/* 중앙 컨텐츠 */}
+        <div className="max-w-2xl px-8 z-10 flex flex-col items-center justify-center h-full">
+          <div
+            className={`transition-all duration-1000 ease-out ${
+              isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+            }`}
+            style={{ transitionDelay: '0.3s' }}
           >
-            시작하기
-          </button>
+            <p
+              className="text-3xl font-light tracking-wider mb-4 leading-snug text-[#FAEBD7] text-center"
+              style={{ textShadow: '2px 2px 4px rgba(0,0,0,0.5)' }}
+            >
+              웨딩 플래닝 전문가가 제공하는 가이드
+            </p>
+          </div>
+
+          <div
+            className={`transition-all duration-1000 ease-out ${
+              isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+            }`}
+            style={{ transitionDelay: '0.6s' }}
+          >
+            <p
+              className="text-xl font-light tracking-wide mb-8 leading-relaxed text-[#F5F5DC] text-center"
+              style={{ textShadow: '1px 1px 3px rgba(0,0,0,0.5)' }}
+            >
+              스마트하고 체계적인 결혼 준비를 시작하세요
+            </p>
+          </div>
+
+          <div
+            className={`transition-all duration-1000 ease-out ${
+              isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+            }`}
+            style={{ transitionDelay: '0.9s' }}
+          >
+            <button
+              onClick={handleStartClick}
+              className="px-8 py-3 bg-transparent text-white text-lg cursor-pointer rounded-lg transition-all duration-300 font-medium tracking-wide hover:bg-white hover:text-gray-800 hover:-translate-y-0.5 border border-white/30 hover:border-white"
+            >
+              시작하기
+            </button>
+          </div>
         </div>
 
         {/* 로그인 모달 */}
-        {isModalOpen && (
-          <LoginForm
-            isOpen={isModalOpen}
-            onClose={handleClose}
-            onLogin={handleLoginSubmit}
-          />
-        )}
+        <LoginForm
+          isOpen={isModalOpen}
+          onClose={handleClose}
+          onLogin={handleLoginSubmit}
+        />
       </section>
-
-      {/* 반응형 스타일 */}
-      <style>{`
-        @media (max-width: 768px) {
-          section h1 {
-            font-size: 2.5rem !important;
-            letter-spacing: 2px !important;
-          }
-        }
-        @media (max-width: 480px) {
-          section {
-            padding: 3rem 1rem !important;
-          }
-          section h1 {
-            font-size: 2rem !important;
-          }
-        }
-      `}</style>
     </div>
   );
 };

@@ -1,3 +1,4 @@
+
 // components/auth/LoginForm.tsx
 import { useEffect, useState } from 'react';
 import { X, Eye, EyeOff } from 'lucide-react';
@@ -11,7 +12,7 @@ export interface LoginFormProps {
   logoSrc?: string;
   /** 로고 대체 텍스트 (기본: 혼문 로고) */
   logoAlt?: string;
-  /** 로고 오른쪽에 붙는 브랜드 텍스트 (기본: 혼문) */
+  /** 로고 오른쪽 브랜드 텍스트 (옵션) */
   brand?: string;
 }
 
@@ -30,7 +31,7 @@ export default function LoginForm({
   );
   const [isClosing, setIsClosing] = useState(false);
 
-  // ESC로 닫기
+  // ESC 닫기
   useEffect(() => {
     if (!isOpen) return;
     const onKey = (e: KeyboardEvent) => {
@@ -45,14 +46,15 @@ export default function LoginForm({
     if (isOpen) setIsClosing(false);
   }, [isOpen]);
 
+  const HANDLE_ANIM_MS = 200; // index.css의 --modal-duration과 맞추기
   const handleClose = () => {
-    setIsClosing(true);
+    setIsClosing(true); // show 클래스를 제거 → fade-out 시작
     setTimeout(() => {
       setEmail('');
       setPassword('');
       setErrors({});
-      onClose();
-    }, 180);
+      onClose(); // 언마운트
+    }, HANDLE_ANIM_MS);
   };
 
   const validate = () => {
@@ -75,33 +77,28 @@ export default function LoginForm({
     onLogin(email, password);
   };
 
+  // 닫힘 애니메이션 중엔 DOM 유지, 평상시엔 언마운트
   if (!isOpen && !isClosing) return null;
+
+  // === 여기서 vanilla 스타일을 토글한다 ===
+  // isOpen && !isClosing 상태일 때 .show를 붙여서 visibility/opacity 전환
+  const rootOpenClass = isOpen && !isClosing ? 'show' : '';
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      className={`fixed inset-0 z-50 flex items-center justify-center p-4 transition-all duration-300 ${
-        isOpen && !isClosing ? 'animate-in fade-in' : ''
-      } ${isClosing ? 'pointer-events-none' : ''}`}
+      className={`modal-root ${rootOpenClass}`}
     >
       {/* Backdrop */}
       <div
-        className={`absolute inset-0 bg-black/50 backdrop-blur-sm transition-all duration-300 ${
-          isClosing ? 'opacity-0' : 'opacity-100'
-        }`}
+        className="modal-backdrop"
         onClick={handleClose}
         aria-hidden="true"
       />
 
       {/* Card */}
-      <div
-        className={`relative w-full max-w-md rounded-2xl bg-white shadow-2xl p-8 transition-all duration-300 ${
-          isClosing
-            ? 'opacity-0 translate-y-4 scale-95'
-            : 'opacity-100 translate-y-0 scale-100 animate-in slide-in-from-bottom-4 zoom-in-95'
-        }`}
-      >
+      <div className="modal-card w-full max-w-md rounded-2xl bg-white shadow-2xl p-8">
         {/* 닫기 */}
         <button
           onClick={handleClose}
@@ -111,7 +108,7 @@ export default function LoginForm({
           <X size={20} />
         </button>
 
-        {/* ===== 로고 블록 ===== */}
+        {/* 로고 */}
         <div className="mb-6">
           <div className="flex items-center justify-center select-none">
             <img
@@ -123,7 +120,7 @@ export default function LoginForm({
           </div>
         </div>
 
-        {/* 타이틀/서브텍스트 */}
+        {/* 타이틀 */}
         <div className="mb-6 text-center">
           <h2 className="text-xl font-semibold text-gray-900">로그인</h2>
           <p className="text-gray-600 text-sm mt-1">
@@ -220,7 +217,7 @@ export default function LoginForm({
             계정이 없으신가요?{' '}
             <Link
               to="/signup"
-              onClick={handleClose} // 모달 닫기
+              onClick={handleClose}
               className="text-theme-accent hover:opacity-80 font-medium transition-opacity inline-block"
             >
               회원가입

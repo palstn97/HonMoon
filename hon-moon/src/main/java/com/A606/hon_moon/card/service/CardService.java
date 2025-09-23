@@ -44,6 +44,19 @@ public class CardService {
         return true;
     }
 
+    public List<Map<String, Object>> transactions(Long coupleId) {
+
+        Card findCard = cardRepository.findByCouple_Id(coupleId);
+        String endDate = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd"));
+        //카드 거래기록
+        Map<String, Object> responseMap = apiUtil.post("creditCard/inquireCreditCardTransactionList",Map.of("cardNo",findCard.getCardNo(),"cvc",findCard.getCvc(),"startDate","20250101","endDate",endDate));
+
+        Map<String, Object> rec = (Map<String, Object>) responseMap.get("REC");
+        List<Map<String, Object>> transactionList = (List<Map<String, Object>>) rec.get("transactionList");
+
+        return transactionList;
+    }
+
     public List<Map<String,Object>> recommendCard(Long coupleId) {
 
         Card findCard = cardRepository.findByCouple_Id(coupleId);

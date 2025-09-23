@@ -53,7 +53,21 @@ public class CardController {
         List<Map<String,Object>> cardList = cardService.recommendCard(coupleId);
 
         return APIResponse.ofSuccess(cardList);
+    }
 
+    @PostMapping("/transactions")
+    @Operation(summary = "거래 내역")
+    @ApiResponse(responseCode = "200",
+            content = @Content(
+                    mediaType = "application/json",
+                    array = @ArraySchema(schema = @Schema(implementation = Map.class))
+            )
+    )
+    public APIResponse<?> transactions(Long coupleId) {
+
+        List<Map<String,Object>> transactionList = cardService.recommendCard(coupleId);
+
+        return APIResponse.ofSuccess(transactionList);
     }
 
 

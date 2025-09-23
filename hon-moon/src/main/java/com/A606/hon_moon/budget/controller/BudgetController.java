@@ -41,7 +41,7 @@ public class BudgetController {
 
     @Operation(summary = "")
     @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = String.class)))
-    @PostMapping("/one")
+    @PatchMapping("/one")
     public APIResponse<?> updateBudget(@RequestBody BudgetRequestDto dto) {
 
         return null;

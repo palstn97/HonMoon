@@ -519,7 +519,8 @@ import PreviewRemote from '../components/common/PreviewRemote';
 import ModalGallery from '../components/modal/ModalGallery';
 import SignupPromptModal from '../components/modal/SignupPromptModal';
 import LoginForm from '../components/auth/LoginForm';
-import { useAuth } from '../contexts/AuthContext';
+import { useUserStore } from '../store/useUserStore';
+// import { useAuth } from '../contexts/AuthContext';
 import { saveTheme, saveChecklistData, getTheme, getChecklistData } from '../utils/checklistStorage';
 
 interface ChecklistProps {
@@ -550,7 +551,7 @@ type Step =
 
 const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { login } = useUserStore();
   // 진행 스텝
   const [currentStep, setCurrentStep] = useState(0);
 

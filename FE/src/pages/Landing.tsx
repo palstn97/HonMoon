@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { login } from '../services/auth.api';
+import { login } from '../api/authService';
 import LoginForm from '../components/auth/LoginForm';
 const Landing: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);

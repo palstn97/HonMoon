@@ -94,3 +94,15 @@ export interface BudgetStore {
   deleteCategory: (id: number) => void
   fetchCategories: () => Promise<void>
 }
+
+// BudgetCategoryItem Props 타입
+export interface BudgetCategoryItemProps {
+  icon: string
+  title: string
+  used: number
+  total: number
+  percentage: number
+  color: 'red' | 'yellow' | 'green'
+  onEdit: () => void
+  onDelete: () => void
+}

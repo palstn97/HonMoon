@@ -96,8 +96,8 @@ public class CardService {
 
             List<Map<String, Object>> benefits = (List<Map<String, Object>>) card.get("cardBenefitsInfo");
             for(Map<String, Object> benefit : benefits) {
-                String categoryName = card.get("categoryName").toString();
-                Double discountRate = (Double) card.get("discountRate");
+                String categoryName = benefit.get("categoryName").toString();
+                Double discountRate = (Double) benefit.get("discountRate");
 
                 if(balances.containsKey(categoryName)) {
                     Double discount = balances.get(categoryName)*discountRate/100;
@@ -116,7 +116,6 @@ public class CardService {
             resultCard.put("cardDescription", cardDescription);
             resultCard.put("discountAmount", discountAmount);
 
-            // ✅ 리스트에 추가
             resultCards.add(resultCard);
         }
 

@@ -343,19 +343,11 @@ export default function MainLayout() {
       {/* Footer: 항상 표시 */}
       {!hideLayout && <Footer />}
 
-      {showLoginForm && (
-        <AnimatedModal
-          open={showLoginForm}
-          onClose={() => setShowLoginForm(false)}
-          size="md"
-        >
-          <LoginForm
-            isOpen={true}
-            onClose={() => setShowLoginForm(false)}
-            onLogin={handleLogin}
-          />
-        </AnimatedModal>
-      )}
+      <LoginForm
+        isOpen={showLoginForm}
+        onClose={() => setShowLoginForm(false)}
+        onLogin={handleLogin}
+      />
       {/* 체크리스트 카드 → 회원가입 모달 순서 */}
       {showChecklistCard && (
         <WeddingChecklistCard

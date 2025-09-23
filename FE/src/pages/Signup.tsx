@@ -106,6 +106,25 @@ export default function Signup() {
                    "
       />
 
+      {/* 로고 (중앙 상단) */}
+      <div className="absolute top-16 left-1/2 transform -translate-x-1/2 z-10">
+        <button
+          onClick={() => navigate('/')}
+          className="hover:opacity-80 transition-opacity focus:outline-none focus:ring-2 focus:ring-white/50 rounded-lg"
+          aria-label="혼문 홈으로 이동"
+        >
+          <img
+            src="/logo_2.png"
+            alt="혼문 로고"
+            draggable={false}
+            className="h-20 md:h-24 lg:h-28 w-auto pointer-events-none"
+            style={{
+              filter: 'brightness(1.2) contrast(1.3) drop-shadow(2px 2px 8px rgba(0,0,0,0.7))',
+            }}
+          />
+        </button>
+      </div>
+
       {/* 콘텐츠 */}
       <section className="mx-auto max-w-8xl px-4 md:px-6 pt-24 pb-12 pl-6">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">

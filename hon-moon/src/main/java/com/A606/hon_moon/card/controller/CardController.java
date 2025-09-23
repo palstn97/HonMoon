@@ -9,6 +9,11 @@ import com.A606.hon_moon.global.common.exception.BaseException;
 import com.A606.hon_moon.user.dto.UserRequestDto;
 import com.A606.hon_moon.user.dto.UserResponseDto;
 import com.A606.hon_moon.user.entity.User;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.HttpClientErrorException;
@@ -25,6 +30,8 @@ public class CardController {
     private final CardService cardService;
 
     @PostMapping("/link")
+    @Operation(summary = "카드 연동")
+    @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(oneOf = {Void.class})))
     public APIResponse<?> linkCard(Long coupleId, @RequestBody CardReqeust cardReqeust) {
 
         cardService.linkCard(coupleId,cardReqeust);
@@ -34,6 +41,13 @@ public class CardController {
     }
 
     @PostMapping("/recommend")
+    @Operation(summary = "카드 추천")
+    @ApiResponse(responseCode = "200",
+            content = @Content(
+                    mediaType = "application/json",
+                    array = @ArraySchema(schema = @Schema(implementation = Map.class))
+            )
+    )
     public APIResponse<?> recommendCard(Long coupleId) {
 
         List<Map<String,Object>> cardList = cardService.recommendCard(coupleId);

@@ -2,7 +2,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Heart, X, Key, AlertCircle, CheckCircle } from 'lucide-react';
 import { useUserStore } from '../../store/useUserStore';
-import { acceptInvite } from '../../api/coupleService';
+import { acceptInviteCode } from '../../api/coupleService';
 
 interface CoupleJoinModalProps {
   isOpen: boolean;

@@ -13,7 +13,12 @@ import SignupPromptModal from '../components/modal/SignupPromptModal';
 import LoginForm from '../components/auth/LoginForm';
 import { useUserStore } from '../store/useUserStore';
 // import { useAuth } from '../contexts/AuthContext';
-import { saveTheme, saveChecklistData, getTheme, getChecklistData } from '../utils/checklistStorage';
+import {
+  saveTheme,
+  saveChecklistData,
+  getTheme,
+  getChecklistData,
+} from '../utils/checklistStorage';
 
 interface ChecklistProps {
   onComplete?: () => void;
@@ -40,6 +45,7 @@ type Step =
         description?: string;
       }>;
     };
+type CardsStep = Extract<Step, { type: 'cards' }>;
 
 // bright_day | dark_night | outdoor_wedding  →  bright | dark | outdoor
 const idToVariant = (id: string): 'bright' | 'dark' | 'outdoor' => {
@@ -60,6 +66,7 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
   // 스텝별 최종 선택값
   const [selectedTheme, setSelectedTheme] = useState<string | null>(null); // step0: 단일
   const [selectedCategories, setSelectedCategories] = useState<number[]>([]); // step1: 다중 (number[]로 변경)
+  const [selectedCategoryTitles, setSelectedCategoryTitles] = useState<string[]>([]); // 카테고리 타이틀 저장
 
   // 완료(회원가입 유도) 모달
   const [signupOpen, setSignupOpen] = useState(false);
@@ -93,11 +100,26 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
   const themeImages = useMemo<Record<string, string[]>>(
     () => ({
       bright_day: [
-        '/coupleImg/couple_img_1.jpg',
-        '/coupleImg/couple_img_2.jpg',
+        '/hallImg/bright/bright_1.jpg',
+        '/hallImg/bright/bright_2.jpg',
+        '/hallImg/bright/bright_3.png',
+        '/hallImg/bright/bright_4.jpg',
+        '/hallImg/bright/bright_5.jpg',
       ],
-      dark_night: ['/coupleImg/dark_1.jpg', '/coupleImg/dark_2.jpg'],
-      outdoor_wedding: ['/coupleImg/outdoor_1.jpg', '/coupleImg/outdoor_2.jpg'],
+      dark_night: [
+        '/hallImg/dark/dark_1.jpg',
+        '/hallImg/dark/dark_2.png',
+        '/hallImg/dark/dark_3.jpg',
+        '/hallImg/dark/dark_4.jpg',
+        '/hallImg/dark/dark_5.jpg',
+      ],
+      outdoor_wedding: [
+        '/hallImg/outdoor/outdoor_1.jpg',
+        '/hallImg/outdoor/outdoor_2.jpg',
+        '/hallImg/outdoor/outdoor_3.jpg',
+        '/hallImg/outdoor/outdoor_4.jpg',
+        '/hallImg/outdoor/outdoor_5.jpg',
+      ],
     }),
     [],
   );
@@ -274,6 +296,10 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
       ],
     },
   ];
+  const cardsStep = steps.find((s): s is CardsStep => s.type === 'cards');
+  const themeTitle: string | undefined = selectedTheme
+    ? cardsStep?.options.find((o) => o.id === selectedTheme)?.title
+    : undefined;
 
   // 선택 처리
   const handleOptionSelect = (optionId: string) => {
@@ -314,6 +340,16 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
       .map((id) => categoryMap[id])
       .filter(Boolean);
     setSelectedCategories(selectedCategoryNumbers);
+
+    // 선택된 카테고리의 타이틀 저장
+    const choiceStep = steps[1];
+    if (choiceStep.type === 'choice') {
+      const selectedTitles = selectedOptions
+        .map(id => choiceStep.options.find(option => option.id === id)?.title)
+        .filter(Boolean) as string[];
+      setSelectedCategoryTitles(selectedTitles);
+    }
+
     saveChecklistData(selectedCategoryNumbers); // 카테고리 15분 임시 저장
 
     setSignupOpen(true);
@@ -343,7 +379,6 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
       >
         <div className="px-4 py-8">
           <div className="mx-auto max-w-[1100px]">
-            {/* ✅ 상단 로그인 유도 텍스트 (가운데 정렬) */}
             <div className="w-full flex justify-center mb-4">
               <button
                 type="button"
@@ -425,7 +460,6 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
               </div>
             </div>
           </div>
-
           {/* 리모컨은 1단계에서만 노출 */}
           {currentStep === 0 && (
             <PreviewRemote
@@ -449,7 +483,6 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
               ]}
             />
           )}
-
           {/* 이미지 모달 */}
           <ModalGallery
             open={previewOpen}
@@ -467,13 +500,12 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
             onNext={handleNextImage}
           />
 
-          {/* 회원가입 유도 모달 */}
           <SignupPromptModal
             open={signupOpen}
             onClose={() => setSignupOpen(false)}
             onConfirm={goSignup}
-            themeLabel={selectedTheme ?? undefined}
-            categoriesLabel={selectedCategories.join(', ')}
+            themeLabel={themeTitle ?? undefined}
+            categoriesLabel={selectedCategoryTitles.join(', ')}
           />
         </div>
 

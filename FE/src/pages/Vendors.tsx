@@ -1,8 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { Search, X } from 'lucide-react';
 import StoresLists from '../components/selection/StoresLists';
 import ContentsCards from '../components/card/ContentsCards';
-import CartCard from '../components/card/CartCard';
 
 interface Category {
   id: string;
@@ -29,6 +28,7 @@ export default function Vendors() {
   const [sortBy, setSortBy] = useState('인기순');
   const [selectedVendors, setSelectedVendors] = useState<VendorData[]>([]);
   const [cartModalOpen, setCartModalOpen] = useState(false);
+  const [showCartOnly, setShowCartOnly] = useState(false);
 
   // 좌측 필터 데이터
   const categories: Category[] = [
@@ -220,26 +220,38 @@ export default function Vendors() {
 
   // 검색 필터(이름/지역 부분일치)
   const norm = (s: string) => s.replace(/\s+/g, '').toLowerCase();
-  const q = norm(searchQuery);
 
-  const filteredVendors = vendors
-    .filter((v) => {
-      const catOk =
-        selectedCategory === 'all' || v.category === selectedCategory;
-      const regionOk = selectedRegion === 'all' || true; // 데모용
-      const keywordOk =
-        q.length === 0 ||
-        norm(v.name).includes(q) ||
-        norm(v.location).includes(q);
-      return catOk && regionOk && keywordOk;
-    })
-    .sort((a, b) => {
-      if (sortBy === '가격 낮은순') return a.discountPrice - b.discountPrice;
-      if (sortBy === '가격 높은순') return b.discountPrice - a.discountPrice;
-      if (sortBy === '할인률 높은순')
-        return (b.discountPercent ?? 0) - (a.discountPercent ?? 0);
-      return 0; // 인기순(데모)
-    });
+  const filteredVendors = useMemo(() => {
+    const q = norm(searchQuery);
+    const baseList = showCartOnly ? selectedVendors : vendors;
+
+    return baseList
+      .filter((v) => {
+        const catOk =
+          selectedCategory === 'all' || v.category === selectedCategory;
+        const regionOk = selectedRegion === 'all' || true; // 데모용
+        const keywordOk =
+          q.length === 0 ||
+          norm(v.name).includes(q) ||
+          norm(v.location).includes(q);
+        return catOk && regionOk && keywordOk;
+      })
+      .sort((a, b) => {
+        if (sortBy === '가격 낮은순') return a.discountPrice - b.discountPrice;
+        if (sortBy === '가격 높은순') return b.discountPrice - a.discountPrice;
+        if (sortBy === '할인률 높은순')
+          return (b.discountPercent ?? 0) - (a.discountPercent ?? 0);
+        return 0;
+      });
+  }, [
+    vendors,
+    selectedVendors,
+    showCartOnly,
+    selectedCategory,
+    selectedRegion,
+    searchQuery,
+    sortBy,
+  ]);
 
   // 핸들러
   const handleCategoryClick = (id: string) => setSelectedCategory(id);
@@ -247,32 +259,29 @@ export default function Vendors() {
   const handleVendorClick = (id: string) => console.log('click:', id);
 
   const handleAddToCart = (vendor: VendorData) => {
-    const vendorWithCategory = { ...vendor, category: selectedCategory };
     setSelectedVendors((prev) => {
       const exists = prev.find((v) => v.id === vendor.id);
       if (exists) {
         return prev.filter((v) => v.id !== vendor.id);
       } else {
-        return [...prev, vendorWithCategory];
+        // 원본 vendor 데이터를 그대로 사용
+        return [...prev, vendor];
       }
     });
   };
-
-  const handleRemoveFromCart = (vendorId: string) => {
-    setSelectedVendors((prev) => prev.filter((v) => v.id !== vendorId));
-  };
-
-  const handleClearAllCart = () => setSelectedVendors([]);
+  const handleShowAll = () => setShowCartOnly(false);
+  useEffect(() => {
+    if (showCartOnly && selectedVendors.length === 0) setShowCartOnly(false);
+  }, [showCartOnly, selectedVendors]);
 
   const isVendorSelected = (vendorId: string) =>
     selectedVendors.some((v) => v.id === vendorId);
 
   const handleGoToCart = () => {
-    console.log('장바구니로 이동', selectedVendors);
-  };
-
-  const toggleCartModal = () => {
-    setCartModalOpen((v) => !v);
+    setShowCartOnly(true);
+    document
+      .getElementById('vendors-list')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   // 모달 ESC 닫기
@@ -297,12 +306,12 @@ export default function Vendors() {
   }, [cartModalOpen]);
 
   return (
-    <div className="min-h-screen bg-theme-bg [font-family:Georgia,serif]">
+    <div className="min-h-screen bg-theme-bg">
       {/* Hero / 검색 */}
-      <section className="w-full flex justify-center min-h-[180px] md:min-h-[220px] lg:min-h-[240px] py-10 md:py-14 pt-20 md:pt-24">
+      <section className="w-full flex justify-center min-h-[180px] md:min-h-[220px] lg:min-h-[240px] py-10 md:py-14 pt-20 ">
         <div className="w-full max-w-[1200px] px-4 md:px-6">
           <div className="flex flex-col items-center text-center gap-5 md:gap-7">
-            <h3 className="text-2xl md:text-3xl lg:text-4xl font-bold text-amber-900 mt-2 [font-family:Georgia,serif] tracking-wide">
+            <h3 className="text-3xl md:text-3xl lg:text-4xl font-bold text-amber-900 mt-2 tracking-wide">
               웨딩 업체 찾기
             </h3>
 
@@ -346,11 +355,6 @@ export default function Vendors() {
                     <X className="w-4 h-4" />
                   </button>
                 )}
-
-                {/* 단축키 힌트 (데스크톱에서만) */}
-                <kbd className="ml-2 hidden md:flex items-center rounded-md border border-amber-200/70 bg-white/70 px-1.5 py-0.5 text-[10px] text-amber-700/80">
-                  ESC 지우기
-                </kbd>
               </div>
 
               {/* 빠른 카테고리 칩 */}
@@ -411,10 +415,72 @@ export default function Vendors() {
                     />
                   </div>
                 </div>
+                {selectedVendors.length > 0 && (
+                  <div className="mt-4">
+                    {/* 상단: 선택된 업체 정보 */}
+
+                    <button
+                      type="button"
+                      onClick={handleGoToCart}
+                      disabled={selectedVendors.length === 0}
+                      aria-label="선택한 업체 보기"
+                      className={[
+                        'w-full flex items-center justify-between',
+                        'rounded-lg px-4 py-3 text-sm font-medium',
+                        'transition-all duration-200 shadow-lg hover:shadow-xl',
+                        selectedVendors.length === 0
+                          ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                          : 'bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 text-white',
+                      ].join(' ')}
+                    >
+                      {/* 좌측: 개수/라벨 */}
+                      <span className="flex items-center gap-2">
+                        <span
+                          className={[
+                            'px-2 py-1 rounded-full text-sm font-bold',
+                            selectedVendors.length === 0
+                              ? 'bg-gray-300 text-gray-500'
+                              : 'bg-white text-amber-700',
+                          ].join(' ')}
+                        >
+                          {selectedVendors.length}
+                        </span>
+                        <span
+                          className={
+                            selectedVendors.length === 0
+                              ? 'text-gray-500'
+                              : 'text-white/90'
+                          }
+                        >
+                          선택한 업체
+                        </span>
+                      </span>
+
+                      {/* 우측: 총 금액 + 안내 텍스트 */}
+                      <span className="flex items-center gap-2">
+                        <span className="font-bold">
+                          {selectedVendors
+                            .reduce((sum, v) => sum + v.discountPrice, 0)
+                            .toLocaleString('ko-KR')}
+                          원
+                        </span>
+                        <span
+                          className={
+                            selectedVendors.length === 0
+                              ? 'hidden'
+                              : 'opacity-90'
+                          }
+                        >
+                          보기
+                        </span>
+                      </span>
+                    </button>
+                  </div>
+                )}
               </div>
 
               {/* 데스크톱 세로 배치 */}
-              <div className="hidden xl:flex xl:flex-col xl:gap-8 xl:[&>*]:pr-6">
+              <div className="hidden xl:flex xl:flex-col xl:gap-8 xl:[&>*]:pr-6 pb-12">
                 <div className="w-full ">
                   <StoresLists
                     title="업체 종류"
@@ -432,31 +498,129 @@ export default function Vendors() {
                     onCategoryClick={handleRegionClick}
                   />
                 </div>
+                {selectedVendors.length > 0 && (
+                  <div className="w-full pr-6">
+                    {/* 상단: 선택된 업체 정보 */}
+                    <div className="mb-3 p-3 bg-amber-50 border border-amber-200 rounded-lg">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <span className="bg-amber-600 text-white text-sm font-bold px-2 py-1 rounded-full">
+                            {selectedVendors.length}
+                          </span>
+                          <span className="text-amber-800 font-medium text-sm">
+                            선택한 업체
+                          </span>
+                        </div>
+                        <span className="text-amber-900 font-bold text-xs">
+                          {selectedVendors
+                            .reduce((sum, v) => sum + v.discountPrice, 0)
+                            .toLocaleString('ko-KR')}
+                          원
+                        </span>
+                      </div>
+                    </div>
 
-                <div>
-                  <CartCard
-                    className="w-full"
-                    selectedVendors={selectedVendors}
-                    onRemoveVendor={handleRemoveFromCart}
-                    onClearAll={handleClearAllCart}
-                    onGoToCart={handleGoToCart}
-                  />
-                </div>
+                    {/* 하단: 분할된 버튼들 */}
+                    <div className="space-y-2">
+                      <button
+                        type="button"
+                        onClick={handleGoToCart}
+                        className="
+    w-full rounded-lg px-4 py-2.5 text-sm font-medium
+    bg-blue-600 hover:bg-blue-700
+    text-white shadow-lg hover:shadow-xl
+    transition-all duration-200
+    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300
+    active:scale-[0.99]
+  "
+                      >
+                        선택한 업체 보기
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             </aside>
 
             {/* 업체 리스트 */}
-            <section className="flex-1 min-w-0">
+            <section id="vendors-list" className="flex-1 min-w-0">
+              {!showCartOnly &&
+                (selectedCategory !== 'all' || searchQuery.trim() !== '') && (
+                  <div className="mb-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <h3 className="text-lg font-semibold text-blue-900 mb-2">
+                          필터링된 결과
+                        </h3>
+                        <div className="space-y-1 text-sm text-blue-700">
+                          {selectedCategory !== 'all' && (
+                            <div className="flex items-center gap-2">
+                              <span className="font-medium">카테고리:</span>
+                              <span className="bg-blue-100 px-2 py-1 rounded-full">
+                                {
+                                  categories.find(
+                                    (c) => c.id === selectedCategory,
+                                  )?.name
+                                }
+                              </span>
+                            </div>
+                          )}
+                          {searchQuery.trim() !== '' && (
+                            <div className="flex items-center gap-2">
+                              <span className="font-medium">검색어:</span>
+                              <span className="bg-blue-100 px-2 py-1 rounded-full">
+                                "{searchQuery.trim()}"
+                              </span>
+                            </div>
+                          )}
+                          {selectedRegion !== 'all' && (
+                            <div className="flex items-center gap-2">
+                              <span className="font-medium">지역:</span>
+                              <span className="bg-blue-100 px-2 py-1 rounded-full">
+                                {
+                                  regions.find((r) => r.id === selectedRegion)
+                                    ?.name
+                                }
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedCategory('all');
+                          setSelectedRegion('all');
+                          setSearchQuery('');
+                        }}
+                        className="text-sm bg-white border border-blue-300 text-blue-700 px-4 py-2 rounded-lg hover:bg-blue-50 transition whitespace-nowrap"
+                      >
+                        필터 초기화
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+              {/* 업체 개수, 정렬 헤더 */}
               <div className="mb-6 md:mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div className="flex flex-col sm:flex-row sm:items-baseline gap-2">
-                  <h2 className="text-xl md:text-2xl font-bold text-amber-900 [font-family:Georgia,serif]">
-                    {filteredVendors.length}개 업체
-                  </h2>
-                  <span className="text-amber-700/70 text-sm md:text-base [font-family:Georgia,serif]">
-                    {selectedCategory === 'all'
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 w-full">
+                  <span className="text-2xl font-semibold text-amber-900">
+                    {showCartOnly
+                      ? '선택된 업체 목록'
+                      : selectedCategory === 'all' && searchQuery.trim() === ''
                       ? '전체 업체'
-                      : categories.find((c) => c.id === selectedCategory)?.name}
+                      : '검색 결과'}
                   </span>
+
+                  {showCartOnly && (
+                    <button
+                      type="button"
+                      onClick={handleShowAll}
+                      className="text-sm bg-white border border-amber-300 text-amber-700 px-4 py-2 rounded-lg hover:bg-amber-50 transition whitespace-nowrap"
+                    >
+                      전체 업체 보기
+                    </button>
+                  )}
                 </div>
 
                 <select
@@ -470,125 +634,60 @@ export default function Vendors() {
                   <option>할인률 높은순</option>
                 </select>
               </div>
-
-              <div className="pt-2 pb-24 xl:pb-20">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 md:gap-6">
-                  {filteredVendors.map((v) => (
-                    <ContentsCards
-                      key={v.id}
-                      id={v.id}
-                      name={v.name}
-                      location={v.location}
-                      originalPrice={v.originalPrice}
-                      discountPrice={v.discountPrice}
-                      discountPercent={v.discountPercent}
-                      imageUrl={v.imageUrl}
-                      onClick={() => handleVendorClick(v.id)}
-                      onAddToCart={handleAddToCart}
-                      isSelected={isVendorSelected(v.id)}
-                    />
-                  ))}
+              {/* 검색 결과가 없을 때 */}
+              {filteredVendors.length === 0 && (
+                <div className="text-center py-16">
+                  <div className="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
+                    <Search className="w-8 h-8 text-gray-400" />
+                  </div>
+                  <h3 className="text-lg font-medium text-gray-900 mb-2">
+                    검색 결과가 없습니다
+                  </h3>
+                  <p className="text-gray-600 mb-4">
+                    다른 검색어나 필터 조건을 시도해보세요.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedCategory('all');
+                      setSelectedRegion('all');
+                      setSearchQuery('');
+                      setShowCartOnly(false);
+                    }}
+                    className="bg-amber-600 text-white px-6 py-3 rounded-lg hover:bg-amber-700 transition"
+                  >
+                    전체 업체 보기
+                  </button>
                 </div>
+              )}
+              <div className="pt-2 pb-24 xl:pb-20">
+                {filteredVendors.length > 0 && (
+                  <div className="pt-2 pb-24 xl:pb-20">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols- gap-4 md:gap-6">
+                      {filteredVendors.map((v) => (
+                        <ContentsCards
+                          key={v.id}
+                          id={v.id}
+                          name={v.name}
+                          location={v.location}
+                          originalPrice={v.originalPrice}
+                          discountPrice={v.discountPrice}
+                          discountPercent={v.discountPercent}
+                          imageUrl={v.imageUrl}
+                          onClick={() => handleVendorClick(v.id)}
+                          onAddToCart={handleAddToCart}
+                          isSelected={isVendorSelected(v.id)}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
+              {/* </div> */}
             </section>
           </div>
         </div>
       </main>
-
-      {/* 하단 고정 장바구니 요약 (모든 해상도에서 표시) */}
-      {selectedVendors.length > 0 && (
-        <div className="fixed bottom-0 left-0 right-0 z-[60] bg-white border-t border-amber-200 shadow-2xl">
-          <div className="px-4 py-3">
-            <button
-              onClick={toggleCartModal}
-              className="w-full bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 text-white font-medium py-3 px-4 rounded-lg transition-all duration-200 [font-family:Georgia,serif] flex items-center justify-between shadow-lg hover:shadow-xl transform hover:scale-[1.02]"
-              aria-expanded={cartModalOpen}
-              aria-controls="cart-dialog"
-            >
-              <div className="flex items-center gap-2">
-                <span className="bg-white text-amber-600 text-sm font-bold px-2 py-1 rounded-full">
-                  {selectedVendors.length}
-                </span>
-                <span>선택한 업체 보기</span>
-              </div>
-              <span className="text-sm font-semibold">
-                {selectedVendors
-                  .reduce((sum, v) => sum + v.discountPrice, 0)
-                  .toLocaleString('ko-KR')}
-                원
-              </span>
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* 장바구니 모달 (모든 해상도) */}
-      {cartModalOpen && (
-        <div
-          className="fixed inset-0 z-[100] flex items-end md:items-center justify-center"
-          role="dialog"
-          aria-modal="true"
-          id="cart-dialog"
-        >
-          {/* 배경 오버레이 */}
-          <div
-            className="absolute inset-0 bg-black/50 animate-fade-in"
-            onClick={() => setCartModalOpen(false)}
-            aria-hidden="true"
-          />
-          {/* 모달 패널: 모바일 바텀시트 / 데스크톱 중앙 카드 */}
-          <div className="relative w-full md:max-w-xl md:mx-auto bg-white rounded-t-2xl md:rounded-2xl max-h-[80vh] md:max-h-[85vh] overflow-hidden shadow-2xl animate-slide-up md:animate-slide-up">
-            {/* 드래그 핸들 (모바일) */}
-            <div className="flex justify-center pt-3 pb-1 md:hidden">
-              <div className="w-12 h-1 bg-gray-300 rounded-full"></div>
-            </div>
-
-            {/* 헤더 */}
-            <div className="px-4 py-3 border-b border-gray-100">
-              <div className="flex items-center justify-between">
-                <h3 className="text-lg font-semibold text-amber-900 [font-family:Georgia,serif]">
-                  선택한 업체
-                </h3>
-                <button
-                  onClick={() => setCartModalOpen(false)}
-                  className="p-2 rounded-full hover:bg-gray-100 transition-colors"
-                  aria-label="모달 닫기"
-                >
-                  <span className="text-xl text-gray-400">×</span>
-                </button>
-              </div>
-            </div>
-
-            {/* 내용 */}
-            <div className="px-4 py-4 overflow-y-auto max-h-[60vh] md:max-h-[70vh]">
-              <CartCard
-                className="w-full"
-                selectedVendors={selectedVendors}
-                onRemoveVendor={handleRemoveFromCart}
-                onClearAll={handleClearAllCart}
-                onGoToCart={() => {
-                  handleGoToCart();
-                  setCartModalOpen(false);
-                }}
-              />
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 애니메이션 스타일 */}
-      <style>{`
-        @keyframes slideUp {
-          from { transform: translateY(100%); opacity: 0; }
-          to   { transform: translateY(0); opacity: 1; }
-        }
-        @keyframes fade-in {
-          from { opacity: 0; }
-          to   { opacity: 1; }
-        }
-        .animate-slide-up { animation: slideUp 0.3s ease-out; }
-        .animate-fade-in { animation: fade-in 0.3s ease-out; }
-      `}</style>
     </div>
   );
 }

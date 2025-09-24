@@ -1,143 +1,95 @@
 // src/api/coupleService.ts
-import type { 
-  InviteCodeResponse, 
-  AcceptInviteResponse,
-  GetCoupleInfoResponse,
-  DisconnectCoupleResponse 
-} from '../types/couple';
 
-// API Base URL - 백엔드 서버 포트 8081
-const API_BASE_URL = 'http://localhost:8081';
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || 'http://j13a606.p.ssafy.io:8081';
 
-// 인증 토큰 가져오기
-const getAuthToken = (): string | null => {
-  return localStorage.getItem('token');
-};
+// -------------------- 타입 정의 --------------------
+export interface InviteCodeGeneratePayload {
+  email: string;
+}
 
-// 공통 헤더 생성
-const getHeaders = (): Record<string, string> => {
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-  };
-  
-  const token = getAuthToken();
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
+export interface InviteCodeGenerateResponse {
+  message: string;
+  data: string; // 초대 코드
+}
+
+export interface InviteCodeAcceptPayload {
+  email: string;
+}
+
+export interface InviteCodeAcceptResponse {
+  message: string;
+  data: null;
+}
+
+// -------------------- 유틸 --------------------
+function parseJsonSafe<T = unknown>(text: string): T | null {
+  try { 
+    return JSON.parse(text) as T; 
+  } catch { 
+    return null; 
   }
-  
-  return headers;
-};
+}
 
-// API 에러 처리 함수
-const handleApiError = async (response: Response): Promise<never> => {
-  let errorMessage = '요청에 실패했습니다.';
-  
-  try {
-    const errorData = await response.json();
-    errorMessage = errorData.message || errorMessage;
-  } catch {
-    // JSON 파싱 실패 시 기본 메시지 사용
-  }
-  
-  throw new Error(errorMessage);
-};
+function extractToken(response: Response, body: any): string | null {
+  const header = response.headers.get('Authorization') || response.headers.get('authorization');
+  if (header) return header.replace(/^Bearer\s+/i, '');
+  return body?.data?.token ?? body?.token ?? null;
+}
 
-/**
- * 커플 연동 초대 코드 생성
- * POST /api/couple/invite
- */
-export const generateInviteCode = async (email: string): Promise<InviteCodeResponse> => {
-  const request = { email };
-  
-  const response = await fetch(`${API_BASE_URL}/api/couple/invite`, {
+// -------------------- 초대 코드 생성 --------------------
+export async function generateInviteCode(
+  payload: InviteCodeGeneratePayload
+): Promise<InviteCodeGenerateResponse> {
+  const res = await fetch(`${API_BASE_URL}/api/couple/invite`, {
     method: 'POST',
-    headers: getHeaders(),
-    body: JSON.stringify(request),
+    headers: { 
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${localStorage.getItem('token') || ''}`,
+    },
+    body: JSON.stringify(payload),
   });
 
-  if (!response.ok) {
-    await handleApiError(response);
+  const text = await res.text();
+  const body = parseJsonSafe<InviteCodeGenerateResponse>(text);
+
+  if (!res.ok) {
+    throw new Error(body?.message || `초대 코드 생성 실패 (${res.status})`);
   }
-
-  return response.json();
-};
-
-/**
- * 커플 연동 초대 수락
- * POST /api/couple/invite/accept/{inviteCode}
- */
-export const acceptInvite = async (inviteCode: string, email: string): Promise<AcceptInviteResponse> => {
-  const request = { email };
   
-  const response = await fetch(`${API_BASE_URL}/api/couple/invite/accept/${inviteCode}`, {
+  if (!body) {
+    throw new Error('빈 응답입니다.');
+  }
+
+  return body;
+}
+
+// -------------------- 초대 코드 수락 --------------------
+export async function acceptInviteCode(
+  inviteCode: string,
+  payload: InviteCodeAcceptPayload
+): Promise<{ body: InviteCodeAcceptResponse; token: string | null }> {
+  const res = await fetch(`${API_BASE_URL}/api/couple/invite/accept/${inviteCode}`, {
     method: 'POST',
-    headers: getHeaders(),
-    body: JSON.stringify(request),
+    headers: { 
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(payload),
   });
 
-  if (!response.ok) {
-    await handleApiError(response);
+  const text = await res.text();
+  const body = parseJsonSafe<InviteCodeAcceptResponse>(text);
+
+  if (!res.ok) {
+    throw new Error(body?.message || `초대 코드 수락 실패 (${res.status})`);
+  }
+  
+  if (!body) {
+    throw new Error('빈 응답입니다.');
   }
 
-  return response.json();
-};
-
-/**
- * 현재 사용자의 커플 정보 조회
- * GET /api/couple/info (가정)
- */
-export const getCoupleInfo = async (): Promise<GetCoupleInfoResponse> => {
-  const response = await fetch(`${API_BASE_URL}/api/couple/info`, {
-    method: 'GET',
-    headers: getHeaders(),
-  });
-
-  if (!response.ok) {
-    await handleApiError(response);
-  }
-
-  return response.json();
-};
-
-/**
- * 커플 연동 해제
- * DELETE /api/couple/disconnect (가정)
- */
-export const disconnectCouple = async (): Promise<DisconnectCoupleResponse> => {
-  const response = await fetch(`${API_BASE_URL}/api/couple/disconnect`, {
-    method: 'DELETE',
-    headers: getHeaders(),
-  });
-
-  if (!response.ok) {
-    await handleApiError(response);
-  }
-
-  return response.json();
-};
-
-/**
- * 초대 코드 유효성 검증
- * GET /api/couple/invite/validate/{inviteCode} (가정)
- */
-export const validateInviteCode = async (inviteCode: string): Promise<{ isValid: boolean; message: string }> => {
-  const response = await fetch(`${API_BASE_URL}/api/couple/invite/validate/${inviteCode}`, {
-    method: 'GET',
-    headers: getHeaders(),
-  });
-
-  if (!response.ok) {
-    await handleApiError(response);
-  }
-
-  return response.json();
-};
-
-// 편의 함수들
-export const coupleService = {
-  generateInviteCode,
-  acceptInvite,
-  getCoupleInfo,
-  disconnectCouple,
-  validateInviteCode,
-};
+  // JWT 토큰 추출 (커플 연동 완료 시 발급)
+  const token = extractToken(res, body);
+  
+  return { body, token };
+}

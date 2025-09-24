@@ -1,109 +1,7 @@
-// // src/services/authService.ts
-// import type { SignupPayload, SignupResponse, ApiError } from '../types/auth';
-
-// const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://j13a606.p.ssafy.io:8081';
-
-// export interface LoginPayload {
-//   email: string;
-//   password: string;
-// }
-
-// export interface LoginResponse {
-//   message: string;
-//   data: {
-//     status: string;
-//     code: string;
-//     message: string;
-//     result: {
-//       email: string;
-//       coupleId: number | null;
-//     };
-//   };
-// }
-
-// export interface AuthError {
-//   message: string;
-//   code?: string;
-// }
-
-// // 로그인 API
-// export async function login(payload: LoginPayload): Promise<LoginResponse> {
-//   console.log('로그인 요청:', payload);
-  
-//   const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
-//     method: 'POST',
-//     headers: { 
-//       'Content-Type': 'application/json',
-//     },
-//     body: JSON.stringify(payload),
-//   });
-
-//   console.log('로그인 응답 상태:', response.status);
-
-//   if (!response.ok) {
-//     const errorText = await response.text();
-//     console.error('로그인 에러 응답:', errorText);
-    
-//     try {
-//       const errorData = JSON.parse(errorText) as AuthError;
-//       throw new Error(errorData.message || `로그인 실패 (${response.status})`);
-//     } catch {
-//       throw new Error(`로그인 실패 (${response.status})`);
-//     }
-//   }
-
-//   const result = await response.json();
-//   console.log('로그인 성공:', result);
-//   return result;
-// }
-
-// // 회원가입 API
-// export async function signup(payload: SignupPayload): Promise<SignupResponse> {
-//   console.log('회원가입 요청:', payload);
-//   console.log('API URL:', `${API_BASE_URL}/api/users/signup`);
-  
-//   // API에 맞는 payload 형태로 변환
-//   const apiPayload = {
-//   email: payload.email,
-//   password: payload.password,
-//   name: payload.name,
-//   inviteCode: payload.inviteCode || null,
-//   selectedCategories: payload.selectedCategories || [] // 이 줄 추가!
-// };
-
-//   const response = await fetch(`${API_BASE_URL}/api/users/signup`, {
-//     method: 'POST',
-//     headers: { 
-//       'Content-Type': 'application/json',
-//     },
-//     body: JSON.stringify(apiPayload),
-//   });
-
-//   console.log('회원가입 응답 상태:', response.status);
-
-//   if (!response.ok) {
-//     const errorText = await response.text();
-//     console.error('회원가입 에러 응답:', errorText);
-    
-//     try {
-//       const errorData = JSON.parse(errorText) as ApiError;
-//       throw new Error(errorData.message || `회원가입 실패 (${response.status})`);
-//     } catch {
-//       throw new Error(`회원가입 실패 (${response.status})`);
-//     }
-//   }
-
-//   const result = await response.json();
-//   console.log('회원가입 성공:', result);
-//   return result;
-// }
-
 // src/api/authService.ts
-
-// 공통 응답 래퍼 (백엔드 APIResponse와 매칭)
 export type ApiEnvelope<T> = {
   status: 'SUCCESS' | 'FAIL';
-  code: string;     // e.g. CREATED, SUCCESS, ...
+  code: string; // e.g. CREATED, SUCCESS, ...
   message: string;
   result: T;
 };
@@ -121,19 +19,6 @@ export interface LoginPayload {
   password: string;
 }
 
-export interface LoginResponse {
-  message: string;
-  data: {
-    status: string;
-    code: string;
-    message: string;
-    result: {
-      email: string;
-      coupleId: number | null;
-    };
-  };
-}
-
 export interface AuthError {
   message: string;
   code?: string;
@@ -144,49 +29,115 @@ export type SignupPayload = {
   email: string;
   password: string;
   name: string;
-  inviteCode?: string;       // 선택 (있으면 포함)
+  inviteCode?: string; // 선택 (있으면 포함)
   selectedCategories: number[];
 };
 
+// =================== 환경설정 ===================
 const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || 'http://j13a606.p.ssafy.io:8081';
+  (import.meta as any).env?.VITE_API_BASE_URL?.replace(/\/$/, '') ||
+  'http://localhost:8081';
 
-// -------------------- 유틸 --------------------
+// 공통 URL 조합
+const url = (p: string) => `${API_BASE_URL}${p.startsWith('/') ? p : `/${p}`}`;
+
+// =================== 유틸 ===================
 function parseJsonSafe<T = unknown>(text: string): T | null {
-  try { return JSON.parse(text) as T; } catch { return null; }
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    return null;
+  }
 }
 
+// 백엔드가 토큰을 어디에 주든 최대한 찾아낸다.
 function extractToken(response: Response, body: any): string | null {
-  const header = response.headers.get('Authorization') || response.headers.get('authorization');
-  if (header) return header.replace(/^Bearer\s+/i, '');
-  return body?.data?.token ?? body?.token ?? null;
+  const header =
+    response.headers.get('Authorization') ||
+    response.headers.get('authorization');
+  if (header) {
+    const m = header.match(/Bearer\s+(.+)$/i);
+    if (m) return m[1];
+  }
+  return (
+    body?.data?.token ??
+    body?.data?.result?.token ??
+    body?.result?.token ??
+    body?.token ??
+    null
+  );
 }
 
-// -------------------- 로그인 --------------------
+async function asTextOrJson(res: Response) {
+  const text = await res.text();
+  const json = parseJsonSafe<any>(text);
+  return { text, json };
+}
+
+function ensureSuccessEnvelope<T>(
+  env: ApiEnvelope<T> | null,
+  res: Response,
+  fallback = '요청에 실패했습니다.',
+): ApiEnvelope<T> {
+  if (!env) throw new Error(fallback);
+  if (env.status !== 'SUCCESS') {
+    // 백엔드 표준 에러 문구 사용
+    throw new Error(
+      env.message || `${env.code || 'ERROR'}: ${fallback} (${res.status})`,
+    );
+  }
+  return env;
+}
+
+// =================== 로그인 ===================
 export async function login(
-  payload: LoginPayload
-): Promise<{ body: LoginResponse; token: string | null }> {
-  const res = await fetch(`${API_BASE_URL}/api/auth/login`, {
+  payload: LoginPayload,
+): Promise<{ user: UserResponse; token: string | null }> {
+  const res = await fetch(url('/api/auth/login'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    // credentials: 'include', // 세션 기반이면 사용
-    body: JSON.stringify(payload),
+    // credentials: 'include', // 쿠키 세션이면 해제
+    body: JSON.stringify({
+      email: payload.email.trim(),
+      password: payload.password,
+    }),
   });
 
-  const text = await res.text();
+  const { json, text } = await asTextOrJson(res);
+
   if (!res.ok) {
-    const err = parseJsonSafe<AuthError>(text);
-    throw new Error(err?.message || `로그인 실패 (${res.status})`);
+    const err = (json as AuthError) || { message: text };
+    throw new Error(
+      err?.message
+        ? `로그인 실패: ${err.message}`
+        : `로그인 실패 (${res.status})`,
+    );
   }
 
-  const body = parseJsonSafe<LoginResponse>(text)!;
-  const token = extractToken(res, body);
-  return { body, token };
+  // 로그인 응답에서 유저 정보 추출
+  const token = extractToken(res, json);
+
+  // envelope 형태의 응답인지 확인
+  let userInfo: UserResponse;
+  if (json?.result) {
+    // envelope 형태: { status, code, message, result: UserResponse }
+    userInfo = json.result;
+  } else if (json?.data?.result) {
+    // 중첩된 형태: { data: { result: UserResponse } }
+    userInfo = json.data.result;
+  } else if (json?.id && json?.email && json?.name) {
+    // 직접적인 UserResponse 형태
+    userInfo = json;
+  } else {
+    throw new Error('로그인 응답에서 유저 정보를 찾을 수 없습니다.');
+  }
+
+  return { user: userInfo, token };
 }
 
-// -------------------- 회원가입 (inviteCode 포함, JSON) --------------------
+// =================== 회원가입 (inviteCode 포함) ===================
 export async function signup(
-  payload: SignupPayload
+  payload: SignupPayload,
 ): Promise<ApiEnvelope<UserResponse>> {
   const apiPayload = {
     email: payload.email.trim(),
@@ -202,21 +153,27 @@ export async function signup(
       : [],
   };
 
-  const res = await fetch(`${API_BASE_URL}/api/users/signup`, {
+  const res = await fetch(url('/api/users/signup'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(apiPayload),
   });
 
-  const text = await res.text();
-  const body = parseJsonSafe<ApiEnvelope<UserResponse>>(text);
-
+  const { json, text } = await asTextOrJson(res);
   if (!res.ok) {
-    throw new Error(body?.message || `회원가입 실패 (${res.status})`);
+    // 백엔드가 envelope를 에러에서도 유지하면 그 문구를 사용
+    const env = parseJsonSafe<ApiEnvelope<any>>(text);
+    if (env?.message) throw new Error(env.message);
+    const err = (json as AuthError) || { message: text };
+    throw new Error(err?.message || `회원가입 실패 (${res.status})`);
   }
-  if (!body) throw new Error('빈 응답입니다.');
-  if (body.status !== 'SUCCESS') {
-    throw new Error(`${body.code}: ${body.message}`);
-  }
-  return body;
+
+  // 정상 응답(envelope) 보장
+  const env = ensureSuccessEnvelope<ApiEnvelope<UserResponse>['result']>(
+    json as ApiEnvelope<UserResponse>,
+    res,
+    '빈 응답입니다.',
+  );
+
+  return env;
 }

@@ -1,27 +1,36 @@
 // FE/src/components/card/JourneyForm.tsx
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { X, Plus, Check } from 'lucide-react';
+import type { Journey } from '../../store/useJourneyStore';
 
-// 타입 정의
-interface JourneyItem {
-  label: string;
-  completed: boolean;
-}
-
-interface JourneyData {
-  title: string;
-  subtitle: string;
-  badge: string;
-  theme: 'yellow' | 'orange' | 'green' | 'blue';
-  items: JourneyItem[];
-  status: 'completed' | 'in-progress' | 'upcoming' | 'cancelled';
-  progress: number;
-}
+type JourneyFormData = Omit<Journey, 'id' | 'createdAt' | 'updatedAt'>;
 
 interface JourneyFormProps {
-  onSubmit: (data: JourneyData) => void;
+  onSubmit: (data: JourneyFormData) => void;
   onCancel: () => void;
-  initialData?: JourneyData | null;
+  initialData?: JourneyFormData | null;
+}
+
+// 'YYYY.MM.DD HH:mm' -> 'YYYY-MM-DDTHH:mm' (input[type=datetime-local] value)
+function toDatetimeLocal(badge: string | undefined): string {
+  if (!badge) return '';
+  // 허용: 'YYYY.MM.DD HH:mm' 또는 'YYYY.MM' 같은 예전 값
+  const mFull = badge.match(/^(\d{4})\.(\d{2})\.(\d{2})\s+(\d{2}):(\d{2})$/);
+  if (mFull) return `${mFull[1]}-${mFull[2]}-${mFull[3]}T${mFull[4]}:${mFull[5]}`;
+  const mMonth = badge.match(/^(\d{4})\.(\d{2})$/);
+  if (mMonth) return `${mMonth[1]}-${mMonth[2]}-01T00:00`;
+  return '';
+}
+
+// 'YYYY-MM-DDTHH:mm' -> 'YYYY.MM.DD HH:mm'
+function toBadgeFormat(dtLocal: string): string {
+  // dtLocal 예: '2024-03-15T14:30'
+  if (!dtLocal) return '';
+  const [date, time] = dtLocal.split('T');
+  if (!date || !time) return '';
+  const [y, m, d] = date.split('-');
+  const [hh, mm] = time.split(':');
+  return `${y}.${m}.${d} ${hh}:${mm}`;
 }
 
 const JourneyForm = ({
@@ -29,10 +38,10 @@ const JourneyForm = ({
   onCancel,
   initialData = null,
 }: JourneyFormProps) => {
-  const [formData, setFormData] = useState<JourneyData>({
+  const [formData, setFormData] = useState<JourneyFormData>({
     title: initialData?.title || '',
     subtitle: initialData?.subtitle || '',
-    badge: initialData?.badge || '',
+    badge: initialData?.badge || '', // 저장은 'YYYY.MM.DD HH:mm' 또는 '언제든'
     theme: initialData?.theme || 'yellow',
     items: initialData?.items || [],
     status: initialData?.status || 'upcoming',
@@ -41,36 +50,54 @@ const JourneyForm = ({
 
   const [newItem, setNewItem] = useState<string>('');
 
-  const handleAddItem = () => {
-    if (newItem.trim()) {
-      setFormData({
-        ...formData,
-        items: [...formData.items, { label: newItem.trim(), completed: false }],
-      });
-      setNewItem('');
+  // datetime-local input value 만들기
+  const datetimeLocalValue = useMemo(
+    () => toDatetimeLocal(formData.badge),
+    [formData.badge]
+  );
+
+  const handleDatetimeChange = (val: string) => {
+    if (!val) {
+      setFormData((p) => ({ ...p, badge: '' }));
+      return;
     }
+    setFormData((p) => ({ ...p, badge: toBadgeFormat(val) }));
+  };
+
+  const setAnytime = () => setFormData((p) => ({ ...p, badge: '언제든' }));
+
+  const handleAddItem = () => {
+    if (!newItem.trim()) return;
+    setFormData((p) => ({
+      ...p,
+      items: [...p.items, { label: newItem.trim(), completed: false }],
+    }));
+    setNewItem('');
   };
 
   const handleRemoveItem = (index: number) => {
-    setFormData({
-      ...formData,
-      items: formData.items.filter((_, i) => i !== index),
-    });
+    setFormData((p) => ({
+      ...p,
+      items: p.items.filter((_, i) => i !== index),
+    }));
   };
 
   const handleToggleItem = (index: number) => {
-    const updatedItems = [...formData.items];
-    updatedItems[index].completed = !updatedItems[index].completed;
-    setFormData({ ...formData, items: updatedItems });
+    setFormData((p) => {
+      const items = [...p.items];
+      items[index] = { ...items[index], completed: !items[index].completed };
+      return { ...p, items };
+    });
   };
 
   const handleSubmit = () => {
-    if (formData.title.trim()) {
-      onSubmit(formData);
-    }
+    if (!formData.title.trim()) return;
+    const badge =
+      formData.badge && formData.badge.trim() ? formData.badge.trim() : '언제든';
+    onSubmit({ ...formData, badge });
   };
 
-  const themeColors: Record<JourneyData['theme'], string> = {
+  const themeColors: Record<JourneyFormData['theme'], string> = {
     yellow: '#fefce8',
     orange: '#fff7ed',
     green: '#f0fdf4',
@@ -85,16 +112,13 @@ const JourneyForm = ({
   ] as const;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
       <div className="bg-white rounded-lg p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-xl font-semibold text-gray-900">
             {initialData ? '여정 수정' : '새 여정 추가'}
           </h2>
-          <button
-            onClick={onCancel}
-            className="p-2 hover:bg-gray-100 rounded-full"
-          >
+          <button onClick={onCancel} className="p-2 hover:bg-gray-100 rounded-full">
             <X className="w-5 h-5 text-gray-400" />
           </button>
         </div>
@@ -109,9 +133,7 @@ const JourneyForm = ({
               <input
                 type="text"
                 value={formData.title}
-                onChange={(e) =>
-                  setFormData({ ...formData, title: e.target.value })
-                }
+                onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                 className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 placeholder="여정 제목을 입력하세요"
                 required
@@ -124,28 +146,37 @@ const JourneyForm = ({
               </label>
               <textarea
                 value={formData.subtitle}
-                onChange={(e) =>
-                  setFormData({ ...formData, subtitle: e.target.value })
-                }
+                onChange={(e) => setFormData({ ...formData, subtitle: e.target.value })}
                 className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 placeholder="여정에 대한 설명을 입력하세요"
                 rows={3}
               />
             </div>
 
+            {/* ✅ 날짜/시간 선택 */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                날짜/배지
-              </label>
+              <div className="flex items-center justify-between mb-2">
+                <label className="block text-sm font-medium text-gray-700">
+                  날짜/시간 선택
+                </label>
+                <button
+                  type="button"
+                  onClick={setAnytime}
+                  className="text-xs text-gray-600 underline hover:text-gray-800"
+                >
+                  ‘언제든’으로 설정
+                </button>
+              </div>
               <input
-                type="text"
-                value={formData.badge}
-                onChange={(e) =>
-                  setFormData({ ...formData, badge: e.target.value })
-                }
+                type="datetime-local"
+                value={datetimeLocalValue}
+                onChange={(e) => handleDatetimeChange(e.target.value)}
                 className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                placeholder="2024년 3월 또는 진행중 등"
               />
+              <p className="mt-1 text-xs text-gray-500">
+                저장되는 배지 값:{' '}
+                <b>{formData.badge || '미설정 → 저장 시 “언제든”'}</b>
+              </p>
             </div>
           </div>
 
@@ -160,7 +191,7 @@ const JourneyForm = ({
                 onChange={(e) =>
                   setFormData({
                     ...formData,
-                    status: e.target.value as JourneyData['status'],
+                    status: e.target.value as JourneyFormData['status'],
                   })
                 }
                 className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
@@ -184,10 +215,7 @@ const JourneyForm = ({
                   max="100"
                   value={formData.progress}
                   onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      progress: parseInt(e.target.value),
-                    })
+                    setFormData({ ...formData, progress: parseInt(e.target.value, 10) })
                   }
                   className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
                 />
@@ -211,13 +239,9 @@ const JourneyForm = ({
                       ? 'border-gray-800 scale-110'
                       : 'border-gray-300 hover:border-gray-400'
                   }`}
-                  style={{
-                    backgroundColor: themeColors[color],
-                  }}
+                  style={{ backgroundColor: themeColors[color] }}
                 >
-                  {formData.theme === color && (
-                    <Check className="w-4 h-4 text-gray-800" />
-                  )}
+                  {formData.theme === color && <Check className="w-4 h-4 text-gray-800" />}
                 </button>
               ))}
             </div>
@@ -229,7 +253,7 @@ const JourneyForm = ({
             </div>
           </div>
 
-          {/* 체크리스트 항목 */}
+          {/* 체크리스트 */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               체크리스트 항목
@@ -239,9 +263,12 @@ const JourneyForm = ({
                 type="text"
                 value={newItem}
                 onChange={(e) => setNewItem(e.target.value)}
-                onKeyPress={(e) =>
-                  e.key === 'Enter' && (e.preventDefault(), handleAddItem())
-                }
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleAddItem();
+                  }
+                }}
                 className="flex-1 border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 placeholder="새 항목 추가"
               />
@@ -257,30 +284,17 @@ const JourneyForm = ({
             {formData.items.length > 0 && (
               <div className="space-y-2 max-h-40 overflow-y-auto border border-gray-200 rounded-lg p-3">
                 {formData.items.map((item, index) => (
-                  <div
-                    key={index}
-                    className="flex items-center gap-3 p-2 bg-gray-50 rounded-lg"
-                  >
+                  <div key={index} className="flex items-center gap-3 p-2 bg-gray-50 rounded-lg">
                     <button
                       type="button"
                       onClick={() => handleToggleItem(index)}
                       className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-colors ${
-                        item.completed
-                          ? 'bg-green-500 border-green-500'
-                          : 'border-gray-300 hover:border-gray-400'
+                        item.completed ? 'bg-green-500 border-green-500' : 'border-gray-300 hover:border-gray-400'
                       }`}
                     >
-                      {item.completed && (
-                        <Check className="w-3 h-3 text-white" />
-                      )}
+                      {item.completed && <Check className="w-3 h-3 text-white" />}
                     </button>
-                    <span
-                      className={`flex-1 text-sm ${
-                        item.completed
-                          ? 'line-through text-gray-500'
-                          : 'text-gray-900'
-                      }`}
-                    >
+                    <span className={`flex-1 text-sm ${item.completed ? 'line-through text-gray-500' : 'text-gray-900'}`}>
                       {item.label}
                     </span>
                     <button

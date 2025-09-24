@@ -306,12 +306,12 @@ export default function Vendors() {
   }, [cartModalOpen]);
 
   return (
-    <div className="min-h-screen bg-theme-bg">
+    <div className="min-h-screen bg-theme-bg [font-family:Georgia,serif]">
       {/* Hero / 검색 */}
-      <section className="w-full flex justify-center min-h-[180px] md:min-h-[220px] lg:min-h-[240px] py-10 md:py-14 pt-20 ">
+      <section className="w-full flex justify-center min-h-[180px] md:min-h-[220px] lg:min-h-[240px] py-10 md:py-14 pt-10 pb-10 ">
         <div className="w-full max-w-[1200px] px-4 md:px-6">
           <div className="flex flex-col items-center text-center gap-5 md:gap-7">
-            <h3 className="text-3xl md:text-3xl lg:text-4xl font-bold text-amber-900 mt-2 tracking-wide">
+            <h3 className="text-3xl md:text-3xl lg:text-4xl text-amber-900 mt-2 tracking-wide pb-6">
               웨딩 업체 찾기
             </h3>
 
@@ -341,7 +341,7 @@ export default function Vendors() {
                     }
                   }}
                   placeholder="업체명을 검색하세요"
-                  className="flex-1 bg-transparent outline-none text-amber-900 placeholder:text-amber-600/60 text-sm md:text-base [font-family:Georgia,serif]"
+                  className="flex-1 bg-transparent outline-none text-amber-900 placeholder:text-amber-600/60 text-sm md:text-base "
                 />
 
                 {/* 지우기 버튼 */}
@@ -426,7 +426,7 @@ export default function Vendors() {
                       aria-label="선택한 업체 보기"
                       className={[
                         'w-full flex items-center justify-between',
-                        'rounded-lg px-4 py-3 text-sm font-medium',
+                        'rounded-lg px-4 py-3 text-sm',
                         'transition-all duration-200 shadow-lg hover:shadow-xl',
                         selectedVendors.length === 0
                           ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
@@ -437,7 +437,7 @@ export default function Vendors() {
                       <span className="flex items-center gap-2">
                         <span
                           className={[
-                            'px-2 py-1 rounded-full text-sm font-bold',
+                            'px-2 py-1 rounded-full text-sm',
                             selectedVendors.length === 0
                               ? 'bg-gray-300 text-gray-500'
                               : 'bg-white text-amber-700',
@@ -458,7 +458,7 @@ export default function Vendors() {
 
                       {/* 우측: 총 금액 + 안내 텍스트 */}
                       <span className="flex items-center gap-2">
-                        <span className="font-bold">
+                        <span className="">
                           {selectedVendors
                             .reduce((sum, v) => sum + v.discountPrice, 0)
                             .toLocaleString('ko-KR')}
@@ -504,14 +504,14 @@ export default function Vendors() {
                     <div className="mb-3 p-3 bg-amber-50 border border-amber-200 rounded-lg">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <span className="bg-amber-600 text-white text-sm font-bold px-2 py-1 rounded-full">
+                          <span className="bg-amber-600 text-white text-sm px-2 py-1 rounded-full">
                             {selectedVendors.length}
                           </span>
-                          <span className="text-amber-800 font-medium text-sm">
+                          <span className="text-amber-800 text-sm">
                             선택한 업체
                           </span>
                         </div>
-                        <span className="text-amber-900 font-bold text-xs">
+                        <span className="text-amber-900 text-xs">
                           {selectedVendors
                             .reduce((sum, v) => sum + v.discountPrice, 0)
                             .toLocaleString('ko-KR')}
@@ -526,7 +526,7 @@ export default function Vendors() {
                         type="button"
                         onClick={handleGoToCart}
                         className="
-    w-full rounded-lg px-4 py-2.5 text-sm font-medium
+    w-full rounded-lg px-4 py-2.5 text-sm
     bg-blue-600 hover:bg-blue-700
     text-white shadow-lg hover:shadow-xl
     transition-all duration-200
@@ -542,6 +542,9 @@ export default function Vendors() {
               </div>
             </aside>
 
+            {/* 구분선 */}
+            <div className="xl:hidden border-t border-gray-200 my-6"></div>
+
             {/* 업체 리스트 */}
             <section id="vendors-list" className="flex-1 min-w-0">
               {!showCartOnly &&
@@ -549,13 +552,13 @@ export default function Vendors() {
                   <div className="mb-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
                     <div className="flex items-start justify-between">
                       <div>
-                        <h3 className="text-lg font-semibold text-blue-900 mb-2">
+                        <h3 className="text-lg text-blue-900 mb-2">
                           필터링된 결과
                         </h3>
                         <div className="space-y-1 text-sm text-blue-700">
                           {selectedCategory !== 'all' && (
                             <div className="flex items-center gap-2">
-                              <span className="font-medium">카테고리:</span>
+                              <span className="">카테고리:</span>
                               <span className="bg-blue-100 px-2 py-1 rounded-full">
                                 {
                                   categories.find(
@@ -567,7 +570,7 @@ export default function Vendors() {
                           )}
                           {searchQuery.trim() !== '' && (
                             <div className="flex items-center gap-2">
-                              <span className="font-medium">검색어:</span>
+                              <span className="">검색어:</span>
                               <span className="bg-blue-100 px-2 py-1 rounded-full">
                                 "{searchQuery.trim()}"
                               </span>
@@ -575,7 +578,7 @@ export default function Vendors() {
                           )}
                           {selectedRegion !== 'all' && (
                             <div className="flex items-center gap-2">
-                              <span className="font-medium">지역:</span>
+                              <span className="">지역:</span>
                               <span className="bg-blue-100 px-2 py-1 rounded-full">
                                 {
                                   regions.find((r) => r.id === selectedRegion)
@@ -604,7 +607,7 @@ export default function Vendors() {
               {/* 업체 개수, 정렬 헤더 */}
               <div className="mb-6 md:mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 w-full">
-                  <span className="text-2xl font-semibold text-amber-900">
+                  <span className="text-2xl text-amber-900">
                     {showCartOnly
                       ? '선택된 업체 목록'
                       : selectedCategory === 'all' && searchQuery.trim() === ''
@@ -626,7 +629,7 @@ export default function Vendors() {
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
-                  className="text-sm md:text-base rounded-lg border border-amber-200 bg-white px-4 py-3 shadow-sm w-full sm:w-auto focus:ring-2 focus:ring-amber-400 focus:border-transparent transition-all duration-200 [font-family:Georgia,serif] text-amber-900"
+                  className="text-sm md:text-base rounded-lg border border-amber-200 bg-white px-4 py-3 shadow-sm w-full sm:w-auto focus:ring-2 focus:ring-amber-400 focus:border-transparent transition-all duration-200  text-amber-900"
                 >
                   <option>인기순</option>
                   <option>가격 낮은순</option>
@@ -640,7 +643,7 @@ export default function Vendors() {
                   <div className="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
                     <Search className="w-8 h-8 text-gray-400" />
                   </div>
-                  <h3 className="text-lg font-medium text-gray-900 mb-2">
+                  <h3 className="text-lg text-gray-900 mb-2">
                     검색 결과가 없습니다
                   </h3>
                   <p className="text-gray-600 mb-4">

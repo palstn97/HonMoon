@@ -149,7 +149,7 @@ const CoupleJoinModal: React.FC<CoupleJoinModalProps> = ({
                 <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-pink-100 text-pink-600">
                   <Heart className="h-5 w-5" />
                 </div>
-                <h2 id="join-modal-title" className="text-lg font-semibold text-slate-900">
+                <h2 id="join-modal-title" className="text-sm font-semibold text-slate-900">
                   파트너 등록하기
                 </h2>
                 <p id="join-modal-desc" className="mt-1 text-sm text-slate-500">

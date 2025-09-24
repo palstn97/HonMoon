@@ -182,7 +182,7 @@ export const mapApiToBudgetCategory = (
 // ========== API 서비스 클래스 (새로 추가) ==========
 
 class BudgetApiService {
-  private baseUrl = 'http://j13a606.p.ssafy.io:8081/api'
+  private baseUrl = 'http://j13a606.p.ssafy.io:3000/api'
   private token: string | null = null
 
   setToken(token: string) {

@@ -1,5 +1,6 @@
 // JourneySimple.tsx
 import clsx from 'clsx';
+import { X } from 'lucide-react';
 
 interface JourneySimpleProps {
   title?: string;
@@ -10,8 +11,7 @@ interface JourneySimpleProps {
   index?: number;
   status?: 'completed' | 'in-progress' | 'upcoming' | 'cancelled';
   progress?: number; // 없으면 items 기준으로 계산
-
-
+  onDelete?: () => void;
 }
 
 export default function JourneySimple(
@@ -24,7 +24,7 @@ export default function JourneySimple(
     index = 0,
     status = 'upcoming',
     progress,
-
+    onDelete,
   }: JourneySimpleProps = {} as JourneySimpleProps,
 ) {
   // 진행률: 전달값 우선, 없으면 items로 계산
@@ -32,7 +32,9 @@ export default function JourneySimple(
     typeof progress === 'number'
       ? Math.max(0, Math.min(100, progress))
       : items.length
-      ? Math.round((items.filter((i) => i.completed).length / items.length) * 100)
+      ? Math.round(
+          (items.filter((i) => i.completed).length / items.length) * 100,
+        )
       : 0;
 
   // 테마별 스타일 토큰
@@ -98,11 +100,21 @@ export default function JourneySimple(
         T.grad,
         'shadow-sm ring-1',
         T.ring,
-        'transition-all duration-300 hover:shadow-lg hover:-translate-y-[1px]',
-        'mb-4 md:mb-5'
+        'transition-all duration-300 hover:shadow-md ',
+        'mb-4 md:mb-5',
       )}
       aria-label={`${index + 1}단계: ${title}`}
     >
+      {onDelete && (
+        <button
+          onClick={onDelete}
+          className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-700"
+          aria-label="여정 삭제"
+          title="삭제"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      )}
       {/* 좌측 타임라인 가이드 */}
       <div className="absolute left-10 top-6 bottom-6 border-l-2 border-dashed border-slate-200/80" />
       {/* 단계 인덱스 배지 */}
@@ -131,7 +143,12 @@ export default function JourneySimple(
             <span className="rounded-full border px-3 py-1 text-xs font-medium text-slate-600 bg-white/70">
               🗓️ {badge}
             </span>
-            <span className={clsx('rounded-full border px-3 py-1 text-xs font-semibold', statusTone)}>
+            <span
+              className={clsx(
+                'rounded-full border px-3 py-1 text-xs font-semibold',
+                statusTone,
+              )}
+            >
               {status === 'completed'
                 ? '완료'
                 : status === 'in-progress'
@@ -160,7 +177,9 @@ export default function JourneySimple(
                     it.completed ? T.dotOn : T.dotOff,
                   )}
                 />
-                <span className={clsx(it.completed && 'line-through opacity-70')}>
+                <span
+                  className={clsx(it.completed && 'line-through opacity-70')}
+                >
                   {it.label}
                 </span>
               </span>
@@ -173,7 +192,9 @@ export default function JourneySimple(
           <div className="mt-5">
             <div className="mb-2 flex items-center justify-between text-[11px] text-slate-500">
               <span>Progress</span>
-              <span className="font-medium text-slate-700">{computedProgress}%</span>
+              <span className="font-medium text-slate-700">
+                {computedProgress}%
+              </span>
             </div>
             <div className="h-2 w-full rounded-full bg-slate-200/70">
               <div

@@ -64,62 +64,69 @@ export default function ContentsCards({
   };
 
   return (
-    <div
-      className={`bg-white rounded-lg overflow-hidden shadow-sm border transition-all duration-200 ${
-        isSelected ? 'border-amber-400 ring-2 ring-amber-100' : 'border-gray-200 hover:shadow-md'
-      } ${className}`}
-    >
+    <div className={`transition-all duration-200 ${className}`}>
       {/* 이미지 영역 */}
-      <div className="relative cursor-pointer" onClick={() => onClick(id)}>
+      <div className="relative cursor-pointer mb-3" onClick={() => onClick(id)}>
         <img
           src={imageUrl}
           alt={name}
-          className="w-full h-48 object-cover"
+          className="w-full h-48 object-cover rounded-lg"
         />
-        {/* 할인 배지 */}
-        {discountPercent && (
-          <div className="absolute top-3 left-3 bg-red-500 text-white text-sm font-bold px-2 py-1 rounded">
-            -{discountPercent}%
-          </div>
-        )}
-
-        {/* 선택 버튼 */}
-        {onAddToCart && (
-          <button
-            onClick={handleAddToCart}
-            className={`absolute top-3 right-3 w-8 h-8 rounded-full flex items-center justify-center transition-all duration-200 ${
-              isSelected
-                ? 'bg-amber-400 text-gray-900 hover:bg-amber-500'
-                : 'bg-white/80 text-gray-700 hover:bg-white hover:scale-110'
-            }`}
-          >
-            {isSelected ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-          </button>
-        )}
       </div>
 
-      {/* 정보 영역 */}
-      <div className="p-4 cursor-pointer" onClick={() => onClick(id)}>
-        <h3 className="text-lg font-semibold text-gray-900 mb-1">
-          {name}
-        </h3>
+      {/* 정보 영역 - 사진 아래 배치 */}
+      <div className="space-y-2">
+        {/* 업체명과 장바구니 버튼 */}
+        <div className="flex items-center justify-between">
+          <h3
+            className="text-base text-gray-900 cursor-pointer hover:text-amber-700 transition-colors flex-1 truncate pr-2"
+            onClick={() => onClick(id)}
+          >
+            {name}
+          </h3>
 
-        <p className="text-sm text-gray-600 mb-3">
+          {/* 장바구니 버튼 */}
+          {onAddToCart && (
+            <button
+              onClick={handleAddToCart}
+              className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-200 flex-shrink-0 ${
+                isSelected
+                  ? 'bg-amber-400 text-gray-900 hover:bg-amber-500'
+                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200 hover:scale-110'
+              }`}
+            >
+              {isSelected ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+            </button>
+          )}
+        </div>
+
+        {/* 위치 정보 */}
+        <p className="text-xs text-gray-600 cursor-pointer" onClick={() => onClick(id)}>
           {location}
         </p>
 
-        <div className="flex items-center gap-2">
-          {/* 원래 가격 (할인 시) */}
-          {originalPrice && (
-            <span className="text-sm text-gray-400 line-through">
-              {formatPrice(originalPrice)}
-            </span>
-          )}
+        {/* 가격 정보와 할인율 */}
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            {/* 원래 가격 (할인 시) */}
+            {originalPrice && (
+              <span className="text-xs text-gray-400 line-through">
+                {formatPrice(originalPrice)}
+              </span>
+            )}
 
-          {/* 할인 가격 */}
-          <span className="text-lg font-bold text-gray-900">
-            {formatPrice(discountPrice)}
-          </span>
+            {/* 할인 가격 */}
+            <span className="text-sm text-gray-900">
+              {formatPrice(discountPrice)}
+            </span>
+          </div>
+
+          {/* 할인 배지 */}
+          {discountPercent && (
+            <div className="bg-red-500 text-white text-xs px-2 py-1 rounded">
+              -{discountPercent}%
+            </div>
+          )}
         </div>
       </div>
     </div>

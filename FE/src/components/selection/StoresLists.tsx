@@ -10,7 +10,6 @@ type Props = {
   categories: Category[];
   selectedCategory: string;
   onCategoryClick: (id: string) => void;
-  /** 'menu' = 아이콘+두 줄 메뉴형, 'chips' = 기존 칩형 */
   variant?: 'menu' | 'chips';
   className?: string;
 };
@@ -25,10 +24,10 @@ export default function StoresLists({
   className = '',
 }: Props) {
   if (variant === 'chips') {
-    // ✅ 칩형 (기존 느낌 유지 옵션)
+
     return (
       <section className={className} aria-label={title}>
-        <h3 className="mb-2 text-sm font-semibold text-amber-900 [font-family:Georgia,serif]">
+        <h3 className="mb-2 text-md font-semibold text-amber-900 [font-family:Georgia,serif]">
           {title}
         </h3>
         <div className="flex flex-wrap gap-2">
@@ -72,7 +71,7 @@ export default function StoresLists({
       className={`rounded-xl bg-white/80 backdrop-blur p-3 ring-1 ring-amber-100 shadow-sm ${className}`}
       aria-label={title}
     >
-      <h3 className="px-2 pb-2 text-sm font-semibold text-amber-900 [font-family:Georgia,serif]">
+      <h3 className="px-2 pb-2 text-xs text-amber-900 [font-family:Georgia,serif]">
         {title}
       </h3>
       <ul className="space-y-1">
@@ -98,7 +97,7 @@ export default function StoresLists({
                   
                   <div className="text-left">
                     <div
-                      className={`text-sm font-semibold leading-tight
+                      className={`text-sm leading-tight
                       ${active ? 'text-amber-900' : 'text-amber-800'}`}
                     >
                       {c.name}
@@ -108,7 +107,7 @@ export default function StoresLists({
                 </div>
                 {/* count badge */}
                 <span
-                  className={`ml-auto inline-flex min-w-[32px] items-center justify-center rounded-full px-2 py-0.5 text-xs
+                  className={`ml-auto inline-flex min-w-[24px] items-center justify-center rounded-full px-1.5 py-0.5 text-xs
                   ${
                     active
                       ? 'bg-amber-600 text-white'

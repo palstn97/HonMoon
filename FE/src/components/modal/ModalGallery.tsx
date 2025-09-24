@@ -1,5 +1,5 @@
 // components/modal/ModalGallery.tsx
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Image } from 'lucide-react';
 import BaseModal from '../common/BaseModal';
 
@@ -14,20 +14,44 @@ type ModalGalleryProps = {
 };
 
 const ModalGallery: React.FC<ModalGalleryProps> = ({
-  open, title, images, index, onClose, onPrev, onNext
+  open,
+  title,
+  images,
+  index,
+  onClose,
+  onPrev,
+  onNext,
 }) => {
+  const [isTransitioning, setIsTransitioning] = useState(false);
+
   // Arrow key navigation
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowLeft') onPrev();
-      if (e.key === 'ArrowRight') onNext();
+      if (e.key === 'ArrowLeft') handlePrev();
+      if (e.key === 'ArrowRight') handleNext();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onPrev, onNext]);
 
-  const src = images[index];
+  const handlePrev = () => {
+    if (isTransitioning) return;
+    setIsTransitioning(true);
+    setTimeout(() => {
+      onPrev();
+      setIsTransitioning(false);
+    }, 150);
+  };
+
+  const handleNext = () => {
+    if (isTransitioning) return;
+    setIsTransitioning(true);
+    setTimeout(() => {
+      onNext();
+      setIsTransitioning(false);
+    }, 150);
+  };
 
   return (
     <BaseModal
@@ -53,43 +77,53 @@ const ModalGallery: React.FC<ModalGalleryProps> = ({
 
       {/* Image Container */}
       <div className="relative rounded-xl bg-white overflow-hidden shadow-lg border border-slate-200">
-        <img
-          src={src}
-          alt=""
-          className="w-full max-h-[60vh] object-contain bg-slate-50"
-          loading="lazy"
-          decoding="async"
-        />
+        <div className="relative w-full h-[60vh] overflow-hidden">
+          {/* Image Slider */}
+          <div
+            className="flex transition-transform duration-300 ease-in-out h-full"
+            style={{
+              transform: `translateX(-${index * 100}%)`,
+            }}
+          >
+            {images.map((src, i) => (
+              <div
+                key={i}
+                className="w-full h-full flex-shrink-0 flex items-center justify-center bg-slate-50"
+              >
+                <img
+                  src={src}
+                  alt=""
+                  className="max-w-full max-h-full object-contain"
+                  loading={Math.abs(i - index) <= 1 ? 'eager' : 'lazy'}
+                  decoding="async"
+                />
+              </div>
+            ))}
+          </div>
 
-        {/* Navigation Buttons */}
-        {images.length > 1 && (
-          <>
-            <button
-              onClick={onPrev}
-              aria-label="이전 이미지"
-              className="absolute left-3 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/95 border border-slate-200 text-slate-700 hover:bg-white hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-300 shadow-sm transition-all"
-            >
-              <ChevronLeft className="h-5 w-5" />
-            </button>
-            <button
-              onClick={onNext}
-              aria-label="다음 이미지"
-              className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/95 border border-slate-200 text-slate-700 hover:bg-white hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-300 shadow-sm transition-all"
-            >
-              <ChevronRight className="h-5 w-5" />
-            </button>
-          </>
-        )}
-      </div>
-
-      {/* Navigation Hint */}
-      {images.length > 1 && (
-        <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-center">
-          <p className="text-sm text-slate-600">
-            ← → 키보드 화살표로 이동 가능
-          </p>
+          {/* Navigation Buttons - 여기로 이동! */}
+          {images.length > 1 && (
+            <>
+              <button
+                onClick={handlePrev}
+                aria-label="이전 이미지"
+                disabled={isTransitioning}
+                className="absolute left-3 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/95 border border-slate-200 text-slate-700 hover:bg-white hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-300 shadow-sm transition-all disabled:opacity-50"
+              >
+                <ChevronLeft className="h-5 w-5" />
+              </button>
+              <button
+                onClick={handleNext}
+                aria-label="다음 이미지"
+                disabled={isTransitioning}
+                className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/95 border border-slate-200 text-slate-700 hover:bg-white hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-300 shadow-sm transition-all disabled:opacity-50"
+              >
+                <ChevronRight className="h-5 w-5" />
+              </button>
+            </>
+          )}
         </div>
-      )}
+      </div>
     </BaseModal>
   );
 };

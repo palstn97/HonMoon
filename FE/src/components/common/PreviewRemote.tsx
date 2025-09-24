@@ -48,7 +48,7 @@ export default function PreviewRemote({
         className="
           fixed inset-x-0 bottom-4 z-[60] md:hidden
           mx-auto flex max-w-[520px] items-center justify-center gap-2
-          rounded-2xl bg-white/95 p-2 shadow-lg ring-1 ring-black/5
+          rounded-2xl 
           pointer-events-auto
         "
         style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px))' }}
@@ -59,7 +59,7 @@ export default function PreviewRemote({
             key={it.id}
             type="button"
             onClick={it.onClick}
-            className="flex-1 rounded-xl border border-amber-700/20 px-3 py-2 text-sm text-amber-900 transition-colors hover:bg-amber-50"
+            className="flex-1 rounded-xl border shadow-lg  bg-white/95 p-2 border-amber-700/20 px-3 py-2 text-sm text-amber-900 transition-colors hover:bg-amber-50"
           >
             {it.label}
           </button>

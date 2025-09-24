@@ -222,9 +222,11 @@ export default function LoginForm({
   const validate = () => {
     const next: { email?: string; password?: string } = {};
     if (!email) next.email = '이메일을 입력해주세요';
-    else if (!/\S+@\S+\.\S+/.test(email)) next.email = '올바른 이메일 형식을 입력해주세요';
+    else if (!/\S+@\S+\.\S+/.test(email))
+      next.email = '올바른 이메일 형식을 입력해주세요';
     if (!password) next.password = '비밀번호를 입력해주세요';
-    else if (password.length < 6) next.password = '비밀번호는 6자 이상이어야 합니다';
+    else if (password.length < 6)
+      next.password = '비밀번호는 6자 이상이어야 합니다';
     setErrors(next);
     return Object.keys(next).length === 0;
   };
@@ -249,11 +251,22 @@ export default function LoginForm({
   };
 
   return (
-    <BaseModal isOpen={isOpen} onClose={handleClose} titleId="login-title" descId="login-desc">
+    <BaseModal
+      isOpen={isOpen}
+      onClose={handleClose}
+      titleId="login-title"
+      descId="login-desc"
+    >
       {/* Header */}
       <div className="mb-6 flex flex-col items-center text-center">
-        <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-slate-900 text-white">
-          <LogIn className="h-5 w-5" />
+        {/* Logo */}
+        <div className="mb-6 flex items-center justify-center">
+          <img
+            src={logoSrc}
+            alt={logoAlt}
+            className="h-12 w-auto"
+            draggable={false}
+          />
         </div>
         <h2 id="login-title" className="text-lg font-semibold text-slate-900">로그인</h2>
         <p id="login-desc" className="mt-1 text-sm text-slate-500">혼문에 오신 것을 환영합니다</p>
@@ -290,7 +303,9 @@ export default function LoginForm({
             autoComplete="email"
             disabled={submitting}
           />
-          {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email}</p>}
+          {errors.email && (
+            <p className="text-red-500 text-sm mt-1">{errors.email}</p>
+          )}
         </div>
 
         {/* Password */}
@@ -304,7 +319,9 @@ export default function LoginForm({
               onChange={(e) => setPassword(e.target.value)}
               className={`w-full px-4 py-3 pr-12 border rounded-xl bg-white text-slate-900 placeholder-slate-400
                          focus:outline-none focus:ring-2 focus:ring-slate-300 focus:border-slate-300 transition-all ${
-                           errors.password ? 'border-red-300' : 'border-slate-200'
+                           errors.password
+                             ? 'border-red-300'
+                             : 'border-slate-200'
                          }`}
               placeholder="비밀번호를 입력하세요"
               autoComplete="current-password"
@@ -320,7 +337,9 @@ export default function LoginForm({
               {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
             </button>
           </div>
-          {errors.password && <p className="text-red-500 text-sm mt-1">{errors.password}</p>}
+          {errors.password && (
+            <p className="text-red-500 text-sm mt-1">{errors.password}</p>
+          )}
         </div>
 
         {/* Options */}

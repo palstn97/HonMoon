@@ -225,15 +225,7 @@ const Decision = ({
 
         {/* CTA 섹션 */}
         <div className="text-center py-16 bg-white rounded-2xl mt-12 animate-fade-in">
-          <p className="text-lg text-gray-600 mb-8">다른 선택을 원하시나요?</p>
-
           <div className="flex flex-col sm:flex-row justify-center gap-4">
-            <button
-              className="bg-gray-100 hover:bg-gray-200 text-gray-700 py-4 px-8 rounded-xl font-semibold transition-colors"
-              onClick={() => (window.location.href = '/cart')}
-            >
-              장바구니로 돌아가기
-            </button>
             <button
               className="border border-gray-300 hover:bg-gray-50 text-gray-700 py-4 px-8 rounded-xl font-semibold transition-colors"
               onClick={() => (window.location.href = '/vendors')}

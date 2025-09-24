@@ -104,4 +104,6 @@ public class BudgetService {
         return budgetExpenseRepository.findByBudgetId(budgetId).orElseThrow(() -> new BaseException(ErrorCode.INTERNAL_SERVER_ERROR, "해당 예산에 등록된 지출내역이 없습니다. id="+budgetId));
     }
 
+
+
 }

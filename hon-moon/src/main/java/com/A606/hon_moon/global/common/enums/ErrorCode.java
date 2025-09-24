@@ -35,12 +35,11 @@ public enum ErrorCode {
     DUPLICATE_COUPLE(HttpStatus.CONFLICT, "4011", "매칭된 커플이 이미 존재합니다."),
     INVALID_COUPLE(HttpStatus.BAD_REQUEST, "4012", "매칭된 커플이 없습니다."),
     SSAFY_USERKEY_ERROR(HttpStatus.BAD_REQUEST, "4013", "SSAFY userKey 관련 오류입니다."),
-    COUPLE_NOT_FOUND(HttpStatus.NOT_FOUND, "4014", "해당 커플을 찾을 수 없습니다."),
-    SHOP_NOT_FOUND(HttpStatus.NOT_FOUND, "4015", "해당 업체를 찾을 수 없습니다."),
-    CART_NOT_FOUND(HttpStatus.NOT_FOUND, "4016", "선택한 업체 정보를 찾을 수 없습니다."),
-    SELF_CART_NOT_FOUND(HttpStatus.NOT_FOUND, "4017", "직접 등록한 업체 정보를 찾을 수 없습니다."),
-    VENDOR_NOT_FOUND(HttpStatus.NOT_FOUND, "4018", "해당 이름의 업체를 찾을 수 없습니다."),
-    DUPLICATE_VENDOR_NAME(HttpStatus.CONFLICT, "4019", "동일한 이름의 업체가 여러 개 존재합니다. ID로 지정해주세요."),
+    NOT_FOUND_SENDER(HttpStatus.BAD_REQUEST, "4014", "보낸 사람이 없습니다."),
+    NOT_FOUND_RECEIVER(HttpStatus.BAD_REQUEST, "4015", "받는 사람이 없습니다."),
+    EXPIRED_INVITE_CODE(HttpStatus.BAD_REQUEST, "4016", "유효하지 않거나 만료된 초대 코드입니다."),
+
+
 
     // 서버 에러 (9000번대)
     INTERNAL_SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "9000", "내부 서버 에러입니다."),

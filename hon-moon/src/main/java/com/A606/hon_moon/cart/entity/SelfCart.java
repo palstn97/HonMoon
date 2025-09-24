@@ -21,18 +21,17 @@ public class SelfCart {
     @JoinColumn(name = "couple_id", nullable = false)
     private Couple couple;
 
-    @Column(name = "shop_name", nullable = false)
-    private String shopName;
-
     @Column(nullable = false)
     private String name;
 
-    @Column
+    @Column(nullable = false)
     private Integer price;
 
     @Column(columnDefinition = "TEXT")
     private String memo;
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private Type type;
 }
+

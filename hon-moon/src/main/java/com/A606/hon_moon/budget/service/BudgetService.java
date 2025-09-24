@@ -38,8 +38,8 @@ public class BudgetService {
         return budgetRepository.findById(budgetId).orElseThrow(() -> new BaseException(ErrorCode.INTERNAL_SERVER_ERROR, "해당 아이디로 등록된 예산이 없습니다."));
     }
 
-    public Optional<List<Budget>> getBudgetList(Long coupleId) {
-        return budgetRepository.findByCoupleId(coupleId);
+    public List<Budget> getBudgetList(Long coupleId) {
+        return budgetRepository.findByCoupleId(coupleId).orElseThrow(() -> new BaseException(ErrorCode.INTERNAL_SERVER_ERROR, "해당 커플에 등록된 예산들이 없습니다. id="+coupleId));
     }
 
 

@@ -21,6 +21,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/budget")
 @RequiredArgsConstructor
@@ -56,6 +58,21 @@ public class BudgetController {
             return APIResponse.ofFail(ErrorCode.INTERNAL_SERVER_ERROR);
         }
         return APIResponse.ofSuccess(ErrorCode.SUCCESS, budget);
+    }
+
+    @Operation(summary = "커플 아이디로 체크리스트별 해당하는 예산의 리스트 조회")
+    @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = String.class)))
+    @GetMapping("/one")
+    public APIResponse<?> getBudgetList(@RequestBody BudgetRequestDto dto) {
+        List<Budget> budgetList = null;
+        try {
+            budgetList = budgetService.getBudgetList(dto.getCoupleId());
+        } catch (BaseException e) {
+            return APIResponse.ofFail(e.getErrorCode());
+        } catch (RuntimeException e) {
+            return APIResponse.ofFail(ErrorCode.INTERNAL_SERVER_ERROR);
+        }
+        return APIResponse.ofSuccess(ErrorCode.SUCCESS, budgetList);
     }
 
     @Operation(summary = "체크리스트 아이디에 해당하는 예산 수정")

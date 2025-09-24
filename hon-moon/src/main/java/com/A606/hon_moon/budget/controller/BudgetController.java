@@ -92,10 +92,10 @@ public class BudgetController {
 
     @Operation(summary = "체크리스트 아이디에 해당하는 예산 삭제")
     @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = String.class)))
-    @DeleteMapping("/one")
-    public APIResponse<?> deleteBudget(@RequestBody BudgetRequestDto dto) {
-        try {//TODO
-
+    @DeleteMapping("/{id}")
+    public APIResponse<?> deleteBudget(@PathVariable Long id) {
+        try {
+            budgetService.deleteBudget(id);
         } catch (BaseException e) {
             return APIResponse.ofFail(e.getErrorCode());
         } catch (RuntimeException e) {
@@ -136,10 +136,10 @@ public class BudgetController {
 
     @Operation(summary = "체크리스트 아이디에 해당하는 예산 삭제")
     @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = String.class)))
-    @DeleteMapping("/expense/one")
-    public APIResponse<?> deleteBudgetExpense(@RequestBody BudgetExpenseRequestDto dto) {
-        try {//TODO
-
+    @DeleteMapping("/expense/{id}")
+    public APIResponse<?> deleteBudgetExpense(@PathVariable Long id) {
+        try {
+            budgetService.deleteBudgetExpense(id);
         } catch (BaseException e) {
             return APIResponse.ofFail(e.getErrorCode());
         } catch (RuntimeException e) {

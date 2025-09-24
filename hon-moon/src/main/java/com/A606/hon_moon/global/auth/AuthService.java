@@ -35,6 +35,10 @@ public class AuthService {
      */
     @Transactional // 로그인 로직은 토큰 생성 등 상태 변경을 포함하므로 @Transactional
     public LoginResult login(String email, String password) {
+        String accessToken = null;
+        String refreshToken = null;
+        CustomUserDetails userDetails = null;
+        try {
         // 1. 사용자 이메일과 비밀번호로 UsernamePasswordAuthenticationToken 생성
         UsernamePasswordAuthenticationToken authenticationToken =
                 new UsernamePasswordAuthenticationToken(email, password);
@@ -50,9 +54,7 @@ public class AuthService {
         SecurityContextHolder.getContext().setAuthentication(authentication);
 
         // 4. 인증된 사용자 정보(CustomUserDetails)를 가져옴
-        CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
-        String accessToken = null;
-        String refreshToken = null;
+        userDetails = (CustomUserDetails) authentication.getPrincipal();
 
         if (userDetails.getUsername() != null && !userDetails.getUsername().isBlank()) { // coupleId가 있는 경우만 발급
             // 5. JWT Access Token 및 Refresh Token 생성
@@ -61,6 +63,9 @@ public class AuthService {
 
             // TODO: (선택 사항) Refresh Token을 DB나 Redis에 저장하여 재발급 로직에 활용할 수 있습니다.
 
+        }
+        } catch (RuntimeException e) {
+            throw new RuntimeException(e);
         }
         // 6. 생성된 토큰들을 담아 반환
         return new LoginResult(accessToken, refreshToken, userDetails.getCoupleId(), email);

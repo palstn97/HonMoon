@@ -47,11 +47,11 @@ public class BudgetController {
 
     @Operation(summary = "체크리스트 아이디에 해당하는 예산 조회")
     @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = String.class)))
-    @GetMapping("/one")
-    public APIResponse<?> getBudget(@RequestBody BudgetRequestDto dto) {
+    @GetMapping("/{id}")
+    public APIResponse<?> getBudget(@PathVariable Long id) {
         Budget budget = null;
         try {
-            budget = budgetService.getBudget(dto.getId());
+            budget = budgetService.getBudget(id);
         } catch (BaseException e) {
             return APIResponse.ofFail(e.getErrorCode());
         } catch (RuntimeException e) {
@@ -62,11 +62,11 @@ public class BudgetController {
 
     @Operation(summary = "커플 아이디로 체크리스트별 해당하는 예산의 리스트 조회")
     @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = String.class)))
-    @GetMapping("/list")
-    public APIResponse<?> getBudgetList(@RequestBody BudgetRequestDto dto) {
+    @GetMapping("/list/{coupleId}")
+    public APIResponse<?> getBudgetList(@PathVariable Long coupleId) {
         List<Budget> budgetList = null;
         try {
-            budgetList = budgetService.getBudgetList(dto.getCoupleId());
+            budgetList = budgetService.getBudgetList(coupleId);
         } catch (BaseException e) {
             return APIResponse.ofFail(e.getErrorCode());
         } catch (RuntimeException e) {
@@ -77,11 +77,11 @@ public class BudgetController {
 
     @Operation(summary = "체크리스트 아이디에 해당하는 예산 수정")
     @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = String.class)))
-    @PatchMapping("/one")
-    public APIResponse<?> updateBudget(@RequestBody BudgetRequestDto dto) {
+    @PatchMapping("/{id}")
+    public APIResponse<?> updateBudget(@PathVariable Long id, @RequestBody BudgetRequestDto dto) {
         Budget budget = null;
         try {
-            budget = budgetService.updateBudget(dto);
+            budget = budgetService.updateBudget(id, dto);
         } catch (BaseException e) {
             return APIResponse.ofFail(e.getErrorCode());
         }  catch (RuntimeException e) {
@@ -121,11 +121,11 @@ public class BudgetController {
 
     @Operation(summary = "체크리스트별 예산의 지출내역 수정")
     @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = String.class)))
-    @PatchMapping("/expense")
-    public APIResponse<?> updateBudgetExpense(@RequestBody BudgetExpenseRequestDto dto) {
+    @PatchMapping("/expense/{id}")
+    public APIResponse<?> updateBudgetExpense(@PathVariable Long id, @RequestBody BudgetExpenseRequestDto dto) {
         BudgetExpense budgetExpense = null;
         try {
-            budgetExpense = budgetService.updateBudgetExpense(dto);
+            budgetExpense = budgetService.updateBudgetExpense(id, dto);
         } catch (BaseException e) {
             return APIResponse.ofFail(e.getErrorCode());
         } catch (RuntimeException e) {
@@ -150,11 +150,11 @@ public class BudgetController {
 
     @Operation(summary = "지출내역 아이디에 해당하는 지출내역 단일건 조회")
     @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = String.class)))
-    @GetMapping("/expense/one")
-    public APIResponse<?> getBudgetExpense(@RequestBody BudgetExpenseRequestDto dto) {
+    @GetMapping("/expense/{id}")
+    public APIResponse<?> getBudgetExpense(@PathVariable Long id) {
         BudgetExpense expense = null;
         try {
-            expense = budgetService.getBudgetExpense(dto.getId());
+            expense = budgetService.getBudgetExpense(id);
         } catch (BaseException e) {
             return APIResponse.ofFail(e.getErrorCode());
         } catch (RuntimeException e) {
@@ -165,11 +165,11 @@ public class BudgetController {
 
     @Operation(summary = "예산 아이디에 해당하는 지출내역 리스트 조회")
     @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = String.class)))
-    @GetMapping("/expense/list")
-    public APIResponse<?> getBudgetExpenseList(@RequestBody BudgetExpenseRequestDto dto) {
+    @GetMapping("/expense/list/{budgetId}")
+    public APIResponse<?> getBudgetExpenseList(@PathVariable Long budgetId) {
         List<BudgetExpense> expenseList = null;
         try {
-            expenseList = budgetService.getBudgetExpenseList(dto.getBudgetId());
+            expenseList = budgetService.getBudgetExpenseList(budgetId);
         } catch (BaseException e) {
             return APIResponse.ofFail(e.getErrorCode());
         } catch (RuntimeException e) {

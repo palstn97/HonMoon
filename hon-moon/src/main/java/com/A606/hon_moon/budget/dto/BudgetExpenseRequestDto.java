@@ -10,7 +10,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class BudgetExpenseRequestDto {
-    private Long id;
     private Long budgetId;
     private Long expense;
     private String details;

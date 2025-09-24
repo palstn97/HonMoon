@@ -46,7 +46,6 @@ public class UserController {
     private final APIUtil apiUtil;
 
     // 회원가입
-    @Transactional
     @PostMapping("/signup")
     @Operation(summary = "회원가입")
     @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = UserResponseDto.class)))

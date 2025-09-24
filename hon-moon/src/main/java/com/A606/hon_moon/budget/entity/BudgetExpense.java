@@ -8,7 +8,7 @@ import lombok.*;
 import java.math.BigDecimal;
 
 @Entity
-@Table(name = "Budget")
+@Table(name = "BudgetExpense")
 @Getter
 @Setter
 @Builder
@@ -33,9 +33,9 @@ public class BudgetExpense {
     @Column(nullable = true)
     private Long transactionUniqueNo;
 
-    public static BudgetExpense of(BudgetExpenseRequestDto dto) {
+    public static BudgetExpense of(BudgetExpenseRequestDto dto, Long id) {
         return BudgetExpense.builder()
-                .id(dto.getId())
+                .id(id)
                 .expense(dto.getExpense())
                 .details(dto.getDetails())
                 .transactionUniqueNo(dto.getTransactionUniqueNo())

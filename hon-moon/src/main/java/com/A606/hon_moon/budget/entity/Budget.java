@@ -33,9 +33,9 @@ public class Budget {
     @Column(name = "spent_amount", nullable = false)
     private Long spentAmount;
 
-    public static Budget of(BudgetRequestDto dto) {
+    public static Budget of(BudgetRequestDto dto, Long id) {
         return Budget.builder()
-                .id(dto.getId())
+                .id(id)
                 .total(dto.getTotal())
                 .spentAmount(dto.getSpentAmount())
                 .build();

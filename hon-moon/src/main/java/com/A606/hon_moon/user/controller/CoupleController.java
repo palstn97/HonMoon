@@ -83,15 +83,15 @@ public class CoupleController {
             return APIResponse.ofFail(ErrorCode.INTERNAL_SERVER_ERROR);
         }
         // Access Token을 응답 헤더에 추가
-        response.addHeader(JwtUtil.AUTHORIZATION_HEADER, JwtUtil.BEARER_PREFIX + JwtUtil.BEARER_PREFIX+map.get("accessToken"));
-        // Refresh Token을 HTTP-only 쿠키에 추가
-        ResponseCookie refreshTokenCookie = ResponseCookie.from(JwtUtil.REFRESH_TOKEN_HEADER, map.get("refreshToken"))
-                .httpOnly(true)
-                .secure(true) // TODO: 개발 환경에서는 false로 설정하고, 운영 환경에서는 true로 설정
-                .path("/")
-                .sameSite("Lax") // "Strict"는 더 강력하나, 일부 cross-site 요청에 제약이 있을 수 있음
-                .maxAge(jwtUtil.getRefreshTokenExpiration() / 1000) // 밀리초를 초로 변환
-                .build();
+//        response.addHeader(JwtUtil.AUTHORIZATION_HEADER, JwtUtil.BEARER_PREFIX + JwtUtil.BEARER_PREFIX+map.get("accessToken"));
+//        // Refresh Token을 HTTP-only 쿠키에 추가
+//        ResponseCookie refreshTokenCookie = ResponseCookie.from(JwtUtil.REFRESH_TOKEN_HEADER, map.get("refreshToken"))
+//                .httpOnly(true)
+//                .secure(true) // TODO: 개발 환경에서는 false로 설정하고, 운영 환경에서는 true로 설정
+//                .path("/")
+//                .sameSite("Lax") // "Strict"는 더 강력하나, 일부 cross-site 요청에 제약이 있을 수 있음
+//                .maxAge(jwtUtil.getRefreshTokenExpiration() / 1000) // 밀리초를 초로 변환
+//                .build();
         return APIResponse.ofSuccess(ErrorCode.SUCCESS, map);//
     }
 

@@ -12,7 +12,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class BudgetRequestDto {
-    private Long id;
     private Long coupleId;
     private Long checklistId;
     private Long total;

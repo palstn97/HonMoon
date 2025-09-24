@@ -98,12 +98,12 @@ public class InviteService {
             String responseMessage = errorMap.get("responseMessage").toString();
             throw new BaseException(ErrorCode.SSAFY_API_ERROR, responseMessage);
         }
-        AuthService.LoginResult loginResult = authService.login(
-                receiver.getEmail(),
-                receiver.getPassword()
-        );
-        result.put("accessToken", loginResult.accessToken());
-        result.put("refreshToken", loginResult.refreshToken());
+//        AuthService.LoginResult loginResult = authService.login(
+//                receiver.getEmail(),
+//                receiver.getPassword()
+//        );
+//        result.put("accessToken", loginResult.accessToken());
+//        result.put("refreshToken", loginResult.refreshToken());
         return result;
     }
 

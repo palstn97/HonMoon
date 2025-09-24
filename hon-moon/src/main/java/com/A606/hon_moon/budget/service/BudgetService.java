@@ -31,7 +31,16 @@ public class BudgetService {
     private final CoupleRepository coupleRepository;
 
     public Budget createBudget(BudgetRequestDto dto) {
-        return budgetRepository.save(Budget.of(dto));
+        Budget budget = Budget.of(dto, null);
+        Couple couple= coupleRepository.findById(dto.getCoupleId()).orElseThrow(() -> {
+            throw new BaseException(ErrorCode.NOT_FOUND_COUPLE);
+        });
+        budget.setCouple(couple);
+        Checklist checklist = checklistRepository.findById(dto.getChecklistId()).orElseThrow(() -> {
+            throw new BaseException(ErrorCode.NOT_FOUND_CHECKLIST_ERROR);
+        });
+        budget.setChecklist(checklist);
+        return budgetRepository.save(budget);
     }
 
     public Budget getBudget(Long budgetId) {
@@ -42,10 +51,9 @@ public class BudgetService {
         return budgetRepository.findByCoupleId(coupleId).orElseThrow(() -> new BaseException(ErrorCode.INTERNAL_SERVER_ERROR, "해당 커플에 등록된 예산들이 없습니다. id="+coupleId));
     }
 
-
     @Transactional
-    public Budget updateBudget(BudgetRequestDto dto) {
-        Budget budget = this.getBudget(dto.getId());
+    public Budget updateBudget(Long id, BudgetRequestDto dto) {
+        Budget budget = this.getBudget(id);
         // total 값이 있으면 업데이트
         if (dto.getTotal() != null) {
             budget.setTotal(dto.getTotal());
@@ -69,17 +77,23 @@ public class BudgetService {
         return budgetRepository.save(budget);
     }
 
+    public void deleteBudget(Long id) {
+        budgetRepository.deleteById(id);
+    }
+
     public BudgetExpense createBudgetExpense(BudgetExpenseRequestDto dto) {
-        Budget budget = this.getBudget(dto.getId());
-        BudgetExpense budgetExpense = BudgetExpense.of(dto);
+        BudgetExpense budgetExpense = BudgetExpense.of(dto, null);
+
+        Budget budget = this.getBudget(dto.getBudgetId());
         budgetExpense.setBudget(budget);
+
         return budgetExpenseRepository.save(budgetExpense);
     }
 
     @Transactional
-    public BudgetExpense updateBudgetExpense(BudgetExpenseRequestDto dto) {
-        Budget budget = this.getBudget(dto.getId());
-        BudgetExpense budgetExpense = this.getBudgetExpense(dto.getId());
+    public BudgetExpense updateBudgetExpense(Long id, BudgetExpenseRequestDto dto) {
+        Budget budget = this.getBudget(dto.getBudgetId());
+        BudgetExpense budgetExpense = this.getBudgetExpense(id);
 
         // budget 값이 있으면 업데이트
         if (budget != null) {
@@ -103,11 +117,6 @@ public class BudgetService {
     public List<BudgetExpense> getBudgetExpenseList(Long budgetId) {
         return budgetExpenseRepository.findByBudgetId(budgetId).orElseThrow(() -> new BaseException(ErrorCode.INTERNAL_SERVER_ERROR, "해당 예산에 등록된 지출내역이 없습니다. id="+budgetId));
     }
-
-    public void deleteBudget(Long id) {
-        budgetRepository.deleteById(id);
-    }
-
     public void deleteBudgetExpense(Long id) {
         budgetExpenseRepository.deleteById(id);
     }

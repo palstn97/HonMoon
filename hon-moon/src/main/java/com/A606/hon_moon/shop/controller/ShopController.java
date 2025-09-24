@@ -2,6 +2,7 @@ package com.A606.hon_moon.shop.controller;
 
 import com.A606.hon_moon.global.auth.CustomUserDetails;
 import com.A606.hon_moon.shop.dto.CartResponseDto;
+import com.A606.hon_moon.shop.dto.MyVendorResponseDto;
 import com.A606.hon_moon.shop.dto.VendorResponseDto;
 import com.A606.hon_moon.shop.service.ShopService;
 import lombok.RequiredArgsConstructor;
@@ -36,5 +37,11 @@ public class ShopController {
                                                                  @AuthenticationPrincipal CustomUserDetails userDetails) {
         List<CartResponseDto> updatedCart = shopService.removeShortlist(userDetails.getCoupleId(), vendorId);
         return ResponseEntity.ok(updatedCart);
+    }
+
+    @GetMapping("/mine")
+    public ResponseEntity<List<MyVendorResponseDto>> getMyVendors(@AuthenticationPrincipal CustomUserDetails userDetails) {
+        List<MyVendorResponseDto> myVendors = shopService.getMyVendors(userDetails.getCoupleId());
+        return ResponseEntity.ok(myVendors);
     }
 }

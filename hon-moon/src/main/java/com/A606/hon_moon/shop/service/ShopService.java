@@ -3,6 +3,7 @@ package com.A606.hon_moon.shop.service;
 import com.A606.hon_moon.global.common.enums.ErrorCode;
 import com.A606.hon_moon.global.common.exception.EntityNotFoundException;
 import com.A606.hon_moon.shop.dto.CartResponseDto;
+import com.A606.hon_moon.shop.dto.MyVendorResponseDto;
 import com.A606.hon_moon.shop.dto.VendorResponseDto;
 import com.A606.hon_moon.cart.entity.Cart;
 import com.A606.hon_moon.shop.entity.Shop;
@@ -18,6 +19,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -72,6 +74,22 @@ public class ShopService {
                 .collect(Collectors.toList());
     }
     
+    public List<MyVendorResponseDto> getMyVendors(Long coupleId) {
+        List<MyVendorResponseDto> myVendors = new ArrayList<>();
+
+        List<Cart> carts = cartRepository.findAllByCoupleId(coupleId);
+        myVendors.addAll(carts.stream()
+                .map(MyVendorResponseDto::fromCart)
+                .collect(Collectors.toList()));
+
+        List<SelfCart> selfCarts = selfCartRepository.findAllByCoupleId(coupleId);
+        myVendors.addAll(selfCarts.stream()
+                .map(MyVendorResponseDto::fromSelfCart)
+                .collect(Collectors.toList()));
+
+        return myVendors;
+    }
+
     @Transactional
     public SelfVendorResponseDto createSelfVendor(Long coupleId, SelfVendorCreateRequestDto request) {
         Couple couple = coupleRepository.findById(coupleId)

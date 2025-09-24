@@ -18,15 +18,15 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class BudgetResponseDto {
     private Long id;
-    private Couple couple;
-    private Checklist checklist;
+    private Long coupleId;
+    private Long checklistId;
     private Long total;
     private Long spentAmount;
 
     public BudgetResponseDto(Budget budget) {
         this.id = budget.getId();
-        this.couple = budget.getCouple();
-        this.checklist = budget.getChecklist();
+        this.coupleId = budget.getCouple().getId();
+        this.checklistId = budget.getChecklist().getId();
         this.total = budget.getTotal();
         this.spentAmount = budget.getSpentAmount();
     }

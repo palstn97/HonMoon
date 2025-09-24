@@ -40,11 +40,12 @@ public enum ErrorCode {
     EXPIRED_INVITE_CODE(HttpStatus.BAD_REQUEST, "4016", "유효하지 않거나 만료된 초대 코드입니다."),
     NOT_FOUND_COUPLE(HttpStatus.BAD_REQUEST, "4017", "해당 커플이 존재하지 않습니다."),
 
-    // 카테고리, 체크리스트 에러 (5000번대)
+    // 카테고리, 체크리스트, 예산 에러 (5000번대)
     CATEGORY_ERROR(HttpStatus.BAD_REQUEST, "5001", "카테고리 관련 에러입니다."),
     CHECKLIST_ERROR(HttpStatus.BAD_REQUEST, "5002", "체크리스트 관련 에러입니다."),
     NOT_FOUND_CATEGORY_ERROR(HttpStatus.BAD_REQUEST, "5003", "해당 카테고리가 존재하지 않습니다."),
     NOT_FOUND_CHECKLIST_ERROR(HttpStatus.BAD_REQUEST, "5004", "해당 체크리스트가 존재하지 않습니다."),
+    BUDGET_CHECKLIST_ERROR(HttpStatus.BAD_REQUEST, "5002", "해당 체크리스트의 예산이 이미 존재합니다."),
 
     // 서버 에러 (9000번대)
     INTERNAL_SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "9000", "내부 서버 에러입니다."),

@@ -13,4 +13,6 @@ public interface BudgetRepository extends JpaRepository<Budget,Long> {
 
     Optional<Budget> findById(Long id);
 
+    Optional<Budget> findByChecklistIdAndCoupleId(Long checklistId, Long coupleId);
+
 }

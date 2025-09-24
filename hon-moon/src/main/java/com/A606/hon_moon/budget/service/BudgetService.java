@@ -31,6 +31,10 @@ public class BudgetService {
     private final CoupleRepository coupleRepository;
 
     public Budget createBudget(BudgetRequestDto dto) {
+        // 이미 예산있으면 에러 리턴
+        budgetRepository.findByChecklistIdAndCoupleId(dto.getChecklistId(), dto.getCoupleId()).ifPresent(budget -> {
+            throw new BaseException(ErrorCode.BUDGET_CHECKLIST_ERROR);
+        });
         Budget budget = Budget.of(dto, null);
         Couple couple= coupleRepository.findById(dto.getCoupleId()).orElseThrow(() -> {
             throw new BaseException(ErrorCode.NOT_FOUND_COUPLE);
@@ -106,6 +110,9 @@ public class BudgetService {
         // details 값이 있으면 업데이트
         if (dto.getDetails() != null) {
             budgetExpense.setDetails(dto.getDetails());
+        }
+        if (dto.getTransactionUniqueNo() != null) {
+            budgetExpense.setTransactionUniqueNo(dto.getTransactionUniqueNo());
         }
         return budgetExpenseRepository.save(budgetExpense);
     }

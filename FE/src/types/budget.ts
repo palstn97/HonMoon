@@ -1,4 +1,4 @@
-// 기존 지출 데이터 타입
+// types/budget.ts 
 export interface ExpenseData {
   id: number
   category: string
@@ -9,13 +9,11 @@ export interface ExpenseData {
   icon?: string
 }
 
-// 기존 지출 아이템 Props 타입
 export interface ExpenseItemProps {
   expense: ExpenseData
   onClick?: (expense: ExpenseData) => void
 }
 
-// 기존 메인 컴포넌트 Props 타입
 export interface RecentExpensesProps {
   expenses?: ExpenseData[]
   title?: string
@@ -26,23 +24,11 @@ export interface RecentExpensesProps {
   className?: string
 }
 
-// BudgetCategory 관련 타입 
-export interface BudgetCategory {
-  id: number // 기존 코드에서 number 타입 사용
-  icon: string
-  title: string // name 대신 title 사용
-  used: number // spent 대신 used 사용
-  total: number
-  color: 'red' | 'yellow' | 'green' // 색상은 3가지로 제한
-}
-
-// 완료된 항목 타입 (BudgetSetting에서 사용)
 export interface CompletedItems {
   completed: number
   total: number
 }
 
-// 모달에서 사용할 폼 데이터 타입
 export interface BudgetCategoryFormData {
   title: string
   used: number
@@ -50,7 +36,6 @@ export interface BudgetCategoryFormData {
   color: 'red' | 'yellow' | 'green'
 }
 
-//  BudgetCategoryItem 컴포넌트 Props 타입
 export interface BudgetCategoryItemProps {
   icon: React.ReactNode
   title: string
@@ -62,47 +47,261 @@ export interface BudgetCategoryItemProps {
   onDelete: () => void
 }
 
-// Zustand Store 타입
-export interface BudgetStore {
-  // 상태
-  categories: BudgetCategory[]
-  loading: boolean
-  
-  // BudgetSetting에서 개별 수정할 수 있는 값들
-  budgetSettings: {
-    totalBudget: number      // 총 예산 (수동 설정 가능)
-    marketAmount: number     // 사용 금액 (수동 설정 가능)  
-    yearlyPurchase: number   // 남은 예산 (수동 설정 가능)
-    completedItems: CompletedItems // 완료된 항목 (수동 설정)
-  }
-  
-  // 계산된 값들 (카테고리 기반)
-  calculatedTotalBudget: number    // 카테고리들의 총 예산 합계
-  calculatedTotalUsed: number      // 카테고리들의 사용 금액 합계
-  calculatedRemainingBudget: number // 계산된 남은 예산
-  
-  // 액션들
-  setLoading: (loading: boolean) => void
-  setCategories: (categories: BudgetCategory[]) => void
-  
-  // BudgetSetting 개별 값 수정
-  updateBudgetSetting: (key: keyof BudgetStore['budgetSettings'], value: number | CompletedItems) => void
-  
-  // 카테고리 관련 액션들
-  addCategory: (categoryData: BudgetCategoryFormData) => void
-  updateCategory: (id: number, categoryData: BudgetCategoryFormData) => void
-  deleteCategory: (id: number) => void
-  fetchCategories: () => Promise<void>
-}
+// ========== API 연결을 위해 수정된 타입들 ==========
 
-// BudgetCategoryItem Props 타입
-export interface BudgetCategoryItemProps {
+// BudgetCategory 타입 - API 필드 추가
+export interface BudgetCategory {
+  id: number
+  checklistId: number  // API 연결을 위해 추가
+  categoryName: string // API 응답의 categoryName과 매핑
   icon: string
   title: string
   used: number
   total: number
-  percentage: number
   color: 'red' | 'yellow' | 'green'
-  onEdit: () => void
-  onDelete: () => void
+  importance?: 'REQUIRED' | 'IMPORTANT' | 'OPTIONAL' // API 필드 추가
+  isCompleted?: boolean // API 필드 추가
 }
+
+// ========== API 응답 타입들 (새로 추가) ==========
+
+export interface ChecklistResponseDto {
+  id: number
+  categoryId: number
+  categoryName: string
+  isCompleted: boolean
+  importance: 'REQUIRED' | 'IMPORTANT' | 'OPTIONAL'
+}
+
+export interface BudgetRequestDto {
+  id?: number
+  coupleId?: number
+  checklistId: number
+  total: number
+  spentAmount: number
+}
+
+export interface BudgetExpenseRequestDto {
+  id?: number
+  budgetId: number
+  expense: number
+  details: string
+  transactionUniqueNo?: number
+}
+
+// ========== Store 타입 - API 연결 기능 추가 ==========
+
+export interface BudgetStore {
+  // 기존 상태들
+  categories: BudgetCategory[]
+  loading: boolean
+  error: string | null // 에러 상태 추가
+  
+  budgetSettings: {
+    totalBudget: number
+    marketAmount: number
+    yearlyPurchase: number
+    completedItems: CompletedItems
+  }
+  
+  // 계산된 값들
+  calculatedTotalBudget: number
+  calculatedTotalUsed: number
+  calculatedRemainingBudget: number
+  
+  // 기존 액션들
+  setLoading: (loading: boolean) => void
+  setError: (error: string | null) => void // 에러 액션 추가
+  setCategories: (categories: BudgetCategory[]) => void
+  updateBudgetSetting: (key: keyof BudgetStore['budgetSettings'], value: number | CompletedItems) => void
+  
+  // API 연결 액션들 (기존 액션들을 API 버전으로 변경)
+  fetchCategories: () => Promise<void>
+  addCategory: (categoryData: {
+    categoryId: number
+    importance: 'REQUIRED' | 'IMPORTANT' | 'OPTIONAL'
+    totalBudget: number
+  }) => Promise<void>
+  updateCategory: (id: number, categoryData: Partial<BudgetCategory>) => Promise<void>
+  deleteCategory: (id: number) => Promise<void>
+  
+  // 지출 관련 액션들 (새로 추가)
+  addExpense: (checklistId: number, expenseData: {
+    amount: number
+    details: string
+  }) => Promise<void>
+  updateExpense: (expenseId: number, expenseData: {
+    amount: number
+    details: string
+  }) => Promise<void>
+  deleteExpense: (expenseId: number) => Promise<void>
+}
+
+// ========== 데이터 변환 헬퍼 함수들 (새로 추가) ==========
+
+// API 데이터를 클라이언트 타입으로 변환
+export const mapApiToBudgetCategory = (
+  checklist: ChecklistResponseDto,
+  budgetData?: any
+): BudgetCategory => {
+  // importance에 따른 색상 매핑
+  const getColorFromImportance = (importance: string): 'red' | 'yellow' | 'green' => {
+    switch (importance) {
+      case 'REQUIRED': return 'red'
+      case 'IMPORTANT': return 'yellow'
+      case 'OPTIONAL': return 'green'
+      default: return 'yellow'
+    }
+  }
+
+  // 카테고리별 기본 아이콘
+  const getIconForCategory = (categoryId: number): string => {
+    const iconMap: { [key: number]: string } = {
+      1: '💒', // 웨딩홀
+      2: '📸', // 스튜디오
+      3: '👰', // 드레스
+      4: '💄', // 메이크업
+    }
+    return iconMap[categoryId] || '📝'
+  }
+
+  return {
+    id: checklist.id,
+    checklistId: checklist.id,
+    categoryName: checklist.categoryName,
+    icon: getIconForCategory(checklist.categoryId),
+    title: checklist.categoryName,
+    used: budgetData?.spentAmount || 0,
+    total: budgetData?.total || 0,
+    color: getColorFromImportance(checklist.importance),
+    importance: checklist.importance,
+    isCompleted: checklist.isCompleted,
+  }
+}
+
+// ========== API 서비스 클래스 (새로 추가) ==========
+
+class BudgetApiService {
+  private baseUrl = 'http://j13a606.p.ssafy.io:8081/api'
+  private token: string | null = null
+
+  setToken(token: string) {
+    this.token = token
+  }
+
+  private async request<T>(endpoint: string, options?: RequestInit): Promise<T> {
+    const url = `${this.baseUrl}${endpoint}`
+    const headers = {
+      'Content-Type': 'application/json',
+      ...(this.token && { Authorization: `Bearer ${this.token}` }),
+      ...options?.headers,
+    }
+
+    const response = await fetch(url, {
+      ...options,
+      headers,
+    })
+
+    if (!response.ok) {
+      throw new Error(`API Error: ${response.status} ${response.statusText}`)
+    }
+
+    const data = await response.text()
+    return data ? JSON.parse(data) : null
+  }
+
+  // 체크리스트 조회
+  async getChecklists(): Promise<ChecklistResponseDto[]> {
+    return this.request<ChecklistResponseDto[]>('/checklist')
+  }
+
+  // 예산 조회
+  async getBudget(checklistId: number): Promise<any> {
+    return this.request<any>('/budget/one', {
+      method: 'GET',
+      body: JSON.stringify({ checklistId }),
+    })
+  }
+
+  // 예산 생성
+  async createBudget(data: BudgetRequestDto): Promise<string> {
+    return this.request<string>('/budget/one', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    })
+  }
+
+  // 예산 수정
+  async updateBudget(data: BudgetRequestDto): Promise<string> {
+    return this.request<string>('/budget/one', {
+      method: 'PATCH',
+      body: JSON.stringify(data),
+    })
+  }
+
+  // 예산 삭제
+  async deleteBudget(checklistId: number): Promise<string> {
+    return this.request<string>('/budget/one', {
+      method: 'DELETE',
+      body: JSON.stringify({ checklistId }),
+    })
+  }
+
+  // 체크리스트 생성
+  async createChecklist(data: {
+    categoryId: number
+    isCompleted?: boolean
+    importance: 'REQUIRED' | 'IMPORTANT' | 'OPTIONAL'
+  }): Promise<ChecklistResponseDto> {
+    return this.request<ChecklistResponseDto>('/checklist', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    })
+  }
+
+  // 체크리스트 수정
+  async updateChecklist(id: number, data: {
+    categoryId?: number
+    isCompleted?: boolean
+    importance?: 'REQUIRED' | 'IMPORTANT' | 'OPTIONAL'
+  }): Promise<ChecklistResponseDto> {
+    return this.request<ChecklistResponseDto>(`/checklist/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    })
+  }
+
+  // 체크리스트 삭제
+  async deleteChecklist(id: number): Promise<string> {
+    return this.request<string>(`/checklist/${id}`, {
+      method: 'DELETE',
+    })
+  }
+
+  // 지출 내역 등록
+  async createExpense(data: BudgetExpenseRequestDto): Promise<string> {
+    return this.request<string>('/budget/expense', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    })
+  }
+
+  // 지출 내역 수정
+  async updateExpense(data: BudgetExpenseRequestDto): Promise<string> {
+    return this.request<string>('/budget/expense', {
+      method: 'PATCH',
+      body: JSON.stringify(data),
+    })
+  }
+
+  // 지출 내역 삭제
+  async deleteExpense(data: BudgetExpenseRequestDto): Promise<string> {
+    return this.request<string>('/budget/expense/one', {
+      method: 'DELETE',
+      body: JSON.stringify(data),
+    })
+  }
+}
+
+// 싱글톤 인스턴스
+export const budgetApiService = new BudgetApiService()

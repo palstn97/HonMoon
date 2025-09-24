@@ -18,6 +18,7 @@ import com.A606.hon_moon.shop.repository.ConfirmationRepository;
 import com.A606.hon_moon.shop.dto.DecisionRequestDto;
 import com.A606.hon_moon.shop.dto.SelfVendorCreateRequestDto;
 import com.A606.hon_moon.shop.dto.SelfVendorResponseDto;
+import com.A606.hon_moon.shop.dto.ConfirmationResponseDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -156,5 +157,39 @@ public class ShopService {
 
         SelfCart saved = selfCartRepository.save(selfCart);
         return SelfVendorResponseDto.from(saved);
+    }
+
+    public List<ConfirmationResponseDto> getConfirmations(Long coupleId) {
+        List<Confirmation> confirmations = confirmationRepository.findAllByCoupleId(coupleId);
+
+        return confirmations.stream().map(confirmation -> {
+            if (confirmation.getIsSelf()) {
+                // 직접 등록한 업체 (SelfCart)
+                SelfCart selfCart = selfCartRepository.findById(confirmation.getCartId())
+                        .orElse(null); // 혹은 적절한 예외 처리
+                if (selfCart == null) return null;
+                return ConfirmationResponseDto.builder()
+                        .checkId(confirmation.getCheckId())
+                        .vendorName(selfCart.getName())
+                        .vendorType(selfCart.getType().name())
+                        .price(selfCart.getPrice())
+                        .memo(selfCart.getMemo())
+                        .isSelf(true)
+                        .build();
+            } else {
+                // 시스템 제공 업체 (Cart -> Shop)
+                Cart cart = cartRepository.findById(confirmation.getCartId())
+                        .orElse(null); // 혹은 적절한 예외 처리
+                if (cart == null) return null;
+                Shop shop = cart.getShop();
+                return ConfirmationResponseDto.builder()
+                        .checkId(confirmation.getCheckId())
+                        .vendorName(shop.getName())
+                        .vendorType(shop.getType().name())
+                        .information(shop.getInformation())
+                        .isSelf(false)
+                        .build();
+            }
+        }).filter(dto -> dto != null).collect(Collectors.toList());
     }
 }

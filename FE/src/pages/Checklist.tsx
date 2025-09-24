@@ -2,6 +2,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
+import { Icon } from '../assets/icons'
+
 import ChecklistCard from '../components/card/ChecklistCard';
 import ChoiceCard from '../components/card/ChoiceCard';
 import PassButton from '../components/button/PassButton';
@@ -159,143 +161,38 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
 
   // 렌더 데이터
   const steps: Step[] = [
-    {
-      type: 'cards',
-      options: [
-        {
-          id: 'bright_day',
-          icon: (
-            <svg
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              width="100%"
-              height="100%"
-            >
-              <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 6.34L4.93 4.93m11.32 11.32l1.41 1.41M12 7a5 5 0 100 10 5 5 0 000-10z" />
-            </svg>
-          ),
-          title: '밝은 홀',
-          description: '화사한 분위기 연출하기',
-          category: '웨딩 준비',
-          subItems: ['꽃장식', '컬러매칭', '조명설치', '장소꾸미기'],
-        },
-        {
-          id: 'dark_night',
-          icon: (
-            <svg
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              width="100%"
-              height="100%"
-            >
-              <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
-            </svg>
-          ),
-          title: '어두운 홀',
-          description: '로맨틱한 분위기로 파티 분위기',
-          category: '웨딩 준비',
-          subItems: ['무드조명', '캔들장식', '음향설비', '분위기연출'],
-        },
-        {
-          id: 'outdoor_wedding',
-          icon: (
-            <svg
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              width="100%"
-              height="100%"
-            >
-              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-            </svg>
-          ),
-          title: '야외 웨딩',
-          description: '자연 속에서 진행하는 야외 웨딩',
-          category: '웨딩 준비',
-          subItems: ['텐트설치', '날씨대비', '장소섭외', '허가신청'],
-        },
-      ],
-    },
-    {
-      type: 'choice',
-      options: [
-        {
-          id: 'ceremony',
-          icon: (
-            <svg
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              width="100%"
-              height="100%"
-            >
-              <path d="M16 4c0-1.11.89-2 2-2s2 .89 2 2c0 .74-.4 1.38-1 1.72v.78h-2v-.78c-.6-.34-1-.98-1-1.72zM20.5 10H19v-.5c0-.82-.68-1.5-1.5-1.5s-1.5.68-1.5 1.5V10h-1.5c-.82 0-1.5.68-1.5 1.5V16c0 .82.68 1.5 1.5 1.5h5c.82 0 1.5-.68 1.5-1.5v-4.5c0-.82-.68-1.5-1.5-1.5z" />
-            </svg>
-          ),
-          title: '상견례',
-          description: '양가 인사로 만나는 자리',
-        },
-        {
-          id: 'house',
-          icon: (
-            <svg
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              width="100%"
-              height="100%"
-            >
-              <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
-            </svg>
-          ),
-          title: '신혼집',
-          description: '신혼 생활을 준비하는 단계',
-        },
-        {
-          id: 'budget',
-          icon: (
-            <svg
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              width="100%"
-              height="100%"
-            >
-              <path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z" />
-            </svg>
-          ),
-          title: '보증금과 집세비',
-          description: '신혼 생활을 위한 준비',
-        },
-        {
-          id: 'wedding_hall',
-          icon: (
-            <svg
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              width="100%"
-              height="100%"
-            >
-              <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
-            </svg>
-          ),
-          title: '웨딩홀',
-          description: '웨딩 홀을 섭외 중이신가요',
-        },
-        {
-          id: 'studio',
-          icon: (
-            <svg
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              width="100%"
-              height="100%"
-            >
-              <path d="M9 2l1 2h4l1-2h2v1.5L17.5 4c1.38 0 2.5 1.12 2.5 2.5v12c0 1.38-1.12 2.5-2.5 2.5h-11C5.12 21 4 19.88 4 18.5v-12C4 5.12 5.12 4 6.5 4L7 3.5V2h2zm3 5.5c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z" />
-            </svg>
-          ),
-          title: '스튜디오',
-          description: '웨딩 촬영을 준비하신가요',
-        },
-      ],
-    },
-  ];
+  {
+    type: 'cards',
+    options: [
+      { id: 'bright_day', icon: <Icon name="웨딩홀_밝은" size={40} />, title: '밝은 홀' },
+      { id: 'dark_night', icon: <Icon name="웨딩홀_어두운" size={40} />, title: '어두운 홀' },
+      { id: 'outdoor_wedding', icon: <Icon name="웨딩홀_야외웨딩" size={40} />, title: '야외 웨딩' },
+    ],
+  },
+  {
+    type: 'choice',
+    options: [
+      { id: 'studio', icon: <Icon name="스튜디오" size={40} />, title: '스튜디오' },
+      { id: 'dress', icon: <Icon name="드레스" size={40} />, title: '드레스' },
+      { id: 'makeup', icon: <Icon name="메이크업" size={40} />, title: '메이크업' },
+      { id: 'house', icon: <Icon name="신혼집" size={40} />, title: '신혼집' },
+      { id: 'deposit', icon: <Icon name="보증규모" size={40} />, title: '보증규모' },
+      { id: 'ceremony', icon: <Icon name="상견례" size={40} />, title: '상견례' },
+      { id: 'wedding_planner', icon: <Icon name="웨딩플래너" size={40} />, title: '웨딩플래너' },
+      { id: 'wedding_band', icon: <Icon name="웨딩밴드" size={40} />, title: '웨딩밴드' },
+      { id: 'honeymoon', icon: <Icon name="신혼여행" size={40} />, title: '신혼여행' },
+      { id: 'ceremonial_attire', icon: <Icon name="예복" size={40} />, title: '예복' },
+      { id: 'snap', icon: <Icon name="본식스냅" size={40} />, title: '본식 스냅' },
+      { id: 'studio_photo', icon: <Icon name="스튜디오" size={40} />, title: '스튜디오 촬영' },
+      { id: 'parents_hanbok', icon: <Icon name="혼주한복" size={40} />, title: '혼주 한복' },
+      { id: 'parents_makeup', icon: <Icon name="메이크업" size={40} />, title: '혼주 메이크업' },
+      { id: 'invitation', icon: <Icon name="청첩장" size={40} />, title: '청첩장' },
+      { id: 'prewedding_video', icon: <Icon name="식전영상" size={40} />, title: '식전영상' },
+      { id: 'souvenir', icon: <Icon name="답례품" size={40} />, title: '답례품' },
+      { id: 'gratitude_fee', icon: <Icon name="사례비" size={40} />, title: '사례비' },
+    ],
+  },
+]
   const cardsStep = steps.find((s): s is CardsStep => s.type === 'cards');
   const themeTitle: string | undefined = selectedTheme
     ? cardsStep?.options.find((o) => o.id === selectedTheme)?.title

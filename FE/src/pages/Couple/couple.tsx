@@ -85,7 +85,6 @@
 
 // export default Couple;
 
-
 import { useState } from 'react';
 import { UserPlus, Share2, Heart } from 'lucide-react';
 import ChoiceCard from '../../components/card/ChoiceCard';
@@ -93,30 +92,16 @@ import CoupleJoinModal from './CoupleJoinModal';
 import CoupleInviteModal from './CoupleInviteModal';
 import { useUserStore } from '../../store/useUserStore'; // Zustand store import
 
-// API 호출 함수 (coupleService.ts에서 가져올 예정)
-const generateInviteCode = async (email: string): Promise<{ message: string; data: string }> => {
-  const response = await fetch('/api/couple/invite', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${localStorage.getItem('token')}`, // 인증 토큰
-    },
-    body: JSON.stringify({ email }), // API 명세서에 맞게 email 포함
-  });
-
-  if (!response.ok) {
-    throw new Error('초대 코드 생성에 실패했습니다.');
-  }
-
-  return response.json();
-};
+// API 호출 함수 (coupleService.ts에서 가져옴)
+import { generateInviteCode as apiGenerateInviteCode } from '../../api/coupleService';
 
 const Couple = () => {
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
+  const [isJoinModalOpen, setIsJoinModalOpen] = useState(false);
   const [inviteCode, setInviteCode] = useState<string>('');
   const [isGeneratingCode, setIsGeneratingCode] = useState(false);
   const [error, setError] = useState<string>('');
-  
+
   // Zustand store에서 사용자 정보 가져오기
   const { user } = useUserStore();
 
@@ -130,13 +115,15 @@ const Couple = () => {
     try {
       setIsGeneratingCode(true);
       setError('');
-      
+
       // API 호출로 초대 코드 생성 (이메일 포함)
-      const response = await generateInviteCode(user.email);
+      const response = await apiGenerateInviteCode(user.email);
       setInviteCode(response.data);
       setIsInviteModalOpen(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : '초대 코드 생성에 실패했습니다.');
+      setError(
+        err instanceof Error ? err.message : '초대 코드 생성에 실패했습니다.',
+      );
       console.error('초대 코드 생성 오류:', err);
     } finally {
       setIsGeneratingCode(false);
@@ -149,9 +136,20 @@ const Couple = () => {
     setError('');
   };
 
-  function handleJoinSuccess(): void {
-    throw new Error('Function not implemented.');
-  }
+  const handleOpenJoinModal = () => {
+    setIsJoinModalOpen(true);
+  };
+
+  const handleCloseJoinModal = () => {
+    setIsJoinModalOpen(false);
+    setError('');
+  };
+
+  const handleJoinSuccess = () => {
+    console.log('커플 연동 성공!');
+    setIsJoinModalOpen(false);
+    // 페이지 새로고침이나 상태 업데이트 로직 추가 가능
+  };
 
   return (
     <div className="min-h-screen bg-theme-bg [font-family:Georgia,serif]">
@@ -165,19 +163,26 @@ const Couple = () => {
         </div>
 
         {/* 상단 버튼 영역 */}
-        <div className="w-full max-w-4xl mb-8 flex justify-end">
+        <div className="w-full max-w-4xl mb-8 flex justify-end gap-3">
+          <button
+            onClick={handleOpenJoinModal}
+            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors duration-200"
+          >
+            <Heart className="h-4 w-4" />
+            코드로 등록하기
+          </button>
           <button
             onClick={handleOpenInviteModal}
             className="inline-flex items-center gap-2 px-4 py-2 bg-pink-100 text-pink-700 rounded-lg hover:bg-pink-200 transition-colors duration-200"
           >
             <Heart className="h-4 w-4" />
-            파트너 등록하기
+            파트너 초대하기
           </button>
         </div>
 
         {/* 에러 메시지 표시 */}
         {error && (
-          <div className="mb-4 p-4 bg-red-100 border border-red-400 text-red-700 rounded">
+          <div className="mb-4 p-4 bg-red-50 border border-red-200 text-red-700 rounded-lg">
             {error}
           </div>
         )}
@@ -189,6 +194,7 @@ const Couple = () => {
             <img
               src="/couplePageImg.png"
               alt="커플 아이콘"
+              className="items-center"
               style={{
                 width: '100%',
                 height: '100%',
@@ -200,36 +206,33 @@ const Couple = () => {
           subtitle="파트너를 초대하여 함께 웨딩 준비를 시작해보세요. 예산 관리부터 일정 공유까지 모든 것을 함께 할 수 있습니다."
           options={[
             {
-              icon: <UserPlus size={20} color="#ec4899" />,
+              icon: <UserPlus size={30} className="text-pink-500 " />,
               title: '파트너 초대',
+              
               description: '초대 코드를 생성하여 파트너에게 보내세요',
-              style: { backgroundColor: '#fdf2f8' },
-              hoverStyle: { backgroundColor: '#fce7f3' },
+              bgColor: '#fdf2f8',
+              hoverColor: '#fce7f3',
               onClick: handleOpenInviteModal,
-              bgColor: '',
-              hoverColor: '',
-              iconBgColor: '',
+              iconBgColor: '#fce7f3',
             },
             {
-              icon: <Share2 size={20} color="#8b5cf6" />,
+              icon: <Share2 size={30} className="text-purple-500" />,
               title: '정보 공유',
               description: '예산, 일정, 할 일을 실시간으로 공유하세요',
-              style: { backgroundColor: '#faf5ff' },
-              hoverStyle: { backgroundColor: '#f3e8ff' },
+              bgColor: '#faf5ff',
+              hoverColor: '#f3e8ff',
               onClick: () => console.log('정보 공유'),
-              bgColor: '',
-              hoverColor: '',
-              iconBgColor: '',
+              iconBgColor: '#f3e8ff',
             },
           ]}
           bottomButton={{
             text: isGeneratingCode ? '초대 코드 생성 중...' : '파트너 초대하기',
             onClick: handleOpenInviteModal,
-            style: {
-              backgroundColor: isGeneratingCode ? '#9ca3af' : '#f59e0b',
-              color: 'white',
-              cursor: isGeneratingCode ? 'not-allowed' : 'pointer',
-            },
+            className: `${
+              isGeneratingCode
+                ? 'bg-gray-400 cursor-not-allowed'
+                : 'bg-amber-500 hover:bg-amber-600'
+            } text-white transition-colors duration-200`,
             disabled: isGeneratingCode,
           }}
         />
@@ -243,8 +246,8 @@ const Couple = () => {
 
         {/* 파트너 등록 모달 (코드 입력) */}
         <CoupleJoinModal
-          isOpen={isInviteModalOpen}
-          onClose={handleCloseInviteModal}
+          isOpen={isJoinModalOpen}
+          onClose={handleCloseJoinModal}
           onSuccess={handleJoinSuccess}
         />
       </div>

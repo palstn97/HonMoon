@@ -174,23 +174,6 @@ interface CoupleInviteModalProps {
   inviteCode: string; // 부모에서 받은 초대 코드
 }
 
-// API 호출 함수 (나중에 coupleService.ts로 이동 예정)
-const regenerateInviteCode = async (email: string): Promise<{ message: string; data: string }> => {
-  const response = await fetch('/api/couple/invite', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${localStorage.getItem('token')}`,
-    },
-    body: JSON.stringify({ email }), // API 명세서에 맞게 email 포함
-  });
-
-  if (!response.ok) {
-    throw new Error('초대 코드 재생성에 실패했습니다.');
-  }
-
-  return response.json();
-};
 
 const CoupleInviteModal: React.FC<CoupleInviteModalProps> = ({ isOpen, onClose, inviteCode }) => {
   const [currentInviteCode, setCurrentInviteCode] = useState(inviteCode);
@@ -198,9 +181,6 @@ const CoupleInviteModal: React.FC<CoupleInviteModalProps> = ({ isOpen, onClose, 
   const [isRegenerating, setIsRegenerating] = useState(false);
   const [error, setError] = useState<string>('');
   const copyBtnRef = useRef<HTMLButtonElement>(null);
-  
-  // Zustand store에서 사용자 정보 가져오기
-  const { user: currentUser } = useUserStore();
   
   // Zustand store에서 사용자 정보 가져오기
   const { user } = useUserStore();
@@ -243,7 +223,7 @@ const CoupleInviteModal: React.FC<CoupleInviteModalProps> = ({ isOpen, onClose, 
       setIsRegenerating(true);
       setError('');
       
-      const response = await regenerateInviteCode(user.email);
+      const response = await apiGenerateInviteCode(user.email);
       setCurrentInviteCode(response.data);
       setIsCopied(false);
       setTimeout(() => copyBtnRef.current?.focus(), 0);

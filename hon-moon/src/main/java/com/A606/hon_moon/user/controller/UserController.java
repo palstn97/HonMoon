@@ -98,14 +98,14 @@ public class UserController {
     @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = UserResponseDto.class)))
     public APIResponse<?> getUser(@AuthenticationPrincipal CustomUserDetails userDetails) {
         String email = userDetails.getUsername();
-        Optional<User> user = userService.getUser(email);
-//        return ResponseEntity
-//                .status(HttpStatus.OK)
-//                .body(ApiResponse_legacy.success(ErrorCode.SUCCESS, user.map(u -> UserResponseDto.builder()
-//                                .id(u.getId())
-//                                .email(u.getEmail())
-//                                .build())
-//                        .orElse(null)));
+        Optional<User> user = null;
+        try {
+            user = userService.getUser(email);
+        } catch (BaseException e) {
+            return APIResponse.ofFail(e.getErrorCode());
+        } catch (RuntimeException e) {
+            return APIResponse.ofFail(ErrorCode.INTERNAL_SERVER_ERROR);
+        }
         return APIResponse.ofSuccess(ErrorCode.SUCCESS, user.map(u -> UserResponseDto.builder()
                         .id(u.getId())
                         .email(u.getEmail())

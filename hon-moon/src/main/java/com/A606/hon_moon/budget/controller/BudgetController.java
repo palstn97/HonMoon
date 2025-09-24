@@ -28,6 +28,13 @@ public class BudgetController {
     @PostMapping("/one")
     public APIResponse<?> createBudget(@RequestBody BudgetRequestDto dto) {
         Budget budget = budgetService.createBudget(dto);
+        try {
+
+        } catch (BaseException e) {
+            return APIResponse.ofFail(e.getErrorCode());
+        } catch (RuntimeException e) {
+            return APIResponse.ofFail(ErrorCode.INTERNAL_SERVER_ERROR);
+        }
         return APIResponse.ofSuccess(ErrorCode.CREATED, new BudgetResponseDto(budget));
     }
 
@@ -35,7 +42,15 @@ public class BudgetController {
     @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = String.class)))
     @GetMapping("/one")
     public APIResponse<?> getBudget(@RequestBody BudgetRequestDto dto) {
-        Budget budget = budgetService.getBudget(dto.getId()).orElseThrow(() -> new RuntimeException("등록된 예산이 없습니다."));
+        Budget budget = null;
+        try {
+            budget = budgetService.getBudget(dto.getId()).orElseThrow(() -> new BaseException(ErrorCode.INTERNAL_SERVER_ERROR,"등록된 예산이 없습니다."));
+
+        } catch (BaseException e) {
+            return APIResponse.ofFail(e.getErrorCode());
+        } catch (RuntimeException e) {
+            return APIResponse.ofFail(ErrorCode.INTERNAL_SERVER_ERROR);
+        }
         return APIResponse.ofSuccess(ErrorCode.SUCCESS, budget);
     }
 
@@ -43,7 +58,13 @@ public class BudgetController {
     @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = String.class)))
     @PatchMapping("/one")
     public APIResponse<?> updateBudget(@RequestBody BudgetRequestDto dto) {
+        try {
 
+        } catch (BaseException e) {
+            return APIResponse.ofFail(e.getErrorCode());
+        } catch (RuntimeException e) {
+            return APIResponse.ofFail(ErrorCode.INTERNAL_SERVER_ERROR);
+        }
         return null;
     }
 
@@ -51,7 +72,13 @@ public class BudgetController {
     @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = String.class)))
     @DeleteMapping("/one")
     public APIResponse<?> deleteBudget(@RequestBody BudgetRequestDto dto) {
+        try {
 
+        } catch (BaseException e) {
+            return APIResponse.ofFail(e.getErrorCode());
+        } catch (RuntimeException e) {
+            return APIResponse.ofFail(ErrorCode.INTERNAL_SERVER_ERROR);
+        }
         return null;
     }
 

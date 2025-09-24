@@ -68,7 +68,7 @@ public class JwtUtil {
         Date expiryDate = new Date(now.getTime() + EXPIRATION);
 
         return Jwts.builder()
-                .setSubject(user.getEmail())// 사용자 식별자
+                .setSubject(String.valueOf(user.getCouple().getId()))// 커플 식별자(coupleId)
 //                .claim("coupleId", user.getCouple().getId())
 //                .claim("id", user.getId())
                 .setIssuedAt(now) // 토큰 발급 시간

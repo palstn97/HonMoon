@@ -29,7 +29,11 @@ public class Confirmation {
     @Column(name = "isSelf")
     private Boolean isSelf;
 
-    @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "cart_id")
-    private ShopLike shopLike;
+    @Column(name = "cart_id")
+    private Long cartId;
+
+    public void updateDecision(Boolean isSelf, Long cartId) {
+        this.isSelf = isSelf;
+        this.cartId = cartId;
+    }
 }

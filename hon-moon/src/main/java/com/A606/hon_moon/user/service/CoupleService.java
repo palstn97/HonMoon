@@ -39,6 +39,7 @@ public class CoupleService {
     @Transactional
     public List<ChecklistResponseDto> createCoupleChecklist(Long[] categoryIdArr, Long coupleId) {
         List<ChecklistResponseDto> result = new ArrayList<>();
+        if (categoryIdArr == null || categoryIdArr.length == 0) return result;
         for (Long cateId : categoryIdArr) {
             Category category = categoryRepository.findById(cateId)
                     .orElseThrow(() -> new IllegalArgumentException("Invalid category ID"));

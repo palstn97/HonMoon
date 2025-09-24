@@ -48,7 +48,9 @@ public enum ErrorCode {
     INVALID_TYPE_VALUE(HttpStatus.BAD_REQUEST, "8001", "잘못된 타입의 값입니다."),
     METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "8002", "지원하지 않는 HTTP 메서드입니다."),
     HANDLE_ACCESS_DENIED(HttpStatus.FORBIDDEN, "8003", "접근이 거부되었습니다."),
-    UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "8004", "인증이 필요합니다.");
+    UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "8004", "인증이 필요합니다."),
+    SSAFY_API_ERROR(HttpStatus.BAD_REQUEST, "8005", "SSAFY API 관련 오류입니다.");
+
 
     private final HttpStatus httpStatus;
     private final String code;

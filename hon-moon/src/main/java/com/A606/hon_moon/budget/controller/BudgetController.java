@@ -92,10 +92,10 @@ public class BudgetController {
 
     @Operation(summary = "체크리스트 아이디에 해당하는 예산 삭제")
     @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = String.class)))
-    @DeleteMapping("/one")
-    public APIResponse<?> deleteBudget(@RequestBody BudgetRequestDto dto) {
-        try {//TODO
-
+    @DeleteMapping("/{id}")
+    public APIResponse<?> deleteBudget(@PathVariable Long id) {
+        try {
+            budgetService.deleteBudget(id);
         } catch (BaseException e) {
             return APIResponse.ofFail(e.getErrorCode());
         } catch (RuntimeException e) {
@@ -134,19 +134,48 @@ public class BudgetController {
         return APIResponse.ofSuccess(ErrorCode.CREATED, new BudgetExpenseResponseDto(budgetExpense));
     }
 
-
     @Operation(summary = "체크리스트 아이디에 해당하는 예산 삭제")
     @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = String.class)))
-    @DeleteMapping("/expense/one")
-    public APIResponse<?> deleteBudgetExpense(@RequestBody BudgetExpenseRequestDto dto) {
-        try {//TODO
-
+    @DeleteMapping("/expense/{id}")
+    public APIResponse<?> deleteBudgetExpense(@PathVariable Long id) {
+        try {
+            budgetService.deleteBudgetExpense(id);
         } catch (BaseException e) {
             return APIResponse.ofFail(e.getErrorCode());
         } catch (RuntimeException e) {
             return APIResponse.ofFail(ErrorCode.INTERNAL_SERVER_ERROR);
         }
         return APIResponse.ofSuccess(ErrorCode.DELETED);
+    }
+
+    @Operation(summary = "지출내역 아이디에 해당하는 지출내역 단일건 조회")
+    @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = String.class)))
+    @GetMapping("/expense/one")
+    public APIResponse<?> getBudgetExpense(@RequestBody BudgetExpenseRequestDto dto) {
+        BudgetExpense expense = null;
+        try {
+            expense = budgetService.getBudgetExpense(dto.getId());
+        } catch (BaseException e) {
+            return APIResponse.ofFail(e.getErrorCode());
+        } catch (RuntimeException e) {
+            return APIResponse.ofFail(ErrorCode.INTERNAL_SERVER_ERROR);
+        }
+        return APIResponse.ofSuccess(ErrorCode.SUCCESS, expense);
+    }
+
+    @Operation(summary = "예산 아이디에 해당하는 지출내역 리스트 조회")
+    @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = String.class)))
+    @GetMapping("/expense/list")
+    public APIResponse<?> getBudgetExpenseList(@RequestBody BudgetExpenseRequestDto dto) {
+        List<BudgetExpense> expenseList = null;
+        try {
+            expenseList = budgetService.getBudgetExpenseList(dto.getBudgetId());
+        } catch (BaseException e) {
+            return APIResponse.ofFail(e.getErrorCode());
+        } catch (RuntimeException e) {
+            return APIResponse.ofFail(ErrorCode.INTERNAL_SERVER_ERROR);
+        }
+        return APIResponse.ofSuccess(ErrorCode.SUCCESS, expenseList);
     }
 
 }

@@ -2,6 +2,7 @@ import React from 'react'
 import type { RecommendedCardData } from '../../types/card'
 import CardItem from '../../components/budget/CardItem'
 import CardDetailModal from '../../components/budget/CardDetailModal'
+import ExpensesList from '../../components/budget/ExpensesList'
 
 const CardRecommend: React.FC = () => {
   const [cards, setCards] = React.useState<RecommendedCardData[]>([])
@@ -73,6 +74,13 @@ const CardRecommend: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50 p-8">
       <div className="max-w-6xl mx-auto">
+        <ExpensesList 
+          title="카드별 지출 분포"
+          onCategoryClick={(category) => {
+            console.log('선택된 카테고리:', category)
+            // 선택된 카테고리에 맞는 카드 필터링 등
+          }}
+        />
         <div className="bg-white rounded-lg p-6 shadow-sm mb-6">
           <h1 className="text-2xl font-bold text-gray-900">제휴카드 추천</h1>
           <p className="text-gray-600">당신의 예산 계획에 맞는 최적의 카드를 찾아보세요</p>
@@ -94,6 +102,8 @@ const CardRecommend: React.FC = () => {
             ))}
           </div>
         </div>
+
+
 
         {/* 카드 목록 */}
         {loading ? (
@@ -119,6 +129,7 @@ const CardRecommend: React.FC = () => {
           </div>
         )}
       </div>
+
 
       {/* 상세 모달 */}
       <CardDetailModal

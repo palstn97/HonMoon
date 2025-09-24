@@ -1,3 +1,4 @@
+// BudgetCategoryItem.tsx
 import React from 'react'
 import type { BudgetCategoryItemProps } from '../../types/budget'
 

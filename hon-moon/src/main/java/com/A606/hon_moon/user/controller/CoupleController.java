@@ -56,8 +56,13 @@ public class CoupleController {
     @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = String.class)))
     @PostMapping("/invite")
     public APIResponse<?> generateInviteCode(@RequestBody InviteRequestDto inviteRequestDto) {
-        User sender = userService.getUser(inviteRequestDto.getEmail()).orElseThrow(() -> new RuntimeException("사용자 없음")); // 사용자(sender)의 email로 사용자 조회
-        String inviteCode = inviteService.generateInviteCode(sender.getEmail()); // 사용자(sender)의 id값으로 초대코드 생성
+        String inviteCode = null;
+        try {
+            User sender = userService.getUser(inviteRequestDto.getEmail()).orElseThrow(() -> new RuntimeException("사용자 없음")); // 사용자(sender)의 email로 사용자 조회
+            inviteCode = inviteService.generateInviteCode(sender.getEmail()); // 사용자(sender)의 id값으로 초대코드 생성
+        }  catch (BaseException e) {
+            return APIResponse.ofFail(e.getErrorCode());
+        }
         return APIResponse.ofSuccess(ErrorCode.CREATED, inviteCode);
     }
 
@@ -67,8 +72,12 @@ public class CoupleController {
     @PostMapping("/invite/accept/{inviteCode}")
     public APIResponse<?> acceptInvite(@PathVariable("inviteCode") String inviteCode, @RequestBody InviteRequestDto inviteRequestDto,
                                                               HttpServletResponse response) {
-        Map<String, String> map = inviteService.acceptInvite(inviteCode, inviteRequestDto.getEmail());// 커플 연동 처리
-
+        Map<String, String> map = null;
+        try {
+            map = inviteService.acceptInvite(inviteCode, inviteRequestDto.getEmail());// 커플 연동 처리
+        }  catch (BaseException e) {
+            return APIResponse.ofFail(e.getErrorCode());
+        }
         // Access Token을 응답 헤더에 추가
         response.addHeader(JwtUtil.AUTHORIZATION_HEADER, JwtUtil.BEARER_PREFIX + JwtUtil.BEARER_PREFIX+map.get("accessToken"));
         // Refresh Token을 HTTP-only 쿠키에 추가
@@ -79,7 +88,7 @@ public class CoupleController {
                 .sameSite("Lax") // "Strict"는 더 강력하나, 일부 cross-site 요청에 제약이 있을 수 있음
                 .maxAge(jwtUtil.getRefreshTokenExpiration() / 1000) // 밀리초를 초로 변환
                 .build();
-        return APIResponse.ofSuccess(ErrorCode.SUCCESS, null);//
+        return APIResponse.ofSuccess(ErrorCode.SUCCESS, map);//
     }
 
     // 커플 정보 조회

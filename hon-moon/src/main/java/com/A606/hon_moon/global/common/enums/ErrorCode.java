@@ -23,7 +23,6 @@ public enum ErrorCode {
     EMAIL_UNAVAILABLE(HttpStatus.OK, "1000", "사용 불가능한 이메일입니다."),
 
     // 인증/회원 에러 (4000번대)
-    
     INVALID_INPUT_VALUE(HttpStatus.BAD_REQUEST, "4001", "유효하지 않은 입력값입니다."),
     DUPLICATE_EMAIL(HttpStatus.CONFLICT, "4002", "이미 존재하는 이메일입니다."),
     INVALID_CARD(HttpStatus.BAD_REQUEST, "4014", "유효하지 않은 카드번호입니다."),
@@ -36,6 +35,11 @@ public enum ErrorCode {
     DUPLICATE_COUPLE(HttpStatus.CONFLICT, "4011", "매칭된 커플이 이미 존재합니다."),
     INVALID_COUPLE(HttpStatus.BAD_REQUEST, "4012", "매칭된 커플이 없습니다."),
     SSAFY_USERKEY_ERROR(HttpStatus.BAD_REQUEST, "4013", "SSAFY userKey 관련 오류입니다."),
+    NOT_FOUND_SENDER(HttpStatus.BAD_REQUEST, "4014", "보낸 사람이 없습니다."),
+    NOT_FOUND_RECEIVER(HttpStatus.BAD_REQUEST, "4015", "받는 사람이 없습니다."),
+    EXPIRED_INVITE_CODE(HttpStatus.BAD_REQUEST, "4016", "유효하지 않거나 만료된 초대 코드입니다."),
+
+
 
     // 서버 에러 (9000번대)
     INTERNAL_SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "9000", "내부 서버 에러입니다."),

@@ -8,6 +8,7 @@ import com.A606.hon_moon.checklist.repository.CategoryRepository;
 import com.A606.hon_moon.checklist.repository.ChecklistRepository;
 import com.A606.hon_moon.global.common.enums.ErrorCode;
 import com.A606.hon_moon.global.common.exception.BaseException;
+import com.A606.hon_moon.global.common.exception.UserException;
 import com.A606.hon_moon.global.common.util.APIUtil;
 import com.A606.hon_moon.global.common.util.JwtUtil;
 import com.A606.hon_moon.user.entity.Couple;
@@ -54,13 +55,13 @@ public class InviteService {
         Map<String, String> result = new HashMap<>();
         String senderEmail = redisTemplate.opsForValue().get("invite:" + code);
         if (senderEmail == null) {
-            throw new RuntimeException("유효하지 않거나 만료된 초대 코드입니다.");
+            throw new BaseException(ErrorCode.EXPIRED_INVITE_CODE);
         }
 
         User sender = userRepository.findByEmail(senderEmail)
-                .orElseThrow(() -> new RuntimeException("보낸 사람이 없습니다."));
+                .orElseThrow(() -> new UserException(ErrorCode.NOT_FOUND_SENDER));
         User receiver = userRepository.findByEmail(receiverEmail)
-                .orElseThrow(() -> new RuntimeException("받는 사람이 없습니다."));
+                .orElseThrow(() -> new UserException(ErrorCode.NOT_FOUND_RECEIVER));
         
         // 수신자도 이미 회원가입된 상태에서 초대수락한 경우
         if (receiver.getCouple() != null) {

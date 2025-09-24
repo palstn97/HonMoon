@@ -8,6 +8,7 @@ import com.A606.hon_moon.global.common.dto.APIResponse;
 import com.A606.hon_moon.global.common.dto.ApiResponse_legacy;
 import com.A606.hon_moon.global.common.enums.ErrorCode;
 import com.A606.hon_moon.global.common.exception.BaseException;
+import com.A606.hon_moon.global.common.exception.UserException;
 import com.A606.hon_moon.global.common.util.APIUtil;
 import com.A606.hon_moon.global.common.util.JwtUtil;
 import com.A606.hon_moon.user.dto.UserRequestDto;
@@ -60,11 +61,19 @@ public class UserController {
             if (map.get("userKey") != null ) {
                 userKey = map.get("userKey").toString();
             }
+        } catch (BaseException e) {
+            return APIResponse.ofFail(e.getErrorCode());
         } catch (HttpClientErrorException e) {
             Map<String, Object> errorMap = apiUtil.getErrorMap(e);
             String responseMessage = errorMap.get("responseMessage").toString();
             throw new BaseException(ErrorCode.SSAFY_USERKEY_ERROR, responseMessage);
+        } catch (RuntimeException e) {
+            e.getStackTrace();
+            throw new RuntimeException(e);
         } finally {// userKey 발급 오류 시에도 커플 생성 되도록 finally에서 처리
+            if (saved == null) {
+                saved = userService.getUser(user.getEmail()).get();
+            }
             // 초대코드 있는 경우, 커플 연동 처리
             if (user.getInviteCode() != null && !user.getInviteCode().isBlank()) {
                 inviteService.acceptInvite(user.getInviteCode(), saved.getEmail(), user.getSelectedCategories());

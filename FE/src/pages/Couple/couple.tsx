@@ -473,7 +473,14 @@ const Couple = () => {
         </div>
 
         {/* 상단 버튼 영역 */}
-        <div className="w-full max-w-4xl mb-8 flex justify-end">
+        <div className="w-full max-w-4xl mb-8 flex justify-end gap-3">
+          <button
+            onClick={handleOpenJoinModal}
+            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors duration-200"
+          >
+            <Heart className="h-4 w-4" />
+            코드로 등록하기
+          </button>
           <button
             onClick={handleOpenInviteModal}
             disabled={isGeneratingCode}
@@ -486,7 +493,7 @@ const Couple = () => {
 
         {/* 에러 메시지 */}
         {error && (
-          <div className="mb-4 p-4 bg-red-100 border border-red-400 text-red-700 rounded">
+          <div className="mb-4 p-4 bg-red-50 border border-red-200 text-red-700 rounded-lg">
             {error}
           </div>
         )}
@@ -498,6 +505,7 @@ const Couple = () => {
             <img
               src="/couplePageImg.png"
               alt="커플 아이콘"
+              className="items-center"
               style={{
                 width: "100%",
                 height: "100%",

@@ -10,8 +10,8 @@ export function useSignup() {
     setSubmitting(true);
     setError(null);
     try {
-      // 실제 API 엔드포인트에 맞게 수정
-      const res = await fetch("/api/auth/signup", {
+
+      const res = await fetch("/api/users/signup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),

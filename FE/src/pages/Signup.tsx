@@ -134,13 +134,12 @@
 //               Sign Up for Free
 //             </h1>
 //             <p className="mt-3 text-white/80">
-//               몇 가지 질문과 회원가입만으로 
+//               몇 가지 질문과 회원가입만으로
 //               <br />
 //               예산·규모·스타일에 맞춘 추천과
 //               체크리스트를 시작해요.
 //             </p>
 
-           
 //           </div>
 
 //           {/* 우측: 회원가입 폼 카드 */}
@@ -438,10 +437,9 @@ export default function Signup() {
               Sign Up for Free
             </h1>
             <p className="mt-3 text-white/80">
-              몇 가지 질문과 회원가입만으로 
+              몇 가지 질문과 회원가입만으로
               <br />
-              예산·규모·스타일에 맞춘 추천과
-              체크리스트를 시작해요.
+              예산·규모·스타일에 맞춘 추천과 체크리스트를 시작해요.
             </p>
           </div>
 
@@ -560,10 +558,20 @@ export default function Signup() {
         initialEmail={loginEmail}
         onLogin={async (email, password) => {
           try {
-            const res = await apiLogin({ email, password });
-            // 토큰/유저 저장
-            localStorage.setItem('token', res.data?.result?.token ?? '');
-            // TODO: 유저 스토어 업데이트 필요하면 여기서
+            const { body, token } = await apiLogin({ email, password });
+            if (!token) {
+              // 혹시 토큰이 바디에만 있을 때 대비(추가 안전장치)
+              const fallback =
+                (body as any)?.data?.token ??
+                (body as any)?.data?.result?.token ??
+                (body as any)?.result?.token ??
+                null;
+              if (!fallback) throw new Error('토큰이 응답에 없습니다.');
+              localStorage.setItem('token', fallback);
+            } else {
+              localStorage.setItem('token', token);
+            }
+
             setOpenLogin(false);
             navigate('/home', { replace: true });
             return { ok: true };

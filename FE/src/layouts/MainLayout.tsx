@@ -384,124 +384,127 @@
 //   );
 // }
 
-import { useEffect, useState } from 'react';
-import { useLocation, Outlet, useNavigate } from 'react-router-dom';
-import Header from '../components/common/Header';
-import Footer from '../components/common/Footer';
-import { useUserStore } from '../store/useUserStore';
-import LoginForm from '../components/auth/LoginForm';
-import SignupForm from '../components/auth/SignupForm';
-import WeddingChecklistCard from '../components/wedding/WeddingChecklistCard';
-import AnimatedModal from '../components/common/AnimatedModal';
+import { useEffect, useState } from "react";
+import { useLocation, Outlet, useNavigate } from "react-router-dom";
+import Header from "../components/common/Header";
+import Footer from "../components/common/Footer";
+import { useUserStore } from "../store/useUserStore";
+import LoginForm from "../components/auth/LoginForm";
+import SignupForm from "../components/auth/SignupForm";
+import WeddingChecklistCard from "../components/wedding/WeddingChecklistCard";
+import AnimatedModal from "../components/common/AnimatedModal";
+import {
+  saveChecklistData,
+  getChecklistData,
+  clearChecklistData,
+} from "../utils/checklistStorage";
 
 export default function MainLayout() {
   const location = useLocation();
   const navigate = useNavigate();
-  
-  // Zustand store 사용
-  const { 
-    isLoggedIn, 
-    user, 
-    login, 
-    logout, 
-    theme, 
-    setTheme,
-    error,
-    clearError
-  } = useUserStore();
+
+  // ✅ isLoggedIn과 user 상태 가져오기
+  // const { login, logout, isLoggedIn, user, theme, setTheme, error, clearError } = useUserStore();
+  const login = useUserStore((s) => s.login);
+  const logout = useUserStore((s) => s.logout);
+  const isLoggedIn = useUserStore((s) => s.isLoggedIn);
+  const user = useUserStore((s) => s.user);
+  const theme = useUserStore((s) => s.theme);
+  const setTheme = useUserStore((s) => s.setTheme);
+  const error = useUserStore((s) => s.error);
+  const clearError = useUserStore((s) => s.clearError);
 
   const [showLoginForm, setShowLoginForm] = useState(false);
   const [showSignupForm, setShowSignupForm] = useState(false);
   const [showChecklistCard, setShowChecklistCard] = useState(false);
 
-  // 특정 경로(Landing, Checklist)에서 Header/Footer 숨김
-  const isLandingPage = location.pathname === '/';
-  const isChecklistPage = location.pathname === '/checklist';
+  const isLandingPage = location.pathname === "/";
+  const isChecklistPage = location.pathname === "/checklist";
   const hideLayout = isLandingPage || isChecklistPage;
 
-  // Zustand의 에러가 있으면 자동으로 3초 후 클리어
+  // 에러 자동 클리어
   useEffect(() => {
-    if (error) {
-      const timer = setTimeout(() => {
-        clearError();
-      }, 3000);
-      return () => clearTimeout(timer);
-    }
+    if (!error) return;
+    const t = setTimeout(() => clearError(), 3000);
+    return () => clearTimeout(t);
   }, [error, clearError]);
 
   const handleLogin = async (email: string, password: string) => {
-    try {
-      // Zustand store의 login 사용
-      const success = await login(email, password);
+    console.log('MainLayout: 로그인 시작');
+    const ok = await login(email, password);
+    console.log('MainLayout: 로그인 결과:', ok);
+    
+    if (ok) {
+      console.log('MainLayout: 로그인 성공 - 모달 닫기');
+      setShowLoginForm(false);
       
-      if (success) {
-        setShowLoginForm(false);
+      // ✅ 페이지 새로고침 대신 navigate 사용 (상태 관리가 제대로 되면 새로고침 불필요)
+      setTimeout(() => {
+        console.log('MainLayout: /home으로 이동');
         navigate('/home');
-      }
-      // 실패 시 에러는 store에서 관리되므로 별도 처리 불필요
-    } catch (error) {
-      console.error('Login failed:', error);
-      // 에러는 이미 store에서 처리됨
+      }, 100);
     }
   };
 
+  // ✅ 로그아웃 핸들러 추가
   const handleLogout = () => {
-    logout(); // Zustand store의 logout 사용
-    navigate('/'); // 로그아웃 후 메인 페이지로 이동
-  };
-
-  const handleLoginClick = () => {
-    clearError(); // 기존 에러 클리어
-    setShowLoginForm(true);
+    logout();
+    navigate('/');
   };
 
   const handleSignupClick = () => setShowChecklistCard(true);
 
+  // 체크리스트 완료 → TTL 저장(15분) 후 회원가입 모달
   const handleChecklistComplete = (selectedItems: string[]) => {
-    // 체크리스트 완료 후 회원가입 진행
-    console.log('Selected items:', selectedItems);
+    const cats = selectedItems
+      .map((s) => Number(s))
+      .filter((n) => Number.isFinite(n));
+    saveChecklistData(cats);
     setShowChecklistCard(false);
     setShowSignupForm(true);
   };
 
-  const handleThemeChange = (newTheme: 'bright' | 'dark' | 'outdoor') => {
-    // theme 타입을 Zustand store에 맞게 변환
-    const zustandTheme = newTheme === 'bright' ? 'bright_day' 
-                        : newTheme === 'dark' ? 'dark_night' 
-                        : 'outdoor_wedding';
-    setTheme(zustandTheme);
+  // 회원가입 성공 → TTL 이관 후 삭제
+  const handleSignupSuccess = () => {
+    const ttl = getChecklistData();
+    clearChecklistData();
+    setShowSignupForm(false);
   };
 
-  // Header에서 사용할 theme 변환
-  const headerTheme = theme === 'bright_day' ? 'bright' 
-                    : theme === 'dark_night' ? 'dark' 
-                    : 'outdoor';
+  // Header 테마 변환용
+  const headerTheme =
+    theme === "bright_day" ? "bright" : theme === "dark_night" ? "dark" : "outdoor";
 
   return (
     <div className="min-h-screen flex flex-col">
-      {/* Header - Landing과 Checklist 페이지에서는 숨김 */}
       {!hideLayout && (
         <Header
+          // ✅ 로그인 상태와 사용자 정보 전달
           isLoggedIn={isLoggedIn}
-          userName={isLoggedIn && user ? user.name : undefined}
-          profileImgUrl={isLoggedIn ? '' : undefined}
+          userName={user?.name}
           currentTheme={headerTheme}
-          onChangeTheme={handleThemeChange}
-          onLoginClick={handleLoginClick}
+          onChangeTheme={(t) =>
+            setTheme(
+              t === "bright" ? "bright_day" : t === "dark" ? "dark_night" : "outdoor_wedding"
+            )
+          }
+          onLoginClick={() => {
+            clearError();
+            setShowLoginForm(true);
+          }}
           onSignupClick={handleSignupClick}
+          // ✅ 로그아웃 핸들러 전달
           onLogout={handleLogout}
         />
       )}
 
       {/* Main Content */}
       <main className="flex-1 relative">
-        {/* Header가 fixed이므로 컨텐츠에 상단 패딩 추가 (Header 높이만큼) */}
-        <div className={!hideLayout ? 'pt-24' : ''}>
+        <div className={!hideLayout ? "pt-24" : ""}>
           <Outlet />
         </div>
       </main>
 
-      {/* Footer: 항상 표시 */}
       {!hideLayout && <Footer />}
 
       {/* 로그인 에러 표시 */}
@@ -509,46 +512,32 @@ export default function MainLayout() {
         <div className="fixed top-4 right-4 z-50 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded shadow-lg">
           <div className="flex items-center justify-between">
             <span className="text-sm">{error}</span>
-            <button
-              onClick={clearError}
-              className="ml-4 text-red-700 hover:text-red-900"
-            >
+            <button onClick={clearError} className="ml-4 text-red-700 hover:text-red-900">
               ×
             </button>
           </div>
         </div>
       )}
 
+      {/* 로그인 모달 */}
       {showLoginForm && (
-        <AnimatedModal
-          open={showLoginForm}
-          onClose={() => setShowLoginForm(false)}
-          size="md"
-        >
-          <LoginForm
-            isOpen={true}
-            onClose={() => setShowLoginForm(false)}
-            onLogin={handleLogin}
-          />
+        <AnimatedModal open={showLoginForm} onClose={() => setShowLoginForm(false)} size="md">
+          <LoginForm isOpen={true} onClose={() => setShowLoginForm(false)} onLogin={handleLogin} />
         </AnimatedModal>
       )}
 
-      {/* 체크리스트 카드 → 회원가입 모달 순서 */}
+      {/* 체크리스트 카드 → 회원가입 모달 */}
       {showChecklistCard && (
-        <WeddingChecklistCard
-          onComplete={handleChecklistComplete}
-          onClose={() => setShowChecklistCard(false)}
-        />
+        <WeddingChecklistCard onComplete={handleChecklistComplete} onClose={() => setShowChecklistCard(false)} />
       )}
 
+      {/* 회원가입 모달 */}
       {showSignupForm && (
         <div className="modal-overlay">
           <div className="modal-content w-full max-w-md">
             <SignupForm
-              onSuccess={(userData) => {
-                console.log('Signup success:', userData);
-                setShowSignupForm(false);
-                // 회원가입 성공 시 홈으로 이동 (SignupForm에서 자동 로그인 처리)
+              onSuccess={() => {
+                handleSignupSuccess();
               }}
               onLoginClick={() => {
                 setShowSignupForm(false);

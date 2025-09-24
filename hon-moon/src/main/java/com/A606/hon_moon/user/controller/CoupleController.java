@@ -75,11 +75,7 @@ public class CoupleController {
     public APIResponse<?> acceptInvite(@PathVariable("inviteCode") String inviteCode, @RequestBody InviteRequestDto inviteRequestDto,
                                        HttpServletResponse response) {
         Map<String, String> map = inviteService.acceptInvite(inviteCode, inviteRequestDto.getEmail());// 커플 연동 처리
-                                       HttpServletResponse response) {
-        Map<String, String> map = inviteService.acceptInvite(inviteCode, inviteRequestDto.getEmail());// 커플 연동 처리
 
-        // Access Token을 응답 헤더에 추가
-        response.addHeader(JwtUtil.AUTHORIZATION_HEADER, JwtUtil.BEARER_PREFIX + JwtUtil.BEARER_PREFIX+map.get("accessToken"));
         // Access Token을 응답 헤더에 추가
         response.addHeader(JwtUtil.AUTHORIZATION_HEADER, JwtUtil.BEARER_PREFIX + JwtUtil.BEARER_PREFIX+map.get("accessToken"));
         // Refresh Token을 HTTP-only 쿠키에 추가
@@ -90,7 +86,6 @@ public class CoupleController {
                 .sameSite("Lax") // "Strict"는 더 강력하나, 일부 cross-site 요청에 제약이 있을 수 있음
                 .maxAge(jwtUtil.getRefreshTokenExpiration() / 1000) // 밀리초를 초로 변환
                 .build();
-        return APIResponse.ofSuccess(ErrorCode.SUCCESS, null);//
         return APIResponse.ofSuccess(ErrorCode.SUCCESS, null);//
     }
 

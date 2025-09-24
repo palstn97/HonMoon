@@ -35,7 +35,7 @@ export type SignupPayload = {
 
 // =================== 환경설정 ===================
 const API_BASE_URL =
-  (import.meta as any).env?.VITE_API_BASE_URL?.replace(/\/$/, '') ||
+  import.meta.env?.VITE_API_BASE_URL?.replace(/\/$/, '') ||
   'http://localhost:8081';
 
 // 공통 URL 조합

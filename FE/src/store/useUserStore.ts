@@ -86,7 +86,7 @@ export const useUserStore = create<UserStore>()(
           }
 
           return true;
-        } catch (e: any) {
+        } catch (e: unknown) {
           set({ isLoading: false, error: e instanceof Error ? e.message : "로그인에 실패했습니다." });
           return false;
         }
@@ -114,7 +114,7 @@ export const useUserStore = create<UserStore>()(
             clearChecklistData();
           }
           return true;
-        } catch (e: any) {
+        } catch (e: unknown) {
           set({ isLoading: false, error: e instanceof Error ? e.message : "회원가입에 실패했습니다." });
           return false;
         }
@@ -127,7 +127,7 @@ export const useUserStore = create<UserStore>()(
         try {
           set({ user: { ...curr, ...userData }, isLoading: false });
           return true;
-        } catch (e: any) {
+        } catch (e: unknown) {
           set({ isLoading: false, error: e instanceof Error ? e.message : "프로필 업데이트에 실패했습니다." });
           return false;
         }

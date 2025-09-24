@@ -89,10 +89,15 @@ public class InviteService {
 
         redisTemplate.delete("invite:" + code); // Redis에서 코드 제거
 
-        // 임의 계좌 및 카드 3개 생성
+        try {
+            // 임의 계좌 및 카드 3개 생성
 //        this.createAccountCard(userKey);
-        this.createAccountCard(sender.getCouple().getUserKey());
-
+            this.createAccountCard(sender.getCouple().getUserKey());
+        } catch (HttpClientErrorException e) {
+            Map<String, Object> errorMap = apiUtil.getErrorMap(e);
+            String responseMessage = errorMap.get("responseMessage").toString();
+            throw new BaseException(ErrorCode.SSAFY_API_ERROR, responseMessage);
+        }
         AuthService.LoginResult loginResult = authService.login(
                 receiver.getEmail(),
                 receiver.getPassword()

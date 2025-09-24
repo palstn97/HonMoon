@@ -63,20 +63,20 @@ public class JwtUtil {
     }
 
     // Access Token 생성
-    public String generateToken(User user) {
-        Date now = new Date();
-        Date expiryDate = new Date(now.getTime() + EXPIRATION);
-
-        return Jwts.builder()
-                .setSubject(user.getEmail())// 사용자 식별자
-//                .claim("coupleId", user.getCouple().getId())
-//                .claim("id", user.getId())
-                .setIssuedAt(now) // 토큰 발급 시간
-                .setExpiration(expiryDate) // 토큰 만료 시간
-//                .signWith(key, SignatureAlgorithm.HS256)
-                .signWith(key) // 서명 (Key 객체만 전달, 알고리즘은 Key에 내장)
-                .compact(); // JWT 생성 및 문자열로 변환
-    }
+//    public String generateToken(User user) {
+//        Date now = new Date();
+//        Date expiryDate = new Date(now.getTime() + EXPIRATION);
+//
+//        return Jwts.builder()
+//                .setSubject(user.getEmail())// 사용자 식별자
+////                .claim("coupleId", user.getCouple().getId())
+////                .claim("id", user.getId())
+//                .setIssuedAt(now) // 토큰 발급 시간
+//                .setExpiration(expiryDate) // 토큰 만료 시간
+////                .signWith(key, SignatureAlgorithm.HS256)
+//                .signWith(key) // 서명 (Key 객체만 전달, 알고리즘은 Key에 내장)
+//                .compact(); // JWT 생성 및 문자열로 변환
+//    }
 
 
     // Refresh Token 생성

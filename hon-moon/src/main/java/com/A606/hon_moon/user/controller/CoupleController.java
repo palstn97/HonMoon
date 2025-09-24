@@ -62,6 +62,8 @@ public class CoupleController {
             inviteCode = inviteService.generateInviteCode(sender.getEmail()); // 사용자(sender)의 id값으로 초대코드 생성
         }  catch (BaseException e) {
             return APIResponse.ofFail(e.getErrorCode());
+        } catch (RuntimeException e) {
+            return APIResponse.ofFail(ErrorCode.INTERNAL_SERVER_ERROR);
         }
         return APIResponse.ofSuccess(ErrorCode.CREATED, inviteCode);
     }
@@ -77,6 +79,8 @@ public class CoupleController {
             map = inviteService.acceptInvite(inviteCode, inviteRequestDto.getEmail());// 커플 연동 처리
         }  catch (BaseException e) {
             return APIResponse.ofFail(e.getErrorCode());
+        } catch (RuntimeException e) {
+            return APIResponse.ofFail(ErrorCode.INTERNAL_SERVER_ERROR);
         }
         // Access Token을 응답 헤더에 추가
         response.addHeader(JwtUtil.AUTHORIZATION_HEADER, JwtUtil.BEARER_PREFIX + JwtUtil.BEARER_PREFIX+map.get("accessToken"));
@@ -101,12 +105,18 @@ public class CoupleController {
             )
     )
     public APIResponse<?> getCouple(@AuthenticationPrincipal  Authentication authentication) {
-        String subject = authentication.getName(); // 여기서 JWT의 subject (userId)가 문자열로 들어옴
-        Long coupleId = Long.parseLong(subject);     // Long으로 변환
-        List<User> coupleUsers = userService.getUserListByCoupleId(coupleId).orElseThrow(() -> new RuntimeException("커플 정보 없음")); // 커플의 유저정보
         List<UserResponseDto> coupleUserList = new ArrayList<>();
-        for (User coupleUser : coupleUsers) {
-            coupleUserList.add(new UserResponseDto(coupleUser));
+        try {
+            String subject = authentication.getName(); // 여기서 JWT의 subject (userId)가 문자열로 들어옴
+            Long coupleId = Long.parseLong(subject);     // Long으로 변환
+            List<User> coupleUsers = userService.getUserListByCoupleId(coupleId).orElseThrow(() -> new RuntimeException("커플 정보 없음")); // 커플의 유저정보
+            for (User coupleUser : coupleUsers) {
+                coupleUserList.add(new UserResponseDto(coupleUser));
+            }
+        } catch (BaseException e) {
+            return APIResponse.ofFail(e.getErrorCode());
+        } catch (RuntimeException e) {
+            return APIResponse.ofFail(ErrorCode.INTERNAL_SERVER_ERROR);
         }
         return APIResponse.ofSuccess(ErrorCode.SUCCESS, coupleUserList);
     }

@@ -1,68 +1,126 @@
-:root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
+/* index.css */
+@import './assets/colors.css';
+@import 'tailwindcss';
+
+/* Champignon */
+@font-face {
+  font-family: 'Champignon';
+  src: url('/fonts/Champignon.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+/* Champignon Alt Swash */
+@font-face {
+  font-family: 'ChampignonAlt';
+  src: url('/fonts/champignonaltswash.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+/* Derivia */
+@font-face {
+  font-family: 'Derivia';
+  src: url('/fonts/Derivia-Regular.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+/* LINE Seed KR */
+@font-face {
+  font-family: 'LINE Seed KR';
+  src: url('/fonts/LINESeedKR-Th.woff') format('woff'),
+       url('/fonts/LINESeedKR-Th.ttf') format('truetype');
+  font-weight: 100;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'LINE Seed KR';
+  src: url('/fonts/LINESeedKR-Rg.woff') format('woff'),
+       url('/fonts/LINESeedKR-Rg.ttf') format('truetype');
   font-weight: 400;
-
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
-
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  font-style: normal;
 }
 
-a {
-  font-weight: 500;
-  color: #646cff;
-  text-decoration: inherit;
+@font-face {
+  font-family: 'LINE Seed KR';
+  src: url('/fonts/LINESeedKR-Bd.woff') format('woff'),
+       url('/fonts/LINESeedKR-Bd.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
 }
-a:hover {
-  color: #535bf2;
+@layer base {
+  html {
+    @apply font-sans;
+  } /* tailwind.config.js의 fontFamily.sans를 원하는 폰트로 세팅 */
 }
-
 body {
-  margin: 0;
+  font-family: 'LINE Seed KR', 'Spoqa Han Sans Neo', sans-serif;
+  font-weight: 400;
+}
+
+/* iOS Safari 전용: 입력 포커스 확대 방지 */
+@supports (-webkit-touch-callout: none) {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  input,
+  textarea,
+  select {
+    font-size: 16px; /* 16px 미만이면 자동 줌됨 */
+    line-height: 1.25;
+  }
+}
+/* === Modal base animation (vanilla 예제 이식) === */
+:root {
+  --modal-duration: 200ms; /* LoginForm의 setTimeout(180ms)와 맞추려면 200ms 권장 */
+}
+
+/* 컨테이너(= 예제의 .black-bg 역할) */
+.modal-root {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  padding: 16px;
   display: flex;
-  place-items: center;
-  min-width: 320px;
-  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+
+  /* 핵심: hidden/opacity 트랜지션 */
+  visibility: hidden;
+  opacity: 0;
+  transition: visibility 0s linear var(--modal-duration),
+    opacity var(--modal-duration) ease;
 }
 
-h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
+/* 열림 상태(= 예제의 .show-modal) */
+.modal-root.show {
+  visibility: visible;
+  opacity: 1;
+  transition: visibility 0s linear 0s, opacity var(--modal-duration) ease;
 }
 
-button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: #1a1a1a;
-  cursor: pointer;
-  transition: border-color 0.25s;
-}
-button:hover {
-  border-color: #646cff;
-}
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
+/* 배경 반투명 + 블러 */
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(2px);
+  transition: opacity var(--modal-duration) ease;
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #213547;
-    background-color: #ffffff;
-  }
-  a:hover {
-    color: #747bff;
-  }
-  button {
-    background-color: #f9f9f9;
-  }
+/* 카드 본체 진입 애니메이션 (살짝 아래→위, scale) */
+.modal-card {
+  position: relative;
+  transform: translateY(12px) scale(0.96);
+  opacity: 0;
+  transition: transform var(--modal-duration) ease,
+    opacity var(--modal-duration) ease;
+}
+
+/* 컨테이너가 show일 때 카드 등장 */
+.modal-root.show .modal-card {
+  transform: translateY(0) scale(1);
+  opacity: 1;
 }

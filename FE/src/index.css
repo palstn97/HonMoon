@@ -25,13 +25,39 @@
   font-weight: normal;
   font-style: normal;
 }
+
+/* LINE Seed KR */
+@font-face {
+  font-family: 'LINE Seed KR';
+  src: url('/fonts/LINESeedKR-Th.woff') format('woff'),
+       url('/fonts/LINESeedKR-Th.ttf') format('truetype');
+  font-weight: 100;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'LINE Seed KR';
+  src: url('/fonts/LINESeedKR-Rg.woff') format('woff'),
+       url('/fonts/LINESeedKR-Rg.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'LINE Seed KR';
+  src: url('/fonts/LINESeedKR-Bd.woff') format('woff'),
+       url('/fonts/LINESeedKR-Bd.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+}
 @layer base {
   html {
     @apply font-sans;
   } /* tailwind.config.js의 fontFamily.sans를 원하는 폰트로 세팅 */
 }
 body {
-  font-family: 'Spoqa Han Sans Neo', sans-serif;
+  font-family: 'LINE Seed KR', 'Spoqa Han Sans Neo', sans-serif;
+  font-weight: 400;
 }
 
 /* iOS Safari 전용: 입력 포커스 확대 방지 */

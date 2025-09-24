@@ -5,7 +5,8 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Noto Sans KR', 'sans-serif'],
+        sans: ['LINE Seed KR', 'Noto Sans KR', 'sans-serif'],
+        'line-seed': ['LINE Seed KR', 'sans-serif'],
       },
       colors: {
         // 웨딩홀 테마 색상 매핑

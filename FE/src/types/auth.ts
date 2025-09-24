@@ -78,6 +78,8 @@
 
 // src/types/auth.ts
 
+// src/types/auth.ts
+
 /** ---------- API 레벨 (서버 통신) ---------- **/
 export interface SignupPayload {
   email: string;

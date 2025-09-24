@@ -37,6 +37,10 @@ public class UserService {
         return userRepository.save(User.of(dto));
     }
 
+    public User saveUser(User user) {
+        return userRepository.save(user);
+    }
+
     // 8글자 이상인지만 확인합니다.
     private boolean isValid(@NonNull String password) {
         return password.matches("^.{8,}$");

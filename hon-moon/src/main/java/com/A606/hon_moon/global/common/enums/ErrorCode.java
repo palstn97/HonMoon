@@ -25,6 +25,7 @@ public enum ErrorCode {
     // 인증/회원 에러 (4000번대)
     INVALID_INPUT_VALUE(HttpStatus.BAD_REQUEST, "4001", "유효하지 않은 입력값입니다."),
     DUPLICATE_EMAIL(HttpStatus.CONFLICT, "4002", "이미 존재하는 이메일입니다."),
+    INVALID_CARD(HttpStatus.BAD_REQUEST, "4014", "유효하지 않은 카드번호입니다."),
     INVALID_EMAIL(HttpStatus.BAD_REQUEST, "4003", "유효하지 않은 이메일입니다."),
     LOGIN_FAILED(HttpStatus.FORBIDDEN, "4004", "로그인에 실패하였습니다."),
     REFRESH_TOKEN_EXPIRED(HttpStatus.FORBIDDEN, "4007", "리프레시 토큰이 만료되었습니다."),

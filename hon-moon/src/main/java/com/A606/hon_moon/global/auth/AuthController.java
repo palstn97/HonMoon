@@ -9,6 +9,10 @@ import com.A606.hon_moon.user.dto.UserResponseDto;
 import com.A606.hon_moon.user.entity.User;
 import com.A606.hon_moon.user.service.UserService;
 import com.A606.hon_moon.global.common.util.JwtUtil;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +31,8 @@ public class AuthController {
     private final JwtUtil jwtUtil; // Refresh Token 만료 시간 조회를 위해 JwtUtil 주입
 
     @PostMapping("/login")
+    @Operation(summary = "로그인")
+    @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = LoginResponseDto.class)))
     public APIResponse<?> login(
             @Valid @RequestBody LoginRequestDto loginRequestDto,
             HttpServletResponse response
@@ -69,20 +75,13 @@ public class AuthController {
                 .build();
 
         // 4. 공통 응답 시스템(ApiResponse)을 사용하여 성공 응답을 반환 (HTTP 200 OK)
-//        return ResponseEntity
-//                .status(ErrorCode.LOGIN_SUCCESS.getHttpStatus())
-//                .body(ApiResponse_legacy.success(ErrorCode.LOGIN_SUCCESS,responseDto));
         return APIResponse.ofSuccess(ApiResponse_legacy.success(ErrorCode.LOGIN_SUCCESS,responseDto));
     }
-
+    @Operation(summary = "유저 정보")
+    @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = UserResponseDto.class)))
     @GetMapping("/me")
     public APIResponse<?> getUser(@RequestBody String email) {
         Optional<User> user = userService.getUser(email);
-//        return user.map(u -> UserResponseDto.builder()
-//                        .id(u.getId())
-//                        .email(u.getEmail())
-//                        .build())
-//                .orElse(null);
         return APIResponse.ofSuccess(ErrorCode.SUCCESS, user.map(u -> UserResponseDto.builder()
                         .id(u.getId())
                         .email(u.getEmail())

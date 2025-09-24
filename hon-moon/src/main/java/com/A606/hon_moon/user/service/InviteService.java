@@ -1,7 +1,14 @@
 package com.A606.hon_moon.user.service;
 
+import com.A606.hon_moon.checklist.dto.ChecklistResponseDto;
+import com.A606.hon_moon.checklist.entity.Category;
+import com.A606.hon_moon.checklist.entity.Checklist;
+import com.A606.hon_moon.checklist.entity.Importance;
+import com.A606.hon_moon.checklist.repository.CategoryRepository;
+import com.A606.hon_moon.checklist.repository.ChecklistRepository;
 import com.A606.hon_moon.global.common.enums.ErrorCode;
 import com.A606.hon_moon.global.common.exception.BaseException;
+import com.A606.hon_moon.global.common.exception.UserException;
 import com.A606.hon_moon.global.common.util.APIUtil;
 import com.A606.hon_moon.global.common.util.JwtUtil;
 import com.A606.hon_moon.user.entity.Couple;
@@ -17,6 +24,7 @@ import org.springframework.web.client.HttpClientErrorException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
@@ -27,6 +35,8 @@ public class InviteService {
 
     private final StringRedisTemplate redisTemplate;
     private final UserRepository userRepository;
+    private final CategoryRepository categoryRepository;
+    private final ChecklistRepository checklistRepository;
     private final CoupleRepository coupleRepository;
     private final JwtUtil jwtUtil;
     private final APIUtil apiUtil;
@@ -42,46 +52,83 @@ public class InviteService {
     // 초대 수락
     @Transactional
     public Map<String, String> acceptInvite(String code, String receiverEmail) {
+        Map<String, String> result = new HashMap<>();
         String senderEmail = redisTemplate.opsForValue().get("invite:" + code);
         if (senderEmail == null) {
-            throw new RuntimeException("유효하지 않거나 만료된 초대 코드입니다.");
+            throw new BaseException(ErrorCode.EXPIRED_INVITE_CODE);
         }
 
         User sender = userRepository.findByEmail(senderEmail)
-                .orElseThrow(() -> new RuntimeException("보낸 사람이 없습니다."));
+                .orElseThrow(() -> new UserException(ErrorCode.NOT_FOUND_SENDER));
         User receiver = userRepository.findByEmail(receiverEmail)
-                .orElseThrow(() -> new RuntimeException("받는 사람이 없습니다."));
+                .orElseThrow(() -> new UserException(ErrorCode.NOT_FOUND_RECEIVER));
+        
+        // 수신자도 이미 회원가입된 상태에서 초대수락한 경우
+        if (receiver.getCouple() != null) {
+            // sender의 커플 정보에 체크리스트 합치기
+            List<Checklist> chklists = checklistRepository.findInNC2NotInNC1(sender.getCouple().getId(), receiver.getCouple().getId());
+            for (Checklist checklist : chklists) {
+                checklistRepository.save(Checklist.builder()
+                        .couple(sender.getCouple())
+                        .category(checklist.getCategory())
+                        .isCompleted(checklist.getIsCompleted())
+                        .importance(checklist.getImportance())
+                        .build());
+            }
 
-        // ssafy 금융망에서 userKey 조회
-        String userKey = null;
-        Map<String,Object> payload = new HashMap<>();
-        payload.put("userId", senderEmail); // sender(초대자)가 대표이메일임
-        try {
-            Map<String, Object> res = apiUtil.postForSsafyMember("/member/search", payload); // SSAFY 금융망 userKey 조회 요청
-            userKey = String.valueOf(res.get("userKey"));
-        } catch (HttpClientErrorException e) {
-            Map<String, Object> errorMap = apiUtil.getErrorMap(e);
-            String responseMessage = errorMap.get("responseMessage").toString();
-            throw new BaseException(ErrorCode.SSAFY_USERKEY_ERROR, responseMessage);
+        } else { // 수신자가 회원가입과 동시에 초대수락한 경우(수신자는 커플 정보 없는 경우)
+            // 즉, 아래의 acceptInvite(String code, String receiverEmail, Long[] categoryArr)에서 호출한 경우
+            result.put("coupleIdStr", sender.getCouple().getId().toString());
         }
 
-        // Couple 생성 및 저장
-        Couple couple = coupleRepository.save(Couple.builder().representativeEmail(sender.getEmail()).build()); // 커플 생성 및 DB 저장
-        couple.setUserKey(userKey); //userKey값 Couple에 저장. @Transactional 설정으로, 트랜잭션 종료 시 DB 반영 (Dirty Checking)
-
-        sender.setCouple(couple); // 초대 보낸 사람의 사용자 정보(users 테이블)에 coupleId 저장. @Transactional 설정으로, 트랜잭션 종료 시 DB 반영 (Dirty Checking)
-        receiver.setCouple(couple); // 초대 수락한 사람의 사용자 정보(users 테이블)에 coupleId 저장. @Transactional 설정으로, 트랜잭션 종료 시 DB 반영 (Dirty Checking)
-//        userRepository.save(sender); // @Transactional 설정으로, 트랜잭션 종료 시 DB 반영 (Dirty Checking)
-//        userRepository.save(receiver); // @Transactional 설정으로, 트랜잭션 종료 시 DB 반영 (Dirty Checking)
+        // 체크리스트 합친 다음에 receiver에 Couple 연동 저장
+        receiver.setCouple(sender.getCouple());
+        userRepository.save(receiver);
 
         redisTemplate.delete("invite:" + code); // Redis에서 코드 제거
 
         // 임의 계좌 및 카드 3개 생성
-        this.createAccountCard(userKey);
+//        this.createAccountCard(userKey);
+        this.createAccountCard(sender.getCouple().getUserKey());
 
-        Map<String, String> result = new HashMap<>();
         result.put("accessToken", jwtUtil.generateToken(receiver));
         result.put("refreshToken", jwtUtil.generateRefreshToken());
+        return result;
+    }
+
+
+    @Transactional
+    public Map<String, String> acceptInvite(String code, String receiverEmail, Long[] categoryIdArr) {
+        Map<String, String> result = this.acceptInvite(code, receiverEmail);
+        Long coupleId = Long.parseLong(result.get("coupleIdStr"));
+        result.remove("coupleIdStr");
+
+        List<Checklist> checklists = checklistRepository.findByCoupleId(coupleId);
+        for (Long id : categoryIdArr) {
+            boolean exist = false;
+            for (Checklist checklist : checklists) {
+                Long categoryId = checklist.getCategory().getId();
+                if (categoryId.equals(id)) {
+                    exist = true;
+                    break;
+                }
+            }
+            // 체크리스트 생성 - 기존 커플 정보에 등록된거 빼고 없는 카테고리면 체크리스트에 저장
+            if (!exist) {
+                Category category = categoryRepository.findById(id)
+                        .orElseThrow(() -> new IllegalArgumentException("Invalid category ID"));
+
+                Couple couple = coupleRepository.findById(coupleId)
+                        .orElseThrow(() -> new IllegalArgumentException("Invalid couple ID"));
+
+                checklistRepository.save(Checklist.builder()
+                        .couple(couple)
+                        .category(category)
+                        .isCompleted(false)
+                        .importance(Importance.REQUIRED)
+                        .build());
+            }
+        }
         return result;
     }
 

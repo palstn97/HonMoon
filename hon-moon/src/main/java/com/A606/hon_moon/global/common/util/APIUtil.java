@@ -1,10 +1,14 @@
 package com.A606.hon_moon.global.common.util;
+import com.A606.hon_moon.global.auth.CustomUserDetails;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
@@ -39,6 +43,21 @@ public class APIUtil {
         String date = now.format(DateTimeFormatter.ofPattern("yyyyMMdd"));
         String time = now.format(DateTimeFormatter.ofPattern("HHmmss"));
         String uniqueNo = date + time+"000000";
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String userKey = null;
+        if (authentication != null) {
+            Object principal = authentication.getPrincipal();
+            if (principal instanceof CustomUserDetails) {
+                userKey = ((CustomUserDetails) principal).getUserKey();
+            } else if (principal instanceof UserDetails) {
+                userKey = ((UserDetails) principal).getUsername();
+            } else if (principal instanceof String) {
+                // principal이 그냥 username String인 경우
+                userKey = (String) principal;
+            } else {
+                throw new IllegalStateException("Unexpected principal type: " + principal.getClass());
+            }
+        }
 
         Map<String, Object> header = new HashMap<>();
         header.put("apiName", apiName);
@@ -49,6 +68,7 @@ public class APIUtil {
         header.put("apiServiceCode", apiName);
         header.put("institutionTransactionUniqueNo", uniqueNo);
         header.put("apiKey", apiKey);
+        header.put("userKey", userKey);
         return header;
     }
 

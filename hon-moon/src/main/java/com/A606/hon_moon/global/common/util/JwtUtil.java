@@ -129,7 +129,7 @@ public class JwtUtil {
     }
     
     // coupleId String값 추출
-    public String getUsernameFromToken(String token) {
+    public String getCoupleIdFromToken(String token) {
         try {
             Claims claims = Jwts.parserBuilder()
                     .setSigningKey(key)

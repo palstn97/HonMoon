@@ -27,11 +27,14 @@ public class User {
     @Column(nullable = false)
     private String password;
 
+    @Column(nullable = false)
+    private String name;
+
 
     public static User of(UserRequestDto dto) {
         return User.builder()
-                .id(dto.getId())
                 .email(dto.getEmail())
+                .name(dto.getName())
                 .password(dto.getPassword())
                 .build();
     }

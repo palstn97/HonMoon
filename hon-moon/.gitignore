@@ -1,6 +1,8 @@
 HELP.md
+.gradle/
 .gradle
 build/
+local_dev/
 !gradle/wrapper/gradle-wrapper.jar
 !**/src/main/**/build/
 !**/src/test/**/build/

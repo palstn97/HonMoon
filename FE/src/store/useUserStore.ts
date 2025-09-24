@@ -50,20 +50,22 @@ export const useUserStore = create<UserStore>()(
       login: async (email, password) => {
         set({ isLoading: true, error: null });
         try {
-          const { body, token } = await loginAPI({ email, password });
+          const { user: userResponse, token } = await loginAPI({ email, password });
 
           if (!token) {
             // 토큰이 꼭 필요 없다면 경고만 띄우고 진행해도 되지만, 상태는 true로 올림
             console.warn("로그인 토큰이 응답에 없습니다.");
           }
 
+          // 서버에서 받은 유저 정보를 그대로 사용
           const baseUser: User = {
-            id: Date.now(),
-            email: body.data.result.email,
-            name: email.split("@")[0],
-            coupleId: body.data.result.coupleId ?? undefined,
+            id: userResponse.id,
+            email: userResponse.email,
+            name: userResponse.name,
+            coupleId: userResponse.coupleId ?? undefined,
           };
 
+          // 체크리스트 데이터가 있으면 병합
           const ttl = getChecklistData();
           const merged: User = ttl?.selectedCategories?.length
             ? { ...baseUser, selectedCategories: ttl.selectedCategories }
@@ -77,6 +79,11 @@ export const useUserStore = create<UserStore>()(
             isLoading: false,
             error: null,
           });
+
+          // 로그인 성공 시 체크리스트 데이터 정리
+          if (ttl?.selectedCategories?.length) {
+            clearChecklistData();
+          }
 
           return true;
         } catch (e: any) {

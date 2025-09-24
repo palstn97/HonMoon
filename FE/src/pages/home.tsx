@@ -1,140 +1,29 @@
-// Home.tsx
+// src/pages/Home.tsx
 import React, { useEffect, useRef, useState } from 'react';
 import { useUserStore } from '../store/useUserStore';
+import { useJourneyStore } from '../store/useJourneyStore';
 import JourneySimple from '../components/card/JourneySimple';
+import JourneyForm from '../components/card/JourneyForm';
 
 export default function Home() {
   const { isLoggedIn, user } = useUserStore();
+  const { getSortedJourneys, addJourney, removeJourney } = useJourneyStore();
 
-  // 샘플 여정 데이터 (동일)
-  const journeyData = [
-    {
-      title: '웨딩 드레스 & 정장 준비',
-      subtitle:
-        '웨딩드레스, 정장, 신발, 속옷, 액세서리 등 신랑신부 의상을 준비하는 단계입니다.',
-      badge: '2024.03',
-      items: [
-        { label: '웨딩드레스', completed: true },
-        { label: '정장', completed: true },
-        { label: '신발', completed: false },
-        { label: '속옷', completed: false },
-      ],
-      theme: 'yellow' as const,
-      status: 'in-progress' as const,
-      progress: 60,
-    },
-    {
-      title: '웨딩촬영 준비하기',
-      subtitle:
-        '스냅촬영, 본식촬영 스튜디오 예약 및 촬영 일정을 잡는 단계입니다.',
-      badge: '2024.02',
-      items: [
-        { label: '스튜디오 예약', completed: true },
-        { label: '촬영 일정', completed: false },
-        { label: '메이크업', completed: false },
-      ],
-      theme: 'yellow' as const,
-      status: 'in-progress' as const,
-      progress: 33,
-    },
-    {
-      title: '스드메 & 웨딩 준비',
-      subtitle:
-        '스튜디오, 드레스, 메이크업 예약 및 웨딩홀 계약을 진행하는 단계입니다.',
-      badge: '2024.01',
-      items: [
-        { label: '웨딩홀', completed: true },
-        { label: '스튜디오', completed: true },
-        { label: '드레스', completed: true },
-        { label: '메이크업', completed: false },
-      ],
-      theme: 'orange' as const,
-      status: 'in-progress' as const,
-      progress: 75,
-    },
-    {
-      title: '신혼 여행지 정하기',
-      subtitle:
-        '허니문 여행지 선정, 항공편 예약, 숙소 예약 등을 준비하는 단계입니다.',
-      badge: '2024.04',
-      items: [
-        { label: '여행지 선정', completed: false },
-        { label: '항공편', completed: false },
-        { label: '숙소', completed: false },
-      ],
-      theme: 'blue' as const,
-      status: 'upcoming' as const,
-      progress: 0,
-    },
-    {
-      title: '웨딩 인비테이션 제작',
-      subtitle: '청첩장 디자인 선택, 인쇄, 발송 준비를 하는 단계입니다.',
-      badge: '2024.02',
-      items: [
-        { label: '디자인 선택', completed: false },
-        { label: '인쇄', completed: false },
-        { label: '발송', completed: false },
-      ],
-      theme: 'blue' as const,
-      status: 'upcoming' as const,
-      progress: 0,
-    },
-    {
-      title: '웨딩 답례품 선정',
-      subtitle: '하객들에게 드릴 답례품을 선정하고 주문하는 단계입니다.',
-      badge: '2024.03',
-      items: [
-        { label: '답례품 선정', completed: false },
-        { label: '주문', completed: false },
-      ],
-      theme: 'blue' as const,
-      status: 'upcoming' as const,
-      progress: 0,
-    },
-    {
-      title: '웨딩 플라워 & 부케',
-      subtitle:
-        '신부 부케, 웨딩홀 장식용 꽃, 부토니아 등을 준비하는 단계입니다.',
-      badge: '2024.03',
-      items: [
-        { label: '신부 부케', completed: false },
-        { label: '장식용 꽃', completed: false },
-        { label: '부토니아', completed: false },
-      ],
-      theme: 'blue' as const,
-      status: 'upcoming' as const,
-      progress: 0,
-    },
-    {
-      title: '웨딩 헤어 & 메이크업',
-      subtitle:
-        '웨딩 당일 헤어스타일과 메이크업을 결정하고 리허설을 진행합니다.',
-      badge: '2024.03',
-      items: [
-        { label: '헤어스타일', completed: false },
-        { label: '메이크업', completed: false },
-        { label: '리허설', completed: false },
-      ],
-      theme: 'blue' as const,
-      status: 'upcoming' as const,
-      progress: 0,
-    },
-    {
-      title: '혼인신고',
-      subtitle: '혼인신고서 작성 및 제출, 필요 서류 준비를 하는 단계입니다.',
-      badge: '언제든',
-      items: [
-        { label: '서류 준비', completed: false },
-        { label: '신고서 작성', completed: false },
-        { label: '제출', completed: false },
-      ],
-      theme: 'blue' as const,
-      status: 'upcoming' as const,
-      progress: 0,
-    },
-  ];
+  const sortedJourneys = getSortedJourneys();
 
-  // ───────────────── Hero Slider (로그인 시 상단 오렌지 영역 대체) ─────────────────
+  // 폼 모달
+  const [isFormOpen, setIsFormOpen] = useState(false);
+
+  const handleAddJourneyOpen = () => setIsFormOpen(true);
+  const handleFormCancel = () => setIsFormOpen(false);
+  const handleFormSubmit = (
+    data: Parameters<typeof addJourney>[0] // Omit<Journey, 'id'|'createdAt'|'updatedAt'>
+  ) => {
+    addJourney(data);
+    setIsFormOpen(false);
+  };
+
+  // ─────────── Hero Slider ───────────
   const heroImages = [
     '/coupleImg/couple_img_1.jpg',
     '/coupleImg/couple_img_2.jpg',
@@ -153,7 +42,6 @@ export default function Home() {
   const next = () => go(index + 1);
   const prev = () => go(index - 1);
 
-  // 자동재생: 호버 중/뷰포트 밖에서는 일시정지
   useEffect(() => {
     const el = heroRef.current;
     let visible = true;
@@ -171,7 +59,6 @@ export default function Home() {
       }
     };
 
-    // 가시성 관찰
     const io =
       el &&
       new IntersectionObserver(
@@ -180,7 +67,7 @@ export default function Home() {
           if (visible) start();
           else stop();
         },
-        { threshold: 0.3 },
+        { threshold: 0.3 }
       );
 
     if (el && io) io.observe(el);
@@ -192,7 +79,6 @@ export default function Home() {
     };
   }, [isHover, heroImages.length]);
 
-  // 키보드로 좌우 이동
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'ArrowRight') next();
@@ -216,13 +102,14 @@ export default function Home() {
                 height: '450px',
                 borderRadius: '12px',
                 overflow: 'hidden',
-                background: 'linear-gradient(135deg, #f59e0b 0%, #fde68a 100%)', // 로딩 전 배경
+                background:
+                  'linear-gradient(135deg, #f59e0b 0%, #fde68a 100%)',
                 isolation: 'isolate',
               }}
               aria-roledescription="carousel"
               aria-label="커플 사진 슬라이드"
             >
-              {/* 슬라이드 트랙 (이 블록으로 교체) */}
+              {/* 트랙 */}
               <div
                 style={{
                   position: 'relative',
@@ -230,7 +117,6 @@ export default function Home() {
                   overflow: 'hidden',
                 }}
               >
-                {/* 가로 트랙 */}
                 <div
                   style={{
                     display: 'flex',
@@ -262,14 +148,14 @@ export default function Home() {
                           height: '100%',
                           objectFit: 'cover',
                           display: 'block',
-                          filter: 'brightness(0.95) contrast(1.05)', // 사진 보정(선택)
+                          filter: 'brightness(0.95) contrast(1.05)',
                         }}
                       />
                     </div>
                   ))}
                 </div>
 
-                {/* 스크림(어둡게) */}
+                {/* 스크림 */}
                 <div
                   aria-hidden
                   style={{
@@ -280,6 +166,7 @@ export default function Home() {
                   }}
                 />
 
+                {/* 텍스트 + CTA */}
                 <div
                   style={{
                     position: 'absolute',
@@ -328,6 +215,7 @@ export default function Home() {
                       }}
                     >
                       <button
+                        onClick={handleAddJourneyOpen}
                         style={{
                           padding: '10px 14px',
                           borderRadius: 9999,
@@ -394,7 +282,6 @@ export default function Home() {
                   transform: 'translateY(-50%)',
                   width: 44,
                   height: 44,
-                 
                   color: '#1f2937',
                   display: 'flex',
                   alignItems: 'center',
@@ -415,7 +302,6 @@ export default function Home() {
                   transform: 'translateY(-50%)',
                   width: 44,
                   height: 44,
-                  
                   color: '#1f2937',
                   display: 'flex',
                   alignItems: 'center',
@@ -468,10 +354,8 @@ export default function Home() {
           </div>
         </div>
 
-        {/* 메인 콘텐츠 (기존 그대로) */}
-        <div
-          style={{ maxWidth: '1142px', margin: '0 auto', padding: '0 24px' }}
-        >
+        {/* 메인 콘텐츠 */}
+        <div style={{ maxWidth: '1142px', margin: '0 auto', padding: '0 24px' }}>
           <div
             style={{
               display: 'flex',
@@ -483,32 +367,51 @@ export default function Home() {
             <h2
               style={{
                 fontSize: '20px',
-                fontWeight: '600',
+                fontWeight: 600,
                 color: '#111827',
-                margin: '0',
+                margin: 0,
               }}
             >
               결혼준비 여정
             </h2>
-            <span style={{ fontSize: '14px', color: '#6b7280' }}>총 9개</span>
+            <span style={{ fontSize: '14px', color: '#6b7280' }}>
+              총 {sortedJourneys.length}개
+            </span>
           </div>
 
           <div style={{ marginBottom: '48px' }}>
-            {journeyData.map((journey, i) => (
-              <JourneySimple
-                key={i}
-                index={i}
-                title={journey.title}
-                subtitle={journey.subtitle}
-                badge={journey.badge}
-                items={journey.items}
-                theme={journey.theme}
-                status={journey.status}
-                progress={journey.progress}
-              />
+            {sortedJourneys.map((j, i) => (
+              <div
+                key={j.id}
+                style={{
+                  position: 'relative',
+                  marginBottom: 12,
+                }}
+              >
+                <JourneySimple
+                  index={i}
+                  title={j.title}
+                  subtitle={j.subtitle}
+                  badge={j.badge}
+                  items={j.items}
+                  theme={j.theme}
+                  status={j.status}
+                  progress={j.progress}
+                />
+                {/* ✅ 삭제 버튼 (카드 오른쪽 상단 or 아래) */}
+                <div className="mt-2 flex justify-end">
+                  <button
+                    onClick={() => removeJourney(j.id)}
+                    className="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-sm text-red-700 hover:bg-red-100"
+                  >
+                    삭제
+                  </button>
+                </div>
+              </div>
             ))}
           </div>
 
+          {/* 더미 페이징 */}
           <div
             style={{
               display: 'flex',
@@ -561,78 +464,15 @@ export default function Home() {
           </div>
         </div>
 
-        {/* 하단 섹션 (그대로) */}
-        <div
-          style={{
-            backgroundColor: 'white',
-            padding: '64px 24px',
-            textAlign: 'center',
-          }}
-        >
-          <div style={{ maxWidth: '1142px', margin: '0 auto' }}>
-            <h2
-              style={{
-                fontSize: '24px',
-                fontWeight: '700',
-                color: '#111827',
-                margin: '0 0 16px 0',
-              }}
-            >
-              완벽한 웨딩을 위한 모든 것
-            </h2>
-            <p
-              style={{
-                fontSize: '16px',
-                color: '#6b7280',
-                margin: '0 0 48px 0',
-              }}
-            >
-              체계적인 준비로 완벽한 결혼식을 만들어 보세요. 모든 단계를
-              도와드립니다.
-            </p>
-
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
-                gap: '32px',
-                maxWidth: '800px',
-                margin: '0 auto',
-              }}
-            >
-              {/* 카드 4개 (동일) */}
-              <FeatureCard
-                bg="#dbeafe"
-                dot="#3b82f6"
-                title="체계적 관리"
-                desc="모든 준비 과정을 단계별로"
-              />
-              <FeatureCard
-                bg="#fce7f3"
-                dot="#ec4899"
-                title="맞춤 플래닝"
-                desc="개인별 맞춤 계획 수립"
-              />
-              <FeatureCard
-                bg="#fef2f2"
-                dot="#ef4444"
-                title="예산 관리"
-                desc="스마트한 예산 계획"
-              />
-              <FeatureCard
-                bg="#f0fdf4"
-                dot="#22c55e"
-                title="실시간 추적"
-                desc="진행 상황 실시간 확인"
-              />
-            </div>
-          </div>
-        </div>
+        {/* 일정 등록 폼 모달 */}
+        {isFormOpen && (
+          <JourneyForm onSubmit={handleFormSubmit} onCancel={handleFormCancel} />
+        )}
       </div>
     );
   }
 
-  // 로그인 X 화면은 기존 그대로
+  // 로그인 X 화면 (기존)
   return (
     <div className="min-h-screen bg-gradient-to-br from-pink-50 to-pink-100">
       <div className="container mx-auto px-6 py-16">
@@ -688,56 +528,6 @@ export default function Home() {
           </div>
         </div>
       </div>
-    </div>
-  );
-}
-
-// 작은 프리젠테이션 카드 컴포넌트
-function FeatureCard({
-  bg,
-  dot,
-  title,
-  desc,
-}: {
-  bg: string;
-  dot: string;
-  title: string;
-  desc: string;
-}) {
-  return (
-    <div style={{ textAlign: 'center' }}>
-      <div
-        style={{
-          width: 48,
-          height: 48,
-          backgroundColor: bg,
-          borderRadius: '50%',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          margin: '0 auto 12px',
-        }}
-      >
-        <div
-          style={{
-            width: 24,
-            height: 24,
-            backgroundColor: dot,
-            borderRadius: '50%',
-          }}
-        />
-      </div>
-      <h3
-        style={{
-          fontSize: 16,
-          fontWeight: 600,
-          color: '#111827',
-          margin: '0 0 8px 0',
-        }}
-      >
-        {title}
-      </h3>
-      <p style={{ fontSize: 14, color: '#6b7280', margin: 0 }}>{desc}</p>
     </div>
   );
 }

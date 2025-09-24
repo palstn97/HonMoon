@@ -13,6 +13,9 @@ import com.A606.hon_moon.user.entity.Couple;
 import com.A606.hon_moon.user.repository.CoupleRepository;
 import com.A606.hon_moon.cart.entity.SelfCart;
 import com.A606.hon_moon.cart.repository.SelfCartRepository;
+import com.A606.hon_moon.shop.entity.Confirmation;
+import com.A606.hon_moon.shop.repository.ConfirmationRepository;
+import com.A606.hon_moon.shop.dto.DecisionRequestDto;
 import com.A606.hon_moon.shop.dto.SelfVendorCreateRequestDto;
 import com.A606.hon_moon.shop.dto.SelfVendorResponseDto;
 import lombok.RequiredArgsConstructor;
@@ -21,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -32,6 +36,7 @@ public class ShopService {
     private final CartRepository cartRepository;
     private final CoupleRepository coupleRepository;
     private final SelfCartRepository selfCartRepository;
+    private final ConfirmationRepository confirmationRepository;
 
     public List<VendorResponseDto> getVendors() {
         return shopRepository.findAll().stream()
@@ -88,6 +93,51 @@ public class ShopService {
                 .collect(Collectors.toList()));
 
         return myVendors;
+    }
+
+    @Transactional
+    public void makeDecision(Long coupleId, DecisionRequestDto request) {
+        String vendorName = request.getVendorName();
+
+        // 1. Find vendor from both cart and self_cart
+        Optional<Cart> cartOpt = cartRepository.findByCoupleIdAndShopName(coupleId, vendorName);
+        Optional<SelfCart> selfCartOpt = selfCartRepository.findByCoupleIdAndName(coupleId, vendorName);
+
+        long foundCount = cartOpt.stream().count() + selfCartOpt.stream().count();
+
+        if (foundCount == 0) {
+            throw new EntityNotFoundException(ErrorCode.VENDOR_NOT_FOUND);
+        }
+        if (foundCount > 1) {
+            throw new EntityNotFoundException(ErrorCode.DUPLICATE_VENDOR_NAME);
+        }
+
+        Long vendorId;
+        boolean isSelf;
+
+        if (cartOpt.isPresent()) {
+            vendorId = cartOpt.get().getId();
+            isSelf = false;
+        } else {
+            vendorId = selfCartOpt.get().getId();
+            isSelf = true;
+        }
+
+        // 2. Find existing confirmation or create new
+        Confirmation confirmation = confirmationRepository.findByCoupleIdAndCheckId(coupleId, request.getCheckId())
+                .orElseGet(() -> {
+                    Couple couple = coupleRepository.findById(coupleId)
+                            .orElseThrow(() -> new EntityNotFoundException(ErrorCode.COUPLE_NOT_FOUND));
+                    return Confirmation.builder()
+                            .couple(couple)
+                            .checkId(request.getCheckId())
+                            .build();
+                });
+
+        // 3. Update confirmation details
+        confirmation.updateDecision(isSelf, vendorId);
+
+        confirmationRepository.save(confirmation);
     }
 
     @Transactional

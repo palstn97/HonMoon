@@ -2,6 +2,7 @@ package com.A606.hon_moon.shop.controller;
 
 import com.A606.hon_moon.global.auth.CustomUserDetails;
 import com.A606.hon_moon.shop.dto.CartResponseDto;
+import com.A606.hon_moon.shop.dto.DecisionRequestDto;
 import com.A606.hon_moon.shop.dto.MyVendorResponseDto;
 import com.A606.hon_moon.shop.dto.VendorResponseDto;
 import com.A606.hon_moon.shop.service.ShopService;
@@ -13,7 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/vendors")
+@RequestMapping("/api")
 @RequiredArgsConstructor
 public class ShopController {
 
@@ -39,9 +40,16 @@ public class ShopController {
         return ResponseEntity.ok(updatedCart);
     }
 
-    @GetMapping("/mine")
+    @GetMapping("/vendors/mine")
     public ResponseEntity<List<MyVendorResponseDto>> getMyVendors(@AuthenticationPrincipal CustomUserDetails userDetails) {
         List<MyVendorResponseDto> myVendors = shopService.getMyVendors(userDetails.getCoupleId());
         return ResponseEntity.ok(myVendors);
+    }
+
+    @PostMapping("/decisions")
+    public ResponseEntity<Void> makeDecision(@RequestBody DecisionRequestDto decisionRequestDto,
+                                           @AuthenticationPrincipal CustomUserDetails userDetails) {
+        shopService.makeDecision(userDetails.getCoupleId(), decisionRequestDto);
+        return ResponseEntity.ok().build();
     }
 }

@@ -36,6 +36,10 @@ public enum ErrorCode {
     SSAFY_USERKEY_ERROR(HttpStatus.BAD_REQUEST, "4013", "SSAFY userKey 관련 오류입니다."),
     COUPLE_NOT_FOUND(HttpStatus.NOT_FOUND, "4014", "해당 커플을 찾을 수 없습니다."),
     SHOP_NOT_FOUND(HttpStatus.NOT_FOUND, "4015", "해당 업체를 찾을 수 없습니다."),
+    CART_NOT_FOUND(HttpStatus.NOT_FOUND, "4016", "선택한 업체 정보를 찾을 수 없습니다."),
+    SELF_CART_NOT_FOUND(HttpStatus.NOT_FOUND, "4017", "직접 등록한 업체 정보를 찾을 수 없습니다."),
+    VENDOR_NOT_FOUND(HttpStatus.NOT_FOUND, "4018", "해당 이름의 업체를 찾을 수 없습니다."),
+    DUPLICATE_VENDOR_NAME(HttpStatus.CONFLICT, "4019", "동일한 이름의 업체가 여러 개 존재합니다. ID로 지정해주세요."),
 
     // 서버 에러 (9000번대)
     INTERNAL_SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "9000", "내부 서버 에러입니다."),

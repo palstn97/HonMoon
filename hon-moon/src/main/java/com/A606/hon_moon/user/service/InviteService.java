@@ -6,6 +6,7 @@ import com.A606.hon_moon.checklist.entity.Checklist;
 import com.A606.hon_moon.checklist.entity.Importance;
 import com.A606.hon_moon.checklist.repository.CategoryRepository;
 import com.A606.hon_moon.checklist.repository.ChecklistRepository;
+import com.A606.hon_moon.global.auth.AuthService;
 import com.A606.hon_moon.global.common.enums.ErrorCode;
 import com.A606.hon_moon.global.common.exception.BaseException;
 import com.A606.hon_moon.global.common.exception.UserException;
@@ -38,6 +39,7 @@ public class InviteService {
     private final CategoryRepository categoryRepository;
     private final ChecklistRepository checklistRepository;
     private final CoupleRepository coupleRepository;
+    private final AuthService authService;
     private final JwtUtil jwtUtil;
     private final APIUtil apiUtil;
 
@@ -91,8 +93,12 @@ public class InviteService {
 //        this.createAccountCard(userKey);
         this.createAccountCard(sender.getCouple().getUserKey());
 
-        result.put("accessToken", jwtUtil.generateToken(receiver));
-        result.put("refreshToken", jwtUtil.generateRefreshToken());
+        AuthService.LoginResult loginResult = authService.login(
+                receiver.getEmail(),
+                receiver.getPassword()
+        );
+        result.put("accessToken", loginResult.accessToken());
+        result.put("refreshToken", loginResult.refreshToken());
         return result;
     }
 

@@ -7,9 +7,13 @@ import com.A606.hon_moon.budget.entity.BudgetExpense;
 import com.A606.hon_moon.budget.repository.BudgetExpenseRepository;
 import com.A606.hon_moon.budget.repository.BudgetRepository;
 import com.A606.hon_moon.checklist.entity.Checklist;
+import com.A606.hon_moon.checklist.repository.ChecklistRepository;
+import com.A606.hon_moon.global.common.enums.ErrorCode;
+import com.A606.hon_moon.global.common.exception.BaseException;
 import com.A606.hon_moon.user.dto.UserRequestDto;
 import com.A606.hon_moon.user.entity.Couple;
 import com.A606.hon_moon.user.entity.User;
+import com.A606.hon_moon.user.repository.CoupleRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,50 +27,81 @@ public class BudgetService {
 
     private final BudgetRepository budgetRepository;
     private final BudgetExpenseRepository budgetExpenseRepository;
+    private final ChecklistRepository checklistRepository;
+    private final CoupleRepository coupleRepository;
 
     public Budget createBudget(BudgetRequestDto dto) {
         return budgetRepository.save(Budget.of(dto));
     }
 
-    @Transactional
-    public Budget updateBudget(BudgetRequestDto dto, Couple couple, Checklist checklist) {
-        Budget budget = budgetRepository.save(Budget.of(dto));
-        if (checklist != null) {
-            budget.setChecklist(checklist);
-        }
-        if (couple != null) {
-            budget.setCouple(couple);
-        }
-        return budgetRepository.save(budget);
-    }
-
-    public BudgetExpense saveBudgetExpense(BudgetExpenseRequestDto dto) {
-        return budgetExpenseRepository.save(BudgetExpense.of(dto));
-    }
-
-    @Transactional
-    public BudgetExpense updateBudgetExpense(BudgetExpenseRequestDto dto, Budget budget) {
-        BudgetExpense budgetExpense = BudgetExpense.of(dto);
-        if (budget != null) {
-            budgetExpense.setBudget(budget);
-        }
-        return budgetExpenseRepository.save(budgetExpense);
+    public Budget getBudget(Long budgetId) {
+        return budgetRepository.findById(budgetId).orElseThrow(() -> new BaseException(ErrorCode.INTERNAL_SERVER_ERROR, "해당 아이디로 등록된 예산이 없습니다."));
     }
 
     public Optional<List<Budget>> getBudgetList(Long coupleId) {
         return budgetRepository.findByCoupleId(coupleId);
     }
 
-    public Optional<Budget> getBudget(Long id) {
-        return budgetRepository.findById(id);
+
+    @Transactional
+    public Budget updateBudget(BudgetRequestDto dto) {
+        Budget budget = this.getBudget(dto.getId());
+        // total 값이 있으면 업데이트
+        if (dto.getTotal() != null) {
+            budget.setTotal(dto.getTotal());
+        }
+        // spentAmount 값이 있으면 업데이트
+        if (dto.getSpentAmount() != null) {
+            budget.setSpentAmount(dto.getSpentAmount());
+        }
+        // couple 값이 있으면 업데이트
+        if (dto.getCoupleId() != null) {
+            Couple couple = coupleRepository.findById(dto.getCoupleId())
+                    .orElseThrow(() -> new BaseException(ErrorCode.INTERNAL_SERVER_ERROR, "해당 커플이 존재하지 않습니다. id=" + dto.getCoupleId()));
+            budget.setCouple(couple);
+        }
+        // checklist 값이 있으면 업데이트
+        if (dto.getChecklistId() != null) {
+            Checklist checklist = checklistRepository.findById(dto.getChecklistId())
+                    .orElseThrow(() -> new BaseException(ErrorCode.INTERNAL_SERVER_ERROR, "해당 체크리스트가 존재하지 않습니다. id=" + dto.getChecklistId()));
+            budget.setChecklist(checklist);
+        }
+        return budgetRepository.save(budget);
     }
 
-    public Optional<BudgetExpense> getBudgetExpense(Long id) {
-        return budgetExpenseRepository.findById(id);
+    public BudgetExpense createBudgetExpense(BudgetExpenseRequestDto dto) {
+        Budget budget = this.getBudget(dto.getId());
+        BudgetExpense budgetExpense = BudgetExpense.of(dto);
+        budgetExpense.setBudget(budget);
+        return budgetExpenseRepository.save(budgetExpense);
     }
 
-    public Optional<List<BudgetExpense>> getBudgetExpenseList(Long id) {
-        return budgetExpenseRepository.findByBudgetId(id);
+    @Transactional
+    public BudgetExpense updateBudgetExpense(BudgetExpenseRequestDto dto) {
+        Budget budget = this.getBudget(dto.getId());
+        BudgetExpense budgetExpense = this.getBudgetExpense(dto.getId());
+
+        // budget 값이 있으면 업데이트
+        if (budget != null) {
+            budgetExpense.setBudget(budget);
+        }
+        // expense 값이 있으면 업데이트
+        if (dto.getExpense() != null) {
+            budgetExpense.setExpense(dto.getExpense());
+        }
+        // details 값이 있으면 업데이트
+        if (dto.getDetails() != null) {
+            budgetExpense.setDetails(dto.getDetails());
+        }
+        return budgetExpenseRepository.save(budgetExpense);
+    }
+
+    public BudgetExpense getBudgetExpense(Long id) {
+        return budgetExpenseRepository.findById(id).orElseThrow(() -> new BaseException(ErrorCode.INTERNAL_SERVER_ERROR, "해당 지출내역 아이디로 등록된 지출내역이 없습니다. id="+id));
+    }
+
+    public List<BudgetExpense> getBudgetExpenseList(Long budgetId) {
+        return budgetExpenseRepository.findByBudgetId(budgetId).orElseThrow(() -> new BaseException(ErrorCode.INTERNAL_SERVER_ERROR, "해당 예산에 등록된 지출내역이 없습니다. id="+budgetId));
     }
 
 }

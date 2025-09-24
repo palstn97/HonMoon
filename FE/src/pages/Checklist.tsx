@@ -59,16 +59,20 @@ const idToVariant = (id: string): 'bright' | 'dark' | 'outdoor' => {
 const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
   const navigate = useNavigate();
   const { login } = useUserStore();
+  
   // 진행 스텝
   const [currentStep, setCurrentStep] = useState(0);
+  
+  // 카테고리 페이지 상태 추가 (0, 1, 2)
+  const [categoryPage, setCategoryPage] = useState(0);
 
   // 화면에서 임시 하이라이트되는 선택(스텝 이동 시 초기화)
   const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
 
   // 스텝별 최종 선택값
-  const [selectedTheme, setSelectedTheme] = useState<string | null>(null); // step0: 단일
-  const [selectedCategories, setSelectedCategories] = useState<number[]>([]); // step1: 다중 (number[]로 변경)
-  const [selectedCategoryTitles, setSelectedCategoryTitles] = useState<string[]>([]); // 카테고리 타이틀 저장
+  const [selectedTheme, setSelectedTheme] = useState<string | null>(null);
+  const [selectedCategories, setSelectedCategories] = useState<number[]>([]);
+  const [selectedCategoryTitles, setSelectedCategoryTitles] = useState<string[]>([]);
 
   // 완료(회원가입 유도) 모달
   const [signupOpen, setSignupOpen] = useState(false);
@@ -92,7 +96,6 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
     try {
       await login(email, password);
       setLoginOpen(false);
-      // 필요시: navigate('/');
     } catch (e) {
       if (import.meta.env.DEV) console.error(e);
     }
@@ -149,7 +152,7 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
     if (currentStep !== 0) setPreviewOpen(false);
   }, [currentStep]);
 
-  // ESC로 로그인 모달 닫기 (접근성)
+  // ESC로 로그인 모달 닫기
   useEffect(() => {
     if (!loginOpen) return;
     const onKey = (e: KeyboardEvent) => {
@@ -159,40 +162,50 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
     return () => window.removeEventListener('keydown', onKey);
   }, [loginOpen]);
 
-  // 렌더 데이터
+  // 18개 카테고리 옵션 정의
+  const getAllCategoryOptions = () => [
+    { id: 'studio', icon: <Icon name="스튜디오" size={40} />, title: '스튜디오', description: '웨딩 촬영을 준비하신가요' },
+    { id: 'dress', icon: <Icon name="드레스" size={40} />, title: '드레스', description: '신부 드레스 선택' },
+    { id: 'makeup', icon: <Icon name="메이크업" size={40} />, title: '메이크업', description: '신부 메이크업 예약' },
+    { id: 'house', icon: <Icon name="신혼집" size={40} />, title: '신혼집', description: '신혼 생활을 준비하는 단계' },
+    { id: 'deposit', icon: <Icon name="보증규모" size={40} />, title: '보증규모', description: '신혼집 보증금 및 전세 규모' },
+    { id: 'ceremony', icon: <Icon name="상견례" size={40} />, title: '상견례', description: '양가 인사로 만나는 자리' },
+    { id: 'wedding_planner', icon: <Icon name="웨딩플래너" size={40} />, title: '웨딩플래너', description: '웨딩 준비 전문가 상담' },
+    { id: 'wedding_band', icon: <Icon name="웨딩밴드" size={40} />, title: '웨딩밴드', description: '결혼반지 선택' },
+    { id: 'honeymoon', icon: <Icon name="신혼여행" size={40} />, title: '신혼여행', description: '허니문 여행지 선택' },
+    { id: 'ceremonial_attire', icon: <Icon name="예복" size={40} />, title: '예복', description: '신랑 예복 준비' },
+    { id: 'snap', icon: <Icon name="본식스냅" size={40} />, title: '본식 스냅', description: '본식 당일 스냅 촬영' },
+    { id: 'studio_photo', icon: <Icon name="스튜디오" size={40} />, title: '스튜디오 촬영', description: '실내 스튜디오에서 촬영' },
+    { id: 'parents_hanbok', icon: <Icon name="혼주한복" size={40} />, title: '혼주 한복', description: '양가 어머님 한복 준비' },
+    { id: 'parents_makeup', icon: <Icon name="메이크업" size={40} />, title: '혼주 메이크업', description: '양가 어머님 메이크업' },
+    { id: 'invitation', icon: <Icon name="청첩장" size={40} />, title: '청첩장', description: '결혼 초대장 제작' },
+    { id: 'prewedding_video', icon: <Icon name="식전영상" size={40} />, title: '식전영상', description: '결혼식 시작 전 상영 영상' },
+    { id: 'souvenir', icon: <Icon name="답례품" size={40} />, title: '답례품', description: '하객들께 드릴 답례품' },
+    { id: 'gratitude_fee', icon: <Icon name="사례비" size={40} />, title: '사례비', description: '식장 관계자 사례비' },
+  ];
+
+  // 페이지별 제목
+  const getPageTitle = () => {
+    const titles = ['촬영 & 스타일링', '주거 & 의식', '가족 & 기타'];
+    return titles[categoryPage] || '카테고리 선택';
+  };
+
+  // 렌더 데이터 (페이지별로 카테고리 분할)
   const steps: Step[] = [
-  {
-    type: 'cards',
-    options: [
-      { id: 'bright_day', icon: <Icon name="웨딩홀_밝은" size={40} />, title: '밝은 홀' },
-      { id: 'dark_night', icon: <Icon name="웨딩홀_어두운" size={40} />, title: '어두운 홀' },
-      { id: 'outdoor_wedding', icon: <Icon name="웨딩홀_야외웨딩" size={40} />, title: '야외 웨딩' },
-    ],
-  },
-  {
-    type: 'choice',
-    options: [
-      { id: 'studio', icon: <Icon name="스튜디오" size={40} />, title: '스튜디오' },
-      { id: 'dress', icon: <Icon name="드레스" size={40} />, title: '드레스' },
-      { id: 'makeup', icon: <Icon name="메이크업" size={40} />, title: '메이크업' },
-      { id: 'house', icon: <Icon name="신혼집" size={40} />, title: '신혼집' },
-      { id: 'deposit', icon: <Icon name="보증규모" size={40} />, title: '보증규모' },
-      { id: 'ceremony', icon: <Icon name="상견례" size={40} />, title: '상견례' },
-      { id: 'wedding_planner', icon: <Icon name="웨딩플래너" size={40} />, title: '웨딩플래너' },
-      { id: 'wedding_band', icon: <Icon name="웨딩밴드" size={40} />, title: '웨딩밴드' },
-      { id: 'honeymoon', icon: <Icon name="신혼여행" size={40} />, title: '신혼여행' },
-      { id: 'ceremonial_attire', icon: <Icon name="예복" size={40} />, title: '예복' },
-      { id: 'snap', icon: <Icon name="본식스냅" size={40} />, title: '본식 스냅' },
-      { id: 'studio_photo', icon: <Icon name="스튜디오" size={40} />, title: '스튜디오 촬영' },
-      { id: 'parents_hanbok', icon: <Icon name="혼주한복" size={40} />, title: '혼주 한복' },
-      { id: 'parents_makeup', icon: <Icon name="메이크업" size={40} />, title: '혼주 메이크업' },
-      { id: 'invitation', icon: <Icon name="청첩장" size={40} />, title: '청첩장' },
-      { id: 'prewedding_video', icon: <Icon name="식전영상" size={40} />, title: '식전영상' },
-      { id: 'souvenir', icon: <Icon name="답례품" size={40} />, title: '답례품' },
-      { id: 'gratitude_fee', icon: <Icon name="사례비" size={40} />, title: '사례비' },
-    ],
-  },
-]
+    {
+      type: 'cards',
+      options: [
+        { id: 'bright_day', icon: <Icon name="웨딩홀_밝은" size={40} />, title: '밝은 홀' },
+        { id: 'dark_night', icon: <Icon name="웨딩홀_어두운" size={40} />, title: '어두운 홀' },
+        { id: 'outdoor_wedding', icon: <Icon name="웨딩홀_야외웨딩" size={40} />, title: '야외 웨딩' },
+      ],
+    },
+    {
+      type: 'choice',
+      options: getAllCategoryOptions().slice(categoryPage * 6, (categoryPage + 1) * 6)
+    },
+  ];
+
   const cardsStep = steps.find((s): s is CardsStep => s.type === 'cards');
   const themeTitle: string | undefined = selectedTheme
     ? cardsStep?.options.find((o) => o.id === selectedTheme)?.title
@@ -201,61 +214,69 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
   // 선택 처리
   const handleOptionSelect = (optionId: string) => {
     if (currentStep === 0) {
-      setSelectedOptions((prev) => (prev[0] === optionId ? [] : [optionId])); // 단일
+      setSelectedOptions((prev) => (prev[0] === optionId ? [] : [optionId]));
     } else {
       setSelectedOptions((prev) =>
         prev.includes(optionId)
           ? prev.filter((id) => id !== optionId)
           : [...prev, optionId],
-      ); // 다중
+      );
     }
   };
 
-  // 내비게이션
+  // 내비게이션 (페이지네이션 로직 추가)
   const handleNext = () => {
     if (currentStep === 0) {
+      // 테마 선택 완료
       if (selectedOptions[0]) {
         const theme = selectedOptions[0];
         setSelectedTheme(theme);
-        saveTheme(theme); // 테마 영구 저장
+        saveTheme(theme);
       }
       setCurrentStep(1);
+      setCategoryPage(0);
       setSelectedOptions([]);
       return;
     }
 
-    // 카테고리 선택 완료 - string[]을 number[]로 변환
-    const categoryMap: Record<string, number> = {
-      ceremony: 1,
-      house: 2,
-      budget: 3,
-      wedding_hall: 4,
-      studio: 5,
-    };
+    // 카테고리 선택 단계
+    if (categoryPage < 2) {
+      // 다음 페이지로
+      setCategoryPage(categoryPage + 1);
+    } else {
+      // 완료 - 카테고리 매핑
+      const categoryMap: Record<string, number> = {
+        studio: 1, dress: 2, makeup: 3, house: 4, deposit: 5, ceremony: 6,
+        wedding_planner: 7, wedding_band: 8, honeymoon: 9, ceremonial_attire: 10,
+        snap: 11, studio_photo: 12, parents_hanbok: 13, parents_makeup: 14,
+        invitation: 15, prewedding_video: 16, souvenir: 17, gratitude_fee: 18,
+      };
 
-    const selectedCategoryNumbers = selectedOptions
-      .map((id) => categoryMap[id])
-      .filter(Boolean);
-    setSelectedCategories(selectedCategoryNumbers);
+      const selectedCategoryNumbers = selectedOptions
+        .map((id) => categoryMap[id])
+        .filter(Boolean);
+      setSelectedCategories(selectedCategoryNumbers);
 
-    // 선택된 카테고리의 타이틀 저장
-    const choiceStep = steps[1];
-    if (choiceStep.type === 'choice') {
+      // 선택된 카테고리의 타이틀 저장
+      const allOptions = getAllCategoryOptions();
       const selectedTitles = selectedOptions
-        .map(id => choiceStep.options.find(option => option.id === id)?.title)
+        .map(id => allOptions.find(option => option.id === id)?.title)
         .filter(Boolean) as string[];
       setSelectedCategoryTitles(selectedTitles);
+
+      saveChecklistData(selectedCategoryNumbers);
+      setSignupOpen(true);
     }
-
-    saveChecklistData(selectedCategoryNumbers); // 카테고리 15분 임시 저장
-
-    setSignupOpen(true);
   };
 
   const handleBack = () => {
     if (currentStep === 1) {
-      setCurrentStep(0);
-      setSelectedOptions(selectedTheme ? [selectedTheme] : []);
+      if (categoryPage > 0) {
+        setCategoryPage(categoryPage - 1);
+      } else {
+        setCurrentStep(0);
+        setSelectedOptions(selectedTheme ? [selectedTheme] : []);
+      }
     }
   };
 
@@ -267,7 +288,22 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
 
   const currentStepData = steps[currentStep];
 
-  // 렌더
+  // 진행 가능 여부
+  const canProceed = () => {
+    if (currentStep === 0) {
+      return selectedOptions.length > 0;
+    } else {
+      return categoryPage < 2 || selectedOptions.length > 0;
+    }
+  };
+
+  // 버튼 텍스트
+  const getButtonText = () => {
+    if (currentStep === 0) return '다음';
+    if (categoryPage < 2) return '다음';
+    return '완료';
+  };
+
   return (
     <div className="min-h-screen bg-[#FBF7EF] [font-family:Georgia,serif] text-amber-900">
       <div
@@ -289,6 +325,28 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
 
             <CheckHeader currentStep={currentStep} />
 
+            {/* 카테고리 페이지 표시 */}
+            {currentStep === 1 && (
+              <div className="text-center mb-6">
+                <div className="flex items-center justify-center gap-2 mb-4">
+                  {[0, 1, 2].map((page) => (
+                    <div
+                      key={page}
+                      className={`w-3 h-3 rounded-full ${
+                        categoryPage === page ? 'bg-amber-500' : 'bg-amber-200'
+                      }`}
+                    />
+                  ))}
+                </div>
+                <h3 className="text-xl font-semibold text-amber-900 mb-2">
+                  {getPageTitle()}
+                </h3>
+                <p className="text-amber-700">
+                  관심있는 카테고리를 선택해주세요 ({categoryPage + 1}/3)
+                </p>
+              </div>
+            )}
+
             <div className="w-full flex justify-center">
               <div className="w-full max-w-[1400px]">
                 <div className="w-full flex justify-center mb-8">
@@ -299,7 +357,6 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
                         return (
                           <div
                             key={option.id}
-                            // 클릭은 카드 내부 onSelect에서 처리 → 여기선 연출만
                             className={`transition-all duration-300 ${
                               isSelected
                                 ? 'scale-105 opacity-100'
@@ -309,10 +366,10 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
                             <ChecklistCard
                               title={option.title}
                               description={option.description ?? ''}
-                              media={option.icon} // icon → media
-                              variant={idToVariant(option.id)} // 테마별 스킨
-                              isSelected={isSelected} // 선택 상태
-                              onSelect={() => handleOptionSelect(option.id)} // 토글
+                              media={option.icon}
+                              variant={idToVariant(option.id)}
+                              isSelected={isSelected}
+                              onSelect={() => handleOptionSelect(option.id)}
                               subItems={option.subItems}
                             />
                           </div>
@@ -340,23 +397,24 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
 
                 <div className="w-full flex justify-center">
                   <div className="flex w-full max-w-[520px] items-center justify-center gap-3">
-                    {currentStep > 0 && (
+                    {(currentStep > 0 || categoryPage > 0) && (
                       <BackButton onClick={handleBack} size="md" />
                     )}
 
                     <PassButton
                       onClick={handleNext}
-                      disabled={selectedOptions.length === 0}
+                      disabled={!canProceed()}
                       size="md"
                       color="rose"
                     >
-                      {currentStep === 0 ? '다음' : '완료'}
+                      {getButtonText()}
                     </PassButton>
                   </div>
                 </div>
               </div>
             </div>
           </div>
+          
           {/* 리모컨은 1단계에서만 노출 */}
           {currentStep === 0 && (
             <PreviewRemote
@@ -380,6 +438,7 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
               ]}
             />
           )}
+          
           {/* 이미지 모달 */}
           <ModalGallery
             open={previewOpen}
@@ -406,7 +465,6 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
           />
         </div>
 
-        {/* ✅ 로그인 모달 */}
         <LoginForm
           isOpen={loginOpen}
           onClose={() => setLoginOpen(false)}

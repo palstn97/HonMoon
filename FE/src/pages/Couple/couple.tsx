@@ -475,7 +475,7 @@ const Couple = () => {
         {/* 상단 버튼 영역 */}
         <div className="w-full max-w-4xl mb-8 flex justify-end gap-3">
           <button
-            onClick={handleOpenJoinModal}
+            onClick={handleOpenInviteModal}
             className="inline-flex items-center gap-2 px-4 py-2 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors duration-200"
           >
             <Heart className="h-4 w-4" />

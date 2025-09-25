@@ -329,7 +329,7 @@ type PrefPayload = {
 const useOnboardingStore = {
   getState: () => ({
     tempId: '',
-    selected: {} as Record<string, any>,
+    selected: {} as Record<string, unknown>,
     region: '',
     budgetRange: '',
     reset: () => {},
@@ -348,7 +348,7 @@ export default function Signup() {
   const [pref, setPref] = useState<PrefPayload>(location.state ?? null);
 
   // 체크리스트 모달 열림
-  const [openChecklist, setOpenChecklist] = useState(false);
+  const [, setOpenChecklist] = useState(false);
 
   // state 없으면 sessionStorage에서 복구
   useEffect(() => {

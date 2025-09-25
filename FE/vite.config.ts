@@ -8,8 +8,7 @@ export default defineConfig({
       '/api': {
         target: 'http://j13a606.p.ssafy.io:3000',
         changeOrigin: true,
-        secure: false,
-        rewrite: (path) => path.replace(/^\/api/, '')
+        secure: false
       },
     },
   },

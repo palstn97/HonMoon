@@ -1,4 +1,6 @@
 // types/budget.ts 
+
+// ================= 기본 타입 =================
 export interface ExpenseData {
   id: number
   category: string
@@ -48,8 +50,6 @@ export interface BudgetCategoryItemProps {
 }
 
 // ========== API 연결을 위해 수정된 타입들 ==========
-
-// BudgetCategory 타입 - API 필드 추가
 export interface BudgetCategory {
   id: number
   checklistId: number
@@ -64,7 +64,6 @@ export interface BudgetCategory {
 }
 
 // ========== API 응답 타입들 ==========
-
 export interface ChecklistResponseDto {
   id: number
   categoryId: number
@@ -74,9 +73,7 @@ export interface ChecklistResponseDto {
 }
 
 // ========== Store 타입 ==========
-
 export interface BudgetStore {
-  // 기존 상태들
   categories: BudgetCategory[]
   loading: boolean
   error: string | null
@@ -88,27 +85,22 @@ export interface BudgetStore {
     completedItems: CompletedItems
   }
   
-  // 계산된 값들
   calculatedTotalBudget: number
   calculatedTotalUsed: number
   calculatedRemainingBudget: number
   
-  // 기본 액션들
   setLoading: (loading: boolean) => void
   setError: (error: string | null) => void
   setCategories: (categories: BudgetCategory[]) => void
   updateBudgetSetting: (key: keyof BudgetStore['budgetSettings'], value: number | CompletedItems) => void
   
-  // 단순화된 액션들
   fetchCategories: () => Promise<void>
   addCategory: (categoryData: BudgetCategoryFormData) => void
   updateCategory: (id: number, categoryData: Partial<BudgetCategory>) => void
   deleteCategory: (id: number) => void
 }
 
-// ========== 데이터 변환 헬퍼 함수들 ==========
-
-// 카테고리명에 따른 아이콘 매핑
+// ========== 데이터 변환 헬퍼 함수 ==========
 const getIconForCategory = (categoryName: string): string => {
   const iconMap: { [key: string]: string } = {
     '스튜디오': '📸',
@@ -133,7 +125,6 @@ const getIconForCategory = (categoryName: string): string => {
   return iconMap[categoryName] || '📝'
 }
 
-// importance에 따른 색상 매핑
 const getColorFromImportance = (importance: string): 'red' | 'yellow' | 'green' => {
   switch (importance) {
     case 'REQUIRED': return 'red'
@@ -143,7 +134,6 @@ const getColorFromImportance = (importance: string): 'red' | 'yellow' | 'green' 
   }
 }
 
-// API 데이터를 클라이언트 타입으로 변환
 export const mapChecklistToBudgetCategory = (
   checklist: ChecklistResponseDto,
   budgetAmount: number = 0,
@@ -163,14 +153,15 @@ export const mapChecklistToBudgetCategory = (
   }
 }
 
-// ========== 단순화된 API 서비스 클래스 ==========
-
+// ========== API 서비스 클래스 ==========
 class BudgetApiService {
-  private baseUrl = '/api'
+  private baseUrl: string
   private token: string | null = null
 
   constructor() {
-    // 토큰 자동 설정
+    // ✅ 환경 변수 사용 (없으면 /api fallback)
+    this.baseUrl = import.meta.env.VITE_API_BASE_URL || '/api'
+
     const token = localStorage.getItem("accessToken") || 
                   localStorage.getItem("authToken") || 
                   localStorage.getItem("token")
@@ -215,12 +206,11 @@ class BudgetApiService {
     }
   }
 
-  // 체크리스트 조회 - Budget 카테고리로 사용
   async getChecklists(): Promise<ChecklistResponseDto[]> {
     const result = await this.request<ChecklistResponseDto[]>('/checklist')
     return result || []
   }
 }
 
-// 싱글톤 인스턴스
+// ✅ 싱글톤 인스턴스 export
 export const budgetApiService = new BudgetApiService()

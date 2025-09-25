@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { devtools, persist } from 'zustand/middleware'
-import type { BudgetStore, BudgetCategory, BudgetCategoryFormData, CompletedItems } from '../types/budget'
+import type { BudgetStore, BudgetCategory, CompletedItems } from '../types/budget'
 import { budgetApiService, mapApiToBudgetCategory } from '../types/budget'
 
 // 백업용 더미 데이터 (API 실패 시 사용)
@@ -264,7 +264,7 @@ export const useBudgetStore = create<BudgetStore>()(
           }
         },
 
-        // 지출 추가 (새로 추가)
+        // 지출 추가
         addExpense: async (checklistId: number, expenseData: {
           amount: number
           details: string
@@ -298,8 +298,8 @@ export const useBudgetStore = create<BudgetStore>()(
           }
         },
 
-        // 지출 수정 (새로 추가)
-        updateExpense: async (expenseId: number, expenseData: {
+        // 지출 수정 - 현재는 기본 구현만 제공
+        updateExpense: async (expenseId: number, _expenseData: {
           amount: number
           details: string
         }) => {
@@ -308,7 +308,7 @@ export const useBudgetStore = create<BudgetStore>()(
           try {
             // 실제로는 별도의 지출 관리 API가 필요할 수 있음
             // 현재는 예산의 spentAmount만 수정
-            console.warn('updateExpense: 실제 구현 필요')
+            console.warn(`updateExpense: 실제 구현 필요 (expenseId: ${expenseId})`)
             
             // 전체 데이터 새로고침
             await get().fetchCategories()
@@ -322,13 +322,13 @@ export const useBudgetStore = create<BudgetStore>()(
           }
         },
 
-        // 지출 삭제 (새로 추가)
+        // 지출 삭제 - 현재는 기본 구현만 제공
         deleteExpense: async (expenseId: number) => {
           set({ loading: true, error: null }, false, 'deleteExpense/start')
           
           try {
             // 실제로는 별도의 지출 관리 API가 필요할 수 있음
-            console.warn('deleteExpense: 실제 구현 필요')
+            console.warn(`deleteExpense: 실제 구현 필요 (expenseId: ${expenseId})`)
             
             // 전체 데이터 새로고침
             await get().fetchCategories()

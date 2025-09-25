@@ -1,4 +1,4 @@
-import React from 'react';
+// components/common/PreviewRemote.tsx
 import { Monitor } from 'lucide-react';
 
 interface Item {

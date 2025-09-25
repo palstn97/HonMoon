@@ -1,4 +1,15 @@
-import { SignupFormData, ValidationErrors } from '../types/auth';
+import type { SignupFormData } from '../types/auth';
+
+export interface ValidationErrors {
+  email?: string;
+  password?: string;
+  confirmPassword?: string;
+  name?: string;
+  phone?: string;
+  birthDate?: string;
+  agreeToTerms?: string;
+  agreeToPrivacy?: string;
+}
 
 export const validateEmail = (email: string): string | undefined => {
   if (!email) {
@@ -112,20 +123,6 @@ export const validateSignupForm = (formData: SignupFormData): ValidationErrors =
 
   const nameError = validateName(formData.name);
   if (nameError) errors.name = nameError;
-
-  const phoneError = validatePhone(formData.phone);
-  if (phoneError) errors.phone = phoneError;
-
-  const birthDateError = validateBirthDate(formData.birthDate);
-  if (birthDateError) errors.birthDate = birthDateError;
-
-  if (!formData.agreeToTerms) {
-    errors.agreeToTerms = '이용약관에 동의해주세요.';
-  }
-
-  if (!formData.agreeToPrivacy) {
-    errors.agreeToPrivacy = '개인정보 처리방침에 동의해주세요.';
-  }
 
   return errors;
 };

@@ -104,7 +104,12 @@ export const useUserStore = create<UserStore>()(
       signup: async (payload: SignupPayload) => {
         set({ isLoading: true, error: null });
         try {
-          await signupAPI(payload);
+          const signupData = {
+            ...payload,
+            selectedCategories: payload.selectedCategories || []
+          };
+
+          await signupAPI(signupData);
           set({ isLoading: false });
 
           const ttl = getChecklistData();

@@ -21,15 +21,32 @@ const Landing: React.FC = () => {
     navigate('/checklist');
   };
 
-  const handleLoginSubmit = async (email: string, password: string) => {
+  const handleLoginSubmit = async (
+    email: string,
+    password: string,
+  ): Promise<{ ok: boolean; message?: string }> => {
     try {
-      const response = await login({ email, password });
-      localStorage.setItem('authToken', response.token);
-      localStorage.setItem('userId', response.userId);
+      const { user, token } = await login({ email, password }); // { user, token: string | null }
+
+      if (!token) {
+        return { ok: false, message: '로그인 토큰이 없습니다.' };
+      }
+
+      // ✅ localStorage는 string만 허용
+      localStorage.setItem('authToken', token);
+
+      // ✅ userId는 응답의 user 안에서 뽑자. (id, userId, email 중 있는 값 우선)
+      localStorage.setItem('userId', String(user.id));
+      localStorage.setItem('userEmail', user.email);
+
       setIsModalOpen(false);
       navigate('/home');
+      return { ok: true };
     } catch (err) {
-      console.error('로그인 오류:', err);
+      if (import.meta.env.DEV) console.error('로그인 오류:', err);
+      const message =
+        err instanceof Error ? err.message : '로그인에 실패했습니다.';
+      return { ok: false, message };
     }
   };
 
@@ -62,7 +79,8 @@ const Landing: React.FC = () => {
             draggable={false}
             className="h-28 md:h-36 lg:h-40 w-auto pointer-events-none"
             style={{
-              filter: 'brightness(1.2) contrast(1.3) drop-shadow(2px 2px 8px rgba(0,0,0,0.7))',
+              filter:
+                'brightness(1.2) contrast(1.3) drop-shadow(2px 2px 8px rgba(0,0,0,0.7))',
             }}
           />
         </div>

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Camera, ShoppingBag, Palette, Building2, X } from 'lucide-react';
 
 export interface WeddingChecklistItem {

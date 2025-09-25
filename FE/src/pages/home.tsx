@@ -1,5 +1,5 @@
 // src/pages/Home.tsx
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useUserStore } from '../store/useUserStore';
 import { useJourneyStore } from '../store/useJourneyStore';
 import JourneySimple from '../components/card/JourneySimple';
@@ -37,10 +37,12 @@ export default function Home() {
   const intervalRef = useRef<number | null>(null);
   const DURATION = 3500;
 
-  const go = (to: number) =>
-    setIndex(() => (to + heroImages.length) % heroImages.length);
-  const next = () => go(index + 1);
-  const prev = () => go(index - 1);
+  const go = useCallback((to: number) => {
+    setIndex((to + heroImages.length) % heroImages.length);
+  }, [heroImages.length]);
+
+  const next = useCallback(() => go(index + 1), [go, index]);
+  const prev = useCallback(() => go(index - 1), [go, index]);
 
   useEffect(() => {
     const el = heroRef.current;
@@ -86,7 +88,7 @@ export default function Home() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  }, [next, prev]); // next, prev 의존성 추가
 
   if (isLoggedIn && user) {
     return (
@@ -288,6 +290,11 @@ export default function Home() {
                   justifyContent: 'center',
                   cursor: 'pointer',
                   backdropFilter: 'blur(4px)',
+                  border: 'none',
+                  background: 'rgba(255, 255, 255, 0.2)',
+                  borderRadius: '50%',
+                  fontSize: '24px',
+                  fontWeight: 'bold',
                 }}
               >
                 ‹
@@ -308,6 +315,11 @@ export default function Home() {
                   justifyContent: 'center',
                   cursor: 'pointer',
                   backdropFilter: 'blur(4px)',
+                  border: 'none',
+                  background: 'rgba(255, 255, 255, 0.2)',
+                  borderRadius: '50%',
+                  fontSize: '24px',
+                  fontWeight: 'bold',
                 }}
               >
                 ›
@@ -398,7 +410,7 @@ export default function Home() {
                   status={j.status}
                   progress={j.progress}
                 />
-                {/* ✅ 삭제 버튼 (카드 오른쪽 상단 or 아래) */}
+                {/* 삭제 버튼 */}
                 <div className="mt-2 flex justify-end">
                   <button
                     onClick={() => removeJourney(j.id)}
@@ -478,7 +490,7 @@ export default function Home() {
       <div className="container mx-auto px-6 py-16">
         <div className="text-center mb-16">
           <h1 className="text-5xl font-bold text-gray-900 mb-6">
-            혼문에 오신 것을 환영합니다 💕
+            혼문에 오신 것을 환영합니다
           </h1>
           <p className="text-xl text-gray-600 mb-8">
             완벽한 결혼준비를 위한 당신의 웨딩 플래너

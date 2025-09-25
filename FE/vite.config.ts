@@ -6,9 +6,10 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': {
-        target: 'http://localhost:8081', // 백엔드 포트
+        target: 'http://j13a606.p.ssafy.io:3000',
         changeOrigin: true,
-        // 백엔드가 /api 프리픽스를 안 쓴다면: rewrite: p => p.replace(/^\/api/, '')
+        secure: false,
+        rewrite: (path) => path.replace(/^\/api/, '')
       },
     },
   },

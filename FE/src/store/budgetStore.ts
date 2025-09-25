@@ -1,16 +1,16 @@
 import { create } from 'zustand'
 import { devtools, persist } from 'zustand/middleware'
-import type { BudgetStore, BudgetCategory } from '../types/budget'
-import { budgetApiService, mapApiToBudgetCategory } from '../types/budget'
+import type { BudgetStore, BudgetCategory, BudgetCategoryFormData } from '../types/budget'
+import { budgetApiService, mapChecklistToBudgetCategory } from '../types/budget'
 
 // 백업용 더미 데이터 (API 실패 시 사용)
 const fallbackCategories: BudgetCategory[] = [
   {
     id: 1,
     checklistId: 1,
-    categoryName: '드레스/정장',
-    icon: '👗',
-    title: '드레스/정장',
+    categoryName: '드레스',
+    icon: '👰',
+    title: '드레스',
     used: 800000,
     total: 3000000,
     color: 'red'
@@ -18,9 +18,9 @@ const fallbackCategories: BudgetCategory[] = [
   {
     id: 2,
     checklistId: 2,
-    categoryName: '사진/영상',
+    categoryName: '스튜디오',
     icon: '📸',
-    title: '사진/영상',
+    title: '스튜디오',
     used: 1800000,
     total: 2500000,
     color: 'yellow'
@@ -38,9 +38,9 @@ const fallbackCategories: BudgetCategory[] = [
   {
     id: 4,
     checklistId: 4,
-    categoryName: '기타',
-    icon: '🎁',
-    title: '기타',
+    categoryName: '신혼여행',
+    icon: '✈️',
+    title: '신혼여행',
     used: 1200000,
     total: 3000000,
     color: 'green'
@@ -54,7 +54,7 @@ export const useBudgetStore = create<BudgetStore>()(
         // 초기 상태
         categories: [],
         loading: true,
-        error: null, // 에러 상태 추가
+        error: null,
 
         // BudgetSetting에서 개별 관리하는 값들
         budgetSettings: {
@@ -92,27 +92,18 @@ export const useBudgetStore = create<BudgetStore>()(
           }
         }), false, 'updateBudgetSetting'),
 
-        // API로 카테고리 데이터 로드
+        // 단순화된 API로 카테고리 데이터 로드
         fetchCategories: async () => {
           set({ loading: true, error: null }, false, 'fetchCategories/start')
           
           try {
-            // 1. 체크리스트 목록 조회
+            // 1. 체크리스트만 조회
             const checklists = await budgetApiService.getChecklists()
             
-            // 2. 각 체크리스트의 예산 정보 조회
-            const budgetPromises = checklists.map(async (checklist) => {
-              try {
-                const budgetData = await budgetApiService.getBudget(checklist.id)
-                return mapApiToBudgetCategory(checklist, budgetData)
-              } catch (error) {
-                // 예산 데이터가 없는 경우 기본값으로 처리
-                console.warn(`Budget data not found for checklist ${checklist.id}:`, error)
-                return mapApiToBudgetCategory(checklist)
-              }
-            })
-            
-            const categories = await Promise.all(budgetPromises)
+            // 2. 체크리스트를 Budget 카테고리로 변환 (예산은 기본값 0)
+            const categories = checklists.map(checklist => 
+              mapChecklistToBudgetCategory(checklist, 0, 0)
+            )
             
             set({ 
               categories, 
@@ -138,7 +129,7 @@ export const useBudgetStore = create<BudgetStore>()(
             }), false, 'updateBudgetSettings/calculated')
             
           } catch (error) {
-            console.error('API 호출 실패, 백업 데이터 사용:', error)
+            console.error('체크리스트 조회 실패, 백업 데이터 사용:', error)
             
             // API 실패 시 백업 데이터 사용
             set({ 
@@ -156,190 +147,88 @@ export const useBudgetStore = create<BudgetStore>()(
                 ...state.budgetSettings,
                 totalBudget: calculatedTotalBudget,
                 marketAmount: calculatedTotalUsed,
-                yearlyPurchase: calculatedTotalBudget - calculatedTotalUsed
+                yearlyPurchase: calculatedTotalBudget - calculatedTotalUsed,
+                completedItems: {
+                  completed: fallbackCategories.filter(cat => cat.isCompleted).length,
+                  total: fallbackCategories.length
+                }
               }
             }), false, 'updateBudgetSettings/fallback')
           }
         },
 
-        // 카테고리 추가 (API 연결)
-        addCategory: async (categoryData: {
-          categoryId: number
-          importance: 'REQUIRED' | 'IMPORTANT' | 'OPTIONAL'
-          totalBudget: number
-        }) => {
-          set({ loading: true, error: null }, false, 'addCategory/start')
-          
-          try {
-            // 1. 체크리스트 생성
-            const checklist = await budgetApiService.createChecklist({
-              categoryId: categoryData.categoryId,
-              importance: categoryData.importance,
-              isCompleted: false,
-            })
-            
-            // null 체크 추가
-            if (!checklist) {
-              throw new Error('Failed to create checklist - received null response')
-            }
-            
-            // 2. 예산 생성
-            await budgetApiService.createBudget({
-              checklistId: checklist.id,
-              total: categoryData.totalBudget,
-              spentAmount: 0,
-            })
-            
-            // 3. 전체 데이터 새로고침
-            await get().fetchCategories()
-            
-          } catch (error) {
-            console.error('카테고리 추가 실패:', error)
-            set({ 
-              error: error instanceof Error ? error.message : 'Failed to add category',
-              loading: false
-            }, false, 'addCategory/error')
+        // 카테고리 추가 (로컬에서만)
+        addCategory: (categoryData: BudgetCategoryFormData) => {
+          const newCategory: BudgetCategory = {
+            id: Date.now(), // 임시 ID
+            checklistId: Date.now(),
+            categoryName: categoryData.title,
+            icon: '📝', // 기본 아이콘
+            title: categoryData.title,
+            used: categoryData.used,
+            total: categoryData.total,
+            color: categoryData.color,
+            importance: 'OPTIONAL', // 기본값
+            isCompleted: false
           }
+          
+          set((state) => ({
+            categories: [...state.categories, newCategory]
+          }), false, 'addCategory/local')
         },
 
-        // 카테고리 수정 (API 연결)
-        updateCategory: async (id: number, categoryData: Partial<BudgetCategory>) => {
-          set({ loading: true, error: null }, false, 'updateCategory/start')
+        // 카테고리 수정 (로컬에서만)
+        updateCategory: (id: number, categoryData: Partial<BudgetCategory>) => {
+          set((state) => ({
+            categories: state.categories.map(category =>
+              category.id === id
+                ? { ...category, ...categoryData }
+                : category
+            )
+          }), false, 'updateCategory/local')
           
-          try {
-            // 1. 체크리스트 정보 수정
-            if (categoryData.importance !== undefined || categoryData.isCompleted !== undefined) {
-              const result = await budgetApiService.updateChecklist(id, {
-                importance: categoryData.importance,
-                isCompleted: categoryData.isCompleted,
-              })
-              
-              // null 체크 (필요시 경고 로그만 출력)
-              if (!result) {
-                console.warn('체크리스트 업데이트에서 null 응답을 받았습니다')
+          // BudgetSetting 자동 업데이트
+          const categories = get().categories
+          const calculatedTotalBudget = categories.reduce((sum, cat) => sum + cat.total, 0)
+          const calculatedTotalUsed = categories.reduce((sum, cat) => sum + cat.used, 0)
+          
+          set((state) => ({
+            budgetSettings: {
+              ...state.budgetSettings,
+              totalBudget: calculatedTotalBudget,
+              marketAmount: calculatedTotalUsed,
+              yearlyPurchase: calculatedTotalBudget - calculatedTotalUsed,
+              completedItems: {
+                completed: categories.filter(cat => cat.isCompleted).length,
+                total: categories.length
               }
             }
-            
-            // 2. 예산 정보 수정
-            if (categoryData.total !== undefined || categoryData.used !== undefined) {
-              await budgetApiService.updateBudget({
-                checklistId: id,
-                total: categoryData.total || 0,
-                spentAmount: categoryData.used || 0,
-              })
+          }), false, 'updateBudgetSettings/afterUpdate')
+        },
+
+        // 카테고리 삭제 (로컬에서만)
+        deleteCategory: (id: number) => {
+          set((state) => ({
+            categories: state.categories.filter(category => category.id !== id)
+          }), false, 'deleteCategory/local')
+          
+          // BudgetSetting 자동 업데이트
+          const categories = get().categories
+          const calculatedTotalBudget = categories.reduce((sum, cat) => sum + cat.total, 0)
+          const calculatedTotalUsed = categories.reduce((sum, cat) => sum + cat.used, 0)
+          
+          set((state) => ({
+            budgetSettings: {
+              ...state.budgetSettings,
+              totalBudget: calculatedTotalBudget,
+              marketAmount: calculatedTotalUsed,
+              yearlyPurchase: calculatedTotalBudget - calculatedTotalUsed,
+              completedItems: {
+                completed: categories.filter(cat => cat.isCompleted).length,
+                total: categories.length
+              }
             }
-            
-            // 3. 전체 데이터 새로고침
-            await get().fetchCategories()
-            
-          } catch (error) {
-            console.error('카테고리 수정 실패:', error)
-            set({ 
-              error: error instanceof Error ? error.message : 'Failed to update category',
-              loading: false
-            }, false, 'updateCategory/error')
-          }
-        },
-
-        // 카테고리 삭제 (API 연결)
-        deleteCategory: async (id: number) => {
-          set({ loading: true, error: null }, false, 'deleteCategory/start')
-          
-          try {
-            // 1. 예산 삭제
-            await budgetApiService.deleteBudget(id)
-            
-            // 2. 체크리스트 삭제
-            await budgetApiService.deleteChecklist(id)
-            
-            // 3. 전체 데이터 새로고침
-            await get().fetchCategories()
-            
-          } catch (error) {
-            console.error('카테고리 삭제 실패:', error)
-            set({ 
-              error: error instanceof Error ? error.message : 'Failed to delete category',
-              loading: false
-            }, false, 'deleteCategory/error')
-          }
-        },
-
-        // 지출 추가
-        addExpense: async (checklistId: number, expenseData: {
-          amount: number
-          details: string
-        }) => {
-          set({ loading: true, error: null }, false, 'addExpense/start')
-          
-          try {
-            const category = get().categories.find(cat => cat.checklistId === checklistId)
-            if (!category) {
-              throw new Error('Category not found')
-            }
-            
-            // 현재 사용 금액에 새 지출 추가
-            const newUsedAmount = category.used + expenseData.amount
-            
-            await budgetApiService.updateBudget({
-              checklistId: checklistId,
-              total: category.total,
-              spentAmount: newUsedAmount,
-            })
-            
-            // 전체 데이터 새로고침
-            await get().fetchCategories()
-            
-          } catch (error) {
-            console.error('지출 추가 실패:', error)
-            set({ 
-              error: error instanceof Error ? error.message : 'Failed to add expense',
-              loading: false
-            }, false, 'addExpense/error')
-          }
-        },
-
-        // 지출 수정 - 현재는 기본 구현만 제공
-        updateExpense: async (expenseId: number, _expenseData: {
-          amount: number
-          details: string
-        }) => {
-          set({ loading: true, error: null }, false, 'updateExpense/start')
-          
-          try {
-            // 실제로는 별도의 지출 관리 API가 필요할 수 있음
-            // 현재는 예산의 spentAmount만 수정
-            console.warn(`updateExpense: 실제 구현 필요 (expenseId: ${expenseId})`)
-            
-            // 전체 데이터 새로고침
-            await get().fetchCategories()
-            
-          } catch (error) {
-            console.error('지출 수정 실패:', error)
-            set({ 
-              error: error instanceof Error ? error.message : 'Failed to update expense',
-              loading: false
-            }, false, 'updateExpense/error')
-          }
-        },
-
-        // 지출 삭제 - 현재는 기본 구현만 제공
-        deleteExpense: async (expenseId: number) => {
-          set({ loading: true, error: null }, false, 'deleteExpense/start')
-          
-          try {
-            // 실제로는 별도의 지출 관리 API가 필요할 수 있음
-            console.warn(`deleteExpense: 실제 구현 필요 (expenseId: ${expenseId})`)
-            
-            // 전체 데이터 새로고침
-            await get().fetchCategories()
-            
-          } catch (error) {
-            console.error('지출 삭제 실패:', error)
-            set({ 
-              error: error instanceof Error ? error.message : 'Failed to delete expense',
-              loading: false
-            }, false, 'deleteExpense/error')
-          }
+          }), false, 'updateBudgetSettings/afterDelete')
         },
 
       }),
@@ -358,7 +247,7 @@ export const useBudgetStore = create<BudgetStore>()(
   )
 )
 
-// 기존 selector들 + 에러 selector 추가
+// 기존 selector들
 export const selectCategories = (state: BudgetStore) => state.categories
 export const selectLoading = (state: BudgetStore) => state.loading
 export const selectError = (state: BudgetStore) => state.error

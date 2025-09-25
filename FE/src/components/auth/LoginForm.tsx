@@ -3,6 +3,7 @@ import { useEffect, useState, useRef } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import BaseModal from '../common/BaseModal';
+import { useAuthStore } from '../../stores/authStore';
 
 export interface LoginFormProps {
   isOpen: boolean;
@@ -11,7 +12,7 @@ export interface LoginFormProps {
   onLogin: (
     email: string,
     password: string,
-  ) => Promise<{ ok: boolean; message?: string }>;
+  ) => Promise<{ ok: boolean; message?: string; token?: string | null }>;
   /** 회원가입 직후 프리필할 이메일 */
   initialEmail?: string;
   logoSrc?: string;
@@ -28,6 +29,7 @@ export default function LoginForm({
   logoAlt = '혼문 로고',
 }: LoginFormProps) {
   const navigate = useNavigate();
+  const setToken = useAuthStore((state) => state.setToken);
   const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -78,7 +80,8 @@ export default function LoginForm({
       setSubmitting(true);
       setErrors({});
       const res = await onLogin(email, password);
-      if (res.ok) {
+      if (res.ok && res.token) {
+        setToken(res.token); // Zustand 스토어에 토큰 저장
         onClose(); // 모달 닫기
         navigate('/home', { replace: true }); // 홈으로
       } else {

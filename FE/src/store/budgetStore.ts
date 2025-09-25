@@ -178,6 +178,11 @@ export const useBudgetStore = create<BudgetStore>()(
               isCompleted: false,
             })
             
+            // null 체크 추가
+            if (!checklist) {
+              throw new Error('Failed to create checklist - received null response')
+            }
+            
             // 2. 예산 생성
             await budgetApiService.createBudget({
               checklistId: checklist.id,
@@ -204,10 +209,15 @@ export const useBudgetStore = create<BudgetStore>()(
           try {
             // 1. 체크리스트 정보 수정
             if (categoryData.importance !== undefined || categoryData.isCompleted !== undefined) {
-              await budgetApiService.updateChecklist(id, {
+              const result = await budgetApiService.updateChecklist(id, {
                 importance: categoryData.importance,
                 isCompleted: categoryData.isCompleted,
               })
+              
+              // null 체크 (필요시 경고 로그만 출력)
+              if (!result) {
+                console.warn('체크리스트 업데이트에서 null 응답을 받았습니다')
+              }
             }
             
             // 2. 예산 정보 수정

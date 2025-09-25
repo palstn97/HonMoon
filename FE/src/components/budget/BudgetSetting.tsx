@@ -2,20 +2,30 @@ import React from 'react'
 import { useBudgetStore, selectBudgetSettings } from '../../store/budgetStore'
 import type { CompletedItems } from '../../types/budget'
 
-// Modal 컴포넌트는 기존 코드 그대로 유지
-const Modal = ({ isOpen, onClose, title, value, onSave, label }) => {
-  const [inputValue, setInputValue] = React.useState(value);
+// Modal Props 인터페이스 정의
+interface ModalProps {
+  isOpen: boolean
+  onClose: () => void
+  title: string
+  value: number | CompletedItems
+  onSave: (value: number | CompletedItems) => void
+  label: string
+}
+
+// Modal 컴포넌트 - 타입 정의 추가
+const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, value, onSave, label }) => {
+  const [inputValue, setInputValue] = React.useState<number | CompletedItems>(value)
 
   React.useEffect(() => {
-    setInputValue(value);
-  }, [value]);
+    setInputValue(value)
+  }, [value])
 
   const handleSave = () => {
-    onSave(inputValue);
-    onClose();
-  };
+    onSave(inputValue)
+    onClose()
+  }
 
-  if (!isOpen) return null;
+  if (!isOpen) return null
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
@@ -40,9 +50,9 @@ const Modal = ({ isOpen, onClose, title, value, onSave, label }) => {
             <div className="flex gap-3">
               <input
                 type="number"
-                value={inputValue.completed || 0}
+                value={typeof inputValue === 'object' ? inputValue.completed || 0 : 0}
                 onChange={(e) => setInputValue({
-                  ...inputValue,
+                  ...(typeof inputValue === 'object' ? inputValue : { completed: 0, total: 0 }),
                   completed: Number(e.target.value) || 0
                 })}
                 placeholder="완료된 수"
@@ -51,9 +61,9 @@ const Modal = ({ isOpen, onClose, title, value, onSave, label }) => {
               <span className="flex items-center text-gray-500 font-medium">/</span>
               <input
                 type="number"
-                value={inputValue.total || 0}
+                value={typeof inputValue === 'object' ? inputValue.total || 0 : 0}
                 onChange={(e) => setInputValue({
-                  ...inputValue,
+                  ...(typeof inputValue === 'object' ? inputValue : { completed: 0, total: 0 }),
                   total: Number(e.target.value) || 0
                 })}
                 placeholder="전체 수"
@@ -63,7 +73,7 @@ const Modal = ({ isOpen, onClose, title, value, onSave, label }) => {
           ) : (
             <input
               type="number"
-              value={inputValue}
+              value={typeof inputValue === 'number' ? inputValue : 0}
               onChange={(e) => setInputValue(Number(e.target.value) || 0)}
               placeholder="값을 입력하세요"
               className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
@@ -87,11 +97,20 @@ const Modal = ({ isOpen, onClose, title, value, onSave, label }) => {
         </div>
       </div>
     </div>
-  );
-};
+  )
+}
 
-// StatsCard 컴포넌트도 기존 코드 그대로 유지
-const StatsCard = ({ icon, value, label, bgColor, onEdit }) => {
+// StatsCard Props 인터페이스 정의
+interface StatsCardProps {
+  icon: React.ReactNode
+  value: number | CompletedItems
+  label: string
+  bgColor: string
+  onEdit: () => void
+}
+
+// StatsCard 컴포넌트 - 타입 정의 추가
+const StatsCard: React.FC<StatsCardProps> = ({ icon, value, label, bgColor, onEdit }) => {
   return (
     <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-100 hover:shadow-md transition-shadow min-h-[120px] flex flex-col">
       <div className="flex items-center justify-between mb-3">
@@ -122,17 +141,35 @@ const StatsCard = ({ icon, value, label, bgColor, onEdit }) => {
         </div>
       </div>
     </div>
-  );
-};
+  )
+}
+
+// 모달 상태 타입 정의
+interface ModalState {
+  isOpen: boolean
+  type: string
+  title: string
+  value: number | CompletedItems
+  label: string
+}
+
+// 통계 데이터 타입 정의
+interface StatData {
+  icon: React.ReactNode
+  value: number | CompletedItems
+  label: string
+  bgColor: string
+  type: 'totalBudget' | 'marketAmount' | 'yearlyPurchase' | 'completedItems'
+}
 
 // 메인 BudgetSetting 컴포넌트 - Zustand 사용으로 변경
-const BudgetSetting = () => {
+const BudgetSetting: React.FC = () => {
   // Zustand에서 상태와 액션 가져오기
   const budgetSettings = useBudgetStore(selectBudgetSettings)
   const updateBudgetSetting = useBudgetStore((state) => state.updateBudgetSetting)
 
-  // 모달 상태 (로컬 상태로 유지)
-  const [modalState, setModalState] = React.useState({
+  // 모달 상태 (로컬 상태로 유지) - 타입 정의 적용
+  const [modalState, setModalState] = React.useState<ModalState>({
     isOpen: false,
     type: '',
     title: '',
@@ -140,7 +177,12 @@ const BudgetSetting = () => {
     label: ''
   })
 
-  const openModal = (type: keyof typeof budgetSettings, title: string, value: number | CompletedItems, label: string) => {
+  const openModal = (
+    type: keyof typeof budgetSettings, 
+    title: string, 
+    value: number | CompletedItems, 
+    label: string
+  ) => {
     setModalState({
       isOpen: true,
       type,
@@ -167,8 +209,8 @@ const BudgetSetting = () => {
     }
   }
 
-  // 통계 데이터 (Zustand의 budgetSettings 사용)
-  const statsData = [
+  // 통계 데이터 (Zustand의 budgetSettings 사용) - 타입 정의 적용
+  const statsData: StatData[] = [
     {
       icon: (
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -179,7 +221,7 @@ const BudgetSetting = () => {
       value: budgetSettings.totalBudget,
       label: "총 예산",
       bgColor: "bg-yellow-100",
-      type: "totalBudget" as const
+      type: "totalBudget"
     },
     {
       icon: (
@@ -190,7 +232,7 @@ const BudgetSetting = () => {
       value: budgetSettings.marketAmount,
       label: "사용 금액",
       bgColor: "bg-orange-100",
-      type: "marketAmount" as const
+      type: "marketAmount"
     },
     {
       icon: (
@@ -202,7 +244,7 @@ const BudgetSetting = () => {
       value: budgetSettings.yearlyPurchase,
       label: "남은 예산",
       bgColor: "bg-green-100",
-      type: "yearlyPurchase" as const
+      type: "yearlyPurchase"
     },
     {
       icon: (
@@ -214,7 +256,7 @@ const BudgetSetting = () => {
       value: budgetSettings.completedItems,
       label: "완료된 항목",
       bgColor: "bg-blue-100",
-      type: "completedItems" as const
+      type: "completedItems"
     }
   ]
 

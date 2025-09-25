@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { devtools, persist } from 'zustand/middleware'
-import type { BudgetStore, BudgetCategory, CompletedItems } from '../types/budget'
+import type { BudgetStore, BudgetCategory } from '../types/budget'
 import { budgetApiService, mapApiToBudgetCategory } from '../types/budget'
 
 // 백업용 더미 데이터 (API 실패 시 사용)

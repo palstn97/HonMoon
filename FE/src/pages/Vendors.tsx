@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { Search, X } from 'lucide-react';
 import StoresLists from '../components/selection/StoresLists';
 import ContentsCards from '../components/card/ContentsCards';

@@ -77,7 +77,7 @@ const CoupleJoinModal: React.FC<CoupleJoinModalProps> = ({
     setError('');
 
     try {
-      const response = await acceptInvite(inviteCode.trim(), currentUser.email);
+      const response = await acceptInviteCode(inviteCode.trim(), { email: currentUser.email });
       console.log('커플 연동 성공:', response);
       
       setIsSuccess(true);

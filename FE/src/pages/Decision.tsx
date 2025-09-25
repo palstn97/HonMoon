@@ -1,4 +1,4 @@
-import React from 'react';
+// pages/Decision.tsx
 import { Trash2 } from 'lucide-react';
 
 type Service = {

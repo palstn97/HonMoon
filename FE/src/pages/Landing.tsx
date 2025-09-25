@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { login } from '../api/authService';
 import LoginForm from '../components/auth/LoginForm';
+import { useUserStore } from '../store/useUserStore';
 
 const Landing: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
   const navigate = useNavigate();
+
+  const loginUser = useUserStore((state) => state.login);
 
   useEffect(() => {
     // 컴포넌트 마운트 후 애니메이션 트리거
@@ -26,18 +28,19 @@ const Landing: React.FC = () => {
     password: string,
   ): Promise<{ ok: boolean; message?: string }> => {
     try {
-      const { user, token } = await login({ email, password }); // { user, token: string | null }
+      // const { user, token } = await loginUser({ email, password }); // { user, token: string | null }
+      const success = await loginUser(email, password);
 
-      if (!token) {
+      if (!success) {
         return { ok: false, message: '로그인 토큰이 없습니다.' };
       }
 
-      // ✅ localStorage는 string만 허용
-      localStorage.setItem('authToken', token);
+      // // ✅ localStorage는 string만 허용
+      // localStorage.setItem('authToken', token);
 
-      // ✅ userId는 응답의 user 안에서 뽑자. (id, userId, email 중 있는 값 우선)
-      localStorage.setItem('userId', String(user.id));
-      localStorage.setItem('userEmail', user.email);
+      // // ✅ userId는 응답의 user 안에서 뽑자. (id, userId, email 중 있는 값 우선)
+      // localStorage.setItem('userId', String(user.id));
+      // localStorage.setItem('userEmail', user.email);
 
       setIsModalOpen(false);
       navigate('/home');

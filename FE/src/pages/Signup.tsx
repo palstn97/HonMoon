@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import SignupForm from '../components/auth/SignupForm';
 import LoginForm from '../components/auth/LoginForm';
-import { login as apiLogin } from '../api/authService'; // 실제 로그인 API
+import { useUserStore } from '../store/useUserStore';
 
 // 선택/체크리스트 데이터를 위한 타입
 type PrefPayload = {
@@ -38,6 +38,8 @@ export default function Signup() {
   const emailPrefill = params.get('email') ?? '';
   const [openLogin, setOpenLogin] = useState(false);
   const [loginEmail, setLoginEmail] = useState(''); // 회원가입 직후 이메일 프리필
+
+  const loginUser = useUserStore((state) => state.login);
 
   // 체크리스트나 이전 단계에서 넘어온 선택값
   const location = useLocation();
@@ -246,19 +248,20 @@ export default function Signup() {
         initialEmail={loginEmail}
         onLogin={async (email, password) => {
           try {
-            // ✅ authService.login은 { user, token }을 반환
-            const { user, token } = await apiLogin({ email, password });
+            // useUserStore의 login 함수 사용 (API 호출 + 상태 업데이트 자동 처리)
+            const success = await loginUser(email, password);
 
-            if (!token) {
-              throw new Error('토큰이 응답에 없습니다.');
+            if (!success) {
+              return { ok: false, message: '로그인에 실패했습니다.' };
             }
 
-            // 세션 저장 (다른 화면에서 사용)
-            localStorage.setItem('token', token);
-            localStorage.setItem('userEmail', user.email);
-
             setOpenLogin(false);
-            navigate('/home', { replace: true });
+            
+            // Zustand persist 저장 완료 대기 후 이동
+            setTimeout(() => {
+              navigate('/home', { replace: true });
+            }, 100);
+            
             return { ok: true };
           } catch (e: unknown) {
             const message = e instanceof Error ? e.message : '로그인 실패';

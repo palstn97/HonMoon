@@ -8,7 +8,11 @@ const axiosInstance = axios.create({
 
 // 요청마다 토큰 자동 첨부
 axiosInstance.interceptors.request.use((config) => {
-  const token = localStorage.getItem("accessToken"); // 로그인 시 저장한 키 확인 필요
+  // 여러 가능한 토큰 키에서 토큰을 찾아서 사용
+  const token = localStorage.getItem("accessToken") || 
+                localStorage.getItem("authToken") || 
+                localStorage.getItem("token");
+                
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }

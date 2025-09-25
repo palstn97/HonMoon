@@ -1,5 +1,5 @@
 // src/pages/Home.tsx
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import { useUserStore } from '../store/useUserStore';
 import { useJourneyStore } from '../store/useJourneyStore';
 import JourneySimple from '../components/card/JourneySimple';
@@ -7,7 +7,7 @@ import JourneyForm from '../components/card/JourneyForm';
 
 export default function Home() {
   const { isLoggedIn, user } = useUserStore();
-  const { getSortedJourneys, addJourney, removeJourney } = useJourneyStore();
+  const { getSortedJourneys, addJourney, deleteJourney } = useJourneyStore();
 
   const sortedJourneys = getSortedJourneys();
 
@@ -407,13 +407,13 @@ export default function Home() {
                   badge={j.badge}
                   items={j.items}
                   theme={j.theme}
-                  status={j.status}
+                  status={j.status === "done" ? "completed" : j.status}
                   progress={j.progress}
                 />
                 {/* 삭제 버튼 */}
                 <div className="mt-2 flex justify-end">
                   <button
-                    onClick={() => removeJourney(j.id)}
+                    onClick={() => deleteJourney(j.id)}
                     className="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-sm text-red-700 hover:bg-red-100"
                   >
                     삭제

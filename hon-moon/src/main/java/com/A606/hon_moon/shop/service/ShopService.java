@@ -1,9 +1,14 @@
 package com.A606.hon_moon.shop.service;
 
+import com.A606.hon_moon.global.common.enums.ErrorCode;
+import com.A606.hon_moon.global.common.exception.EntityNotFoundException;
+import com.A606.hon_moon.shop.dto.CartResponseDto;
+import com.A606.hon_moon.shop.dto.MyVendorResponseDto;
 import com.A606.hon_moon.shop.dto.VendorResponseDto;
+import com.A606.hon_moon.cart.entity.Cart;
+import com.A606.hon_moon.shop.entity.Shop;
+import com.A606.hon_moon.cart.repository.CartRepository;
 import com.A606.hon_moon.shop.repository.ShopRepository;
-<<<<<<< HEAD
-=======
 import com.A606.hon_moon.user.entity.Couple;
 import com.A606.hon_moon.user.repository.CoupleRepository;
 import com.A606.hon_moon.cart.entity.SelfCart;
@@ -14,12 +19,13 @@ import com.A606.hon_moon.shop.dto.DecisionRequestDto;
 import com.A606.hon_moon.shop.dto.SelfVendorCreateRequestDto;
 import com.A606.hon_moon.shop.dto.SelfVendorResponseDto;
 import com.A606.hon_moon.shop.dto.ConfirmationResponseDto;
->>>>>>> shop-backup
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -28,14 +34,16 @@ import java.util.stream.Collectors;
 public class ShopService {
 
     private final ShopRepository shopRepository;
+    private final CartRepository cartRepository;
+    private final CoupleRepository coupleRepository;
+    private final SelfCartRepository selfCartRepository;
+    private final ConfirmationRepository confirmationRepository;
 
     public List<VendorResponseDto> getVendors() {
         return shopRepository.findAll().stream()
                 .map(VendorResponseDto::from)
                 .collect(Collectors.toList());
     }
-<<<<<<< HEAD
-=======
 
     @Transactional
     public List<CartResponseDto> addShortlist(Long coupleId, Long vendorId) {
@@ -184,5 +192,4 @@ public class ShopService {
             }
         }).filter(dto -> dto != null).collect(Collectors.toList());
     }
->>>>>>> shop-backup
 }

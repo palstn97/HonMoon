@@ -1,4 +1,4 @@
-import React from 'react';
+// components/card/CartCard.tsx
 import { X, ShoppingCart } from 'lucide-react';
 
 interface VendorData {

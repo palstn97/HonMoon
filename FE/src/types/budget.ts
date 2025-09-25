@@ -189,7 +189,7 @@ class BudgetApiService {
     this.token = token
   }
 
-  private async request<T>(endpoint: string, options?: RequestInit): Promise<T> {
+  private async request<T>(endpoint: string, options?: RequestInit): Promise<T | null> {
     const url = `${this.baseUrl}${endpoint}`
     const headers = {
       'Content-Type': 'application/json',
@@ -212,39 +212,44 @@ class BudgetApiService {
 
   // 체크리스트 조회
   async getChecklists(): Promise<ChecklistResponseDto[]> {
-    return this.request<ChecklistResponseDto[]>('/checklist')
+    const result = await this.request<ChecklistResponseDto[]>('/checklist')
+    return result || []
   }
 
   // 예산 조회
   async getBudget(checklistId: number): Promise<any> {
-    return this.request<any>('/budget/one', {
+    const result = await this.request<any>('/budget/one', {
       method: 'GET',
       body: JSON.stringify({ checklistId }),
     })
+    return result || {}
   }
 
   // 예산 생성
   async createBudget(data: BudgetRequestDto): Promise<string> {
-    return this.request<string>('/budget/one', {
+    const result = await this.request<string>('/budget/one', {
       method: 'POST',
       body: JSON.stringify(data),
     })
+    return result || ''
   }
 
   // 예산 수정
   async updateBudget(data: BudgetRequestDto): Promise<string> {
-    return this.request<string>('/budget/one', {
+    const result = await this.request<string>('/budget/one', {
       method: 'PATCH',
       body: JSON.stringify(data),
     })
+    return result || ''
   }
 
   // 예산 삭제
   async deleteBudget(checklistId: number): Promise<string> {
-    return this.request<string>('/budget/one', {
+    const result = await this.request<string>('/budget/one', {
       method: 'DELETE',
       body: JSON.stringify({ checklistId }),
     })
+    return result || ''
   }
 
   // 체크리스트 생성
@@ -252,11 +257,12 @@ class BudgetApiService {
     categoryId: number
     isCompleted?: boolean
     importance: 'REQUIRED' | 'IMPORTANT' | 'OPTIONAL'
-  }): Promise<ChecklistResponseDto> {
-    return this.request<ChecklistResponseDto>('/checklist', {
+  }): Promise<ChecklistResponseDto | null> {
+    const result = await this.request<ChecklistResponseDto>('/checklist', {
       method: 'POST',
       body: JSON.stringify(data),
     })
+    return result
   }
 
   // 체크리스트 수정
@@ -264,42 +270,47 @@ class BudgetApiService {
     categoryId?: number
     isCompleted?: boolean
     importance?: 'REQUIRED' | 'IMPORTANT' | 'OPTIONAL'
-  }): Promise<ChecklistResponseDto> {
-    return this.request<ChecklistResponseDto>(`/checklist/${id}`, {
+  }): Promise<ChecklistResponseDto | null> {
+    const result = await this.request<ChecklistResponseDto>(`/checklist/${id}`, {
       method: 'PUT',
       body: JSON.stringify(data),
     })
+    return result
   }
 
   // 체크리스트 삭제
   async deleteChecklist(id: number): Promise<string> {
-    return this.request<string>(`/checklist/${id}`, {
+    const result = await this.request<string>(`/checklist/${id}`, {
       method: 'DELETE',
     })
+    return result || ''
   }
 
   // 지출 내역 등록
   async createExpense(data: BudgetExpenseRequestDto): Promise<string> {
-    return this.request<string>('/budget/expense', {
+    const result = await this.request<string>('/budget/expense', {
       method: 'POST',
       body: JSON.stringify(data),
     })
+    return result || ''
   }
 
   // 지출 내역 수정
   async updateExpense(data: BudgetExpenseRequestDto): Promise<string> {
-    return this.request<string>('/budget/expense', {
+    const result = await this.request<string>('/budget/expense', {
       method: 'PATCH',
       body: JSON.stringify(data),
     })
+    return result || ''
   }
 
   // 지출 내역 삭제
   async deleteExpense(data: BudgetExpenseRequestDto): Promise<string> {
-    return this.request<string>('/budget/expense/one', {
+    const result = await this.request<string>('/budget/expense/one', {
       method: 'DELETE',
       body: JSON.stringify(data),
     })
+    return result || ''
   }
 }
 

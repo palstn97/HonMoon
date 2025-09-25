@@ -1,15 +1,16 @@
-// import BudgetSetting from '../components/budget/BudgetSetting';
-// import BudgetCategory from '../components/budget/BudgetCategory';
-// import CardRecommend from './Budget/CardRecommend';
+// pages/budget.tsx
+import BudgetSetting from '../components/budget/BudgetSetting';
+import BudgetCategory from '../components/budget/BudgetCategory';
+import CardRecommend from './Budget/CardRecommend';
 
-// export default function Budget() {
-//   return (
-//     <div className="min-h-screen bg-theme-bg">
-//       <div className="container mx-auto px-4 py-8">
-//         <BudgetSetting />
-//         <BudgetCategory />
-//         <CardRecommend />
-//       </div>
-//     </div>
-//   );
-// }
+export default function Budget() {
+  return (
+    <div className="min-h-screen bg-theme-bg">
+      <div className="container mx-auto px-4 py-8">
+        <BudgetSetting />
+        <BudgetCategory />
+        <CardRecommend />
+      </div>
+    </div>
+  );
+}

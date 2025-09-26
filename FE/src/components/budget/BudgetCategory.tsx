@@ -168,7 +168,7 @@ const BudgetCategory: React.FC = () => {
               <p className="text-red-600 mb-4">데이터를 불러오는데 실패했습니다.</p>
               <p className="text-gray-500 text-sm mb-4">{error}</p>
               <button
-                onClick={() => actions.initialize(1)} // 실제로는 coupleId 전달
+                onClick={() => actions.initialize()} // 실제로는 coupleId 전달
                 className="bg-yellow-500 text-white px-4 py-2 rounded-lg hover:bg-yellow-600 font-medium transition-colors"
               >
                 다시 시도

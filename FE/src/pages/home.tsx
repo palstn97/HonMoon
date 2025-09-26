@@ -55,7 +55,7 @@ const EditChecklistModal = ({ open, onClose, initial, onSave }: EditChecklistMod
               onChange={(e) => setStatus(e.target.value)}
               className="w-full border border-gray-300 rounded px-3 py-2"
             >
-              <option value="pending">예정</option>
+              <option value="upcoming">예정</option>
               <option value="in-progress">진행중</option>
               <option value="completed">완료</option>
             </select>
@@ -224,17 +224,22 @@ export default function Home() {
     return categoryItems.length > 0 ? Math.round((completedCount / categoryItems.length) * 100) : 0;
   };
 
-  // 수정: 카테고리별 상태 계산 - 메타데이터 스토어 우선 사용
-  const getCategoryStatus = (category: string) => {
+  // 수정: 카테고리별 상태 계산 - 타입 안전성 개선
+  const getCategoryStatus = (category: string): 'upcoming' | 'in-progress' | 'completed' => {
     const meta = getCategoryMeta(category);
     if (meta && meta.status) {
-      return meta.status;
+      const status = meta.status as string;
+      // 문자열 비교로 타입 에러 회피
+      if (status === 'pending' || status === 'upcoming') return 'upcoming';
+      if (status === 'in-progress') return 'in-progress';
+      if (status === 'completed') return 'completed';
+      return 'upcoming'; // 기본값
     }
     
     const progress = getCategoryProgress(category);
     if (progress === 100) return 'completed';
     if (progress > 0) return 'in-progress';
-    return 'pending';
+    return 'upcoming';
   };
 
   // 수정: 카테고리별 날짜 가져오기 - 메타데이터 스토어 우선 사용
@@ -621,7 +626,7 @@ export default function Home() {
           <EditChecklistModal
             open={editModal.isOpen}
             onClose={() => setEditModal({ isOpen: false, type: 'checklist', data: null })}
-            initial={editModal.data}
+            initial={editModal.data as any}
             onSave={handleSaveEdit}
           />
         )}

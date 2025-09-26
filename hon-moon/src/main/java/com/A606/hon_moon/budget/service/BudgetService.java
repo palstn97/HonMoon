@@ -52,7 +52,7 @@ public class BudgetService {
     }
 
     public List<Budget> getBudgetList(Long coupleId) {
-        return budgetRepository.findByCoupleId(coupleId).orElseThrow(() -> new BaseException(ErrorCode.INTERNAL_SERVER_ERROR, "해당 커플에 등록된 예산들이 없습니다. id="+coupleId));
+        return budgetRepository.findAllByCouple_Id(coupleId);
     }
 
     @Transactional

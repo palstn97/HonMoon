@@ -101,6 +101,8 @@ export default function LoginForm({
       onClose={handleClose}
       titleId="login-title"
       descId="login-desc"
+      className="hover:text-slate-800
+                     cursor-pointer"
     >
       {/* Header */}
       <div className="mb-6 flex flex-col items-center text-center">
@@ -184,7 +186,7 @@ export default function LoginForm({
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
-              className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600"
+              className="hover:cursor-pointer absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600"
               aria-label={showPassword ? '비밀번호 숨기기' : '비밀번호 표시'}
               disabled={submitting}
             >
@@ -197,18 +199,20 @@ export default function LoginForm({
         </div>
 
         {/* Options */}
-        <div className="flex items-center justify-between py-2">
-          <label className="flex items-center">
+        <div className="hover:cursor-pointer flex items-center justify-between py-2">
+          <label className="hover:cursor-pointer flex items-center">
             <input
               type="checkbox"
               className="mr-2 rounded border-slate-300"
               disabled={submitting}
             />
-            <span className="text-sm text-slate-600">로그인 상태 유지</span>
+            <span className="hover:cursor-pointer text-sm text-slate-600">
+              로그인 상태 유지
+            </span>
           </label>
           <button
             type="button"
-            className="text-sm text-slate-600 hover:text-slate-800 transition-colors"
+            className="hover:cursor-pointer text-sm text-slate-600 hover:text-slate-800 transition-colors"
             disabled={submitting}
           >
             비밀번호 찾기
@@ -219,7 +223,7 @@ export default function LoginForm({
         <button
           type="submit"
           disabled={submitting}
-          className="w-full py-3 px-4 bg-slate-900 text-white rounded-xl font-medium hover:bg-black transition-all shadow-sm hover:shadow-md focus:outline-none focus:ring-2 focus:ring-slate-300 disabled:opacity-60"
+          className="hover:cursor-pointer w-full py-3 px-4 bg-slate-900 text-white rounded-xl font-medium hover:bg-black transition-all shadow-sm hover:shadow-md focus:outline-none focus:ring-2 focus:ring-slate-300 disabled:opacity-60"
         >
           {submitting ? '로그인 중...' : '로그인'}
         </button>

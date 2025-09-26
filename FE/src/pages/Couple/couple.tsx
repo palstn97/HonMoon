@@ -66,7 +66,7 @@ const Couple = () => {
         <div className="mb-6 sm:mb-8 flex justify-center sm:justify-end gap-3">
           <button
             onClick={handleOpenInviteModal}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors duration-200 text-sm"
+            className="hover:cursor-pointer inline-flex items-center gap-2 px-4 py-2 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors duration-200 text-sm"
           >
             <Heart className="h-4 w-4" />
             코드로 등록하기
@@ -74,7 +74,7 @@ const Couple = () => {
           <button
             onClick={handleOpenInviteModal}
             disabled={isGeneratingCode}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-pink-100 text-pink-700 rounded-lg hover:bg-pink-200 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+            className="hover:cursor-pointer inline-flex items-center gap-2 px-4 py-2 bg-pink-100 text-pink-700 rounded-lg hover:bg-pink-200 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed text-sm"
           >
             <Heart className="h-4 w-4" />
             {isGeneratingCode ? '코드 생성 중...' : '파트너 등록하기'}
@@ -91,7 +91,7 @@ const Couple = () => {
         {/* ChoiceCard 영역: 완전 중앙 + 동일 폭 */}
         <div className="grid place-items-center">
           <ChoiceCard
-            width="100%"           // 부모(max-w: 960px)를 가득 채움
+            width="100%" // 부모(max-w: 960px)를 가득 채움
             maxWidthClass="max-w-none" // 내부 max-width 제한 해제
             centerIcon={
               <img
@@ -128,7 +128,9 @@ const Couple = () => {
               },
             ]}
             bottomButton={{
-              text: isGeneratingCode ? '초대 코드 생성 중...' : '파트너 초대하기',
+              text: isGeneratingCode
+                ? '초대 코드 생성 중...'
+                : '파트너 초대하기',
               onClick: handleOpenInviteModal,
               style: {
                 backgroundColor: isGeneratingCode ? '#9ca3af' : '#f59e0b',

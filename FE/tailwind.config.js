@@ -5,8 +5,26 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['LINE Seed KR', 'Noto Sans KR', 'sans-serif'],
-        'line-seed': ['LINE Seed KR', 'sans-serif'],
+        sans: [
+          'MaruBuri',
+          '-apple-system',
+          'BlinkMacSystemFont',
+          'system-ui',
+          'Roboto',
+          '"Helvetica Neue"',
+          '"Segoe UI"',
+          '"Apple SD Gothic Neo"',
+          '"Noto Sans KR"',
+          'sans-serif',
+        ],
+        maruburi: ['MaruBuri', 'sans-serif'],
+      },
+      fontWeight: {
+        extralight: '200',
+        light: '300',
+        normal: '400',
+        semibold: '600',
+        bold: '700',
       },
       colors: {
         // 웨딩홀 테마 색상 매핑

@@ -12,7 +12,7 @@ import CardBanner from '../../components/budget/CardBanner';
 export default function Budget() {
   const navigate = useNavigate();
   const [isInitialized, setIsInitialized] = useState(false);
-  
+
   // Zustand 스토어에서 상태와 액션 가져오기
   const { loading, actions } = useBudgetStore();
 
@@ -68,7 +68,9 @@ export default function Budget() {
           <div className="flex items-center justify-center min-h-[400px]">
             <div className="text-center">
               <div className="text-red-400 text-2xl mb-4">⚠️</div>
-              <h3 className="text-lg font-medium text-gray-900 mb-2">데이터 로드 실패</h3>
+              <h3 className="text-lg font-medium text-gray-900 mb-2">
+                데이터 로드 실패
+              </h3>
               <p className="text-gray-600 mb-4">{loading.error}</p>
               <button
                 onClick={handleRetry}
@@ -86,59 +88,80 @@ export default function Budget() {
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        
         {/* 페이지 헤더 */}
         <div className="mb-12">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">예산 설정</h1>
+              <h1 className="text-3xl font-bold text-gray-900 mb-2">
+                예산 설정
+              </h1>
               <p className="text-gray-600">예산 항목을 설정하고 관리하세요</p>
             </div>
-            
+
             {/* 새로고침 버튼 */}
             <button
               onClick={handleRetry}
               disabled={loading.isLoading}
-              className="bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50 font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+              className="bg-white border hover:cursor-pointer border-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50 font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
             >
-              <svg 
-                width="16" 
-                height="16" 
-                viewBox="0 0 24 24" 
-                fill="none" 
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
                 className={loading.isLoading ? 'animate-spin' : ''}
               >
-                <path 
-                  d="M23 4v6h-6M1 20v-6h6m5 2a8 8 0 0 1-7-4 8 8 0 0 1 14-8" 
-                  stroke="currentColor" 
-                  strokeWidth="2" 
-                  strokeLinecap="round" 
+                <path
+                  d="M23 4v6h-6M1 20v-6h6m5 2a8 8 0 0 1-7-4 8 8 0 0 1 14-8"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
                   strokeLinejoin="round"
                 />
               </svg>
               새로고침
             </button>
           </div>
-          
+
           {/* 에러 알림 (부분 로딩 실패) */}
           {loading.error && isInitialized && (
             <div className="mt-4 bg-orange-50 border border-orange-200 rounded-lg p-4">
               <div className="flex items-center gap-2">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" className="text-orange-500">
-                  <path 
-                    d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" 
-                    stroke="currentColor" 
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  className="text-orange-500"
+                >
+                  <path
+                    d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"
+                    stroke="currentColor"
                     strokeWidth="2"
                   />
-                  <line x1="12" y1="9" x2="12" y2="13" stroke="currentColor" strokeWidth="2"/>
-                  <line x1="12" y1="17" x2="12.01" y2="17" stroke="currentColor" strokeWidth="2"/>
+                  <line
+                    x1="12"
+                    y1="9"
+                    x2="12"
+                    y2="13"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  />
+                  <line
+                    x1="12"
+                    y1="17"
+                    x2="12.01"
+                    y2="17"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  />
                 </svg>
                 <span className="text-orange-700 text-sm font-medium">
                   일부 데이터를 불러오는데 문제가 있습니다: {loading.error}
                 </span>
                 <button
                   onClick={() => actions.clearError()}
-                  className="text-orange-700 hover:text-orange-800 ml-auto"
+                  className="text-orange-700 hover:cursor-pointer hover:text-orange-800 ml-auto"
                 >
                   ✕
                 </button>
@@ -146,20 +169,20 @@ export default function Budget() {
             </div>
           )}
         </div>
-        
+
         {/* 예산 통계 섹션 */}
         <div className="mb-12">
           <BudgetSetting />
         </div>
-        
+
         {/* 예산 카테고리 관리 섹션 */}
         <div className="mb-12">
           <BudgetCategory />
         </div>
-        
+
         {/* 최근 지출 내역과 할일 목록 */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-12">
-          <RecentExpenses 
+          <RecentExpenses
             showAddButton={true}
             maxItems={5}
             onAddExpense={() => {
@@ -171,7 +194,7 @@ export default function Budget() {
               console.log('지출 상세:', expense);
             }}
           />
-          <TodoList 
+          <TodoList
             showAddButton={true}
             maxItems={8}
             showProgress={true}
@@ -189,7 +212,7 @@ export default function Budget() {
             }}
           />
         </div>
-        
+
         {/* 카드 추천 배너 */}
         <CardBanner onNavigate={() => navigate('/budget/card-recommend')} />
       </div>

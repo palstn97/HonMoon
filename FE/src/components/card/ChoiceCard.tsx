@@ -87,12 +87,15 @@ const ChoiceCard: React.FC<ChoiceCardProps> = ({
   subtitle,
   centerIcon,
   maxWidthClass,
-  width,
+  width = '100%',
   options,
   bottomButton,
 }) => {
   return (
-    <div className="w-full flex justify-center">
+    <div
+      className="relative z-[1] flex flex-col items-center text-center"
+      style={{ width }}
+    >
       <div
         className={clsx(
           'rounded-2xl border border-black/5 bg-white/70 backdrop-blur',
@@ -104,8 +107,11 @@ const ChoiceCard: React.FC<ChoiceCardProps> = ({
         {(title || subtitle || centerIcon) && (
           <div className="text-center mb-4">
             {centerIcon && (
-              <div className="w-16 h-16 rounded-full grid place-items-center mx-auto mb-4 bg-white shadow border border-black/5">
-                <div className="w-12 h-12">{centerIcon}</div>
+              // ▶ 고정폭 캡슐 → 반응형 컨테이너(겹침 방지)
+              <div className="w-full max-w-[70px] sm:max-w-[70px] md:max-w-[70px] lg:max-w-[70px] mx-auto mb-4">
+                <div className=" aspect-[1/1] rounded-full grid place-items-center bg-white shadow border border-black/5">
+                  <div className="w-3/5 h-3/5">{centerIcon}</div>
+                </div>
               </div>
             )}
             {title && (
@@ -117,19 +123,13 @@ const ChoiceCard: React.FC<ChoiceCardProps> = ({
           </div>
         )}
 
-        <div
-          className="
-    mt-8 mb-6
-    grid gap-6
-    grid-cols-1 sm:grid-cols-2 lg:grid-cols-3
-    place-items-stretch
-  "
-        >
+        {/* 옵션 카드 그리드: 1열 → sm 2열 → lg 3열 */}
+        <div className="mt-8 mb-6 grid gap-6 grid-cols-1 sm:grid-cols-2 place-items-stretch">
           {options.map((option, idx) => {
             const tone = TONE[option.tone ?? 'amber'];
             const selected = !!option.selected;
 
-            // ✨ 뉴트럴 팔레트(선택 X일 때)
+            // 미선택 기본 팔레트
             const neutral = {
               ring: 'ring-stone-300/40',
               text: 'text-stone-700',
@@ -159,11 +159,11 @@ const ChoiceCard: React.FC<ChoiceCardProps> = ({
                     option.onClick?.();
                   }
                 }}
+                // ▼ 고정 크기 제거: w-full + min-h 로 안전하게 확장
                 className={clsx(
-                  'group relative w-[280px] h-[210px] cursor-pointer select-none',
+                  'group relative min-w-[300px] min-h-[300px] cursor-pointer select-none',
                   'rounded-2xl bg-white/70 supports-[backdrop-filter]:bg-white/60',
-                  // ⬇️ 기본 보더는 항상 뉴트럴
-                  'shadow-[0_6px_20px_rgba(0,0,0,0.06)]',
+                  'border shadow-[0_6px_20px_rgba(0,0,0,0.06)]',
                   'transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(0,0,0,0.08)]',
                   'focus-visible:outline-none focus-visible:ring-2',
                   selected ? tone.ringActive : neutral.ring,
@@ -182,7 +182,7 @@ const ChoiceCard: React.FC<ChoiceCardProps> = ({
                   Object.assign(e.currentTarget.style, baseStyle);
                 }}
               >
-                {/* edge lighting: 선택일 때만 톤 느낌 살짝 */}
+                {/* edge lighting */}
                 <div
                   aria-hidden
                   className={clsx(
@@ -199,7 +199,6 @@ const ChoiceCard: React.FC<ChoiceCardProps> = ({
                       className={clsx(
                         'relative aspect-square w-16 rounded-xl grid place-items-center overflow-hidden',
                         'bg-white/60 border shadow-sm',
-                        // ⬇️ 선택 시에만 톤 보더, 아니면 뉴트럴
                         selected ? tone.borderActive : 'border-black/10',
                         option.iconBgClass,
                       )}
@@ -211,12 +210,12 @@ const ChoiceCard: React.FC<ChoiceCardProps> = ({
                     >
                       <div
                         className="
-                pointer-events-none flex items-center justify-center
-                max-w-[70%] max-h-[70%]
-                [&>*]:max-w-full [&>*]:max-h-full
-                [&>svg]:w-full [&>svg]:h-full
-                [&>img]:w-full [&>img]:h-full [&>img]:object-contain
-              "
+                          pointer-events-none flex items-center justify-center
+                          C max-h-[70%]
+                          [&>*]:max-w-full [&>*]:max-h-full
+                          [&>svg]:w-full [&>svg]:h-full
+                          [&>img]:w-full [&>img]:h-full [&>img]:object-contain
+                        "
                         aria-hidden
                       >
                         {option.icon}
@@ -258,7 +257,7 @@ const ChoiceCard: React.FC<ChoiceCardProps> = ({
                   </div>
                 )}
 
-                {/* 오버레이 틴트: 선택 시에만 컬러, 미선택은 완전 투명 */}
+                {/* 선택 시 틴트 */}
                 <div
                   aria-hidden
                   className={clsx(

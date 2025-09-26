@@ -1,8 +1,6 @@
-
 type Category = {
   id: string;
   name: string;
-  vendorCount: number;
 };
 
 type Props = {
@@ -12,8 +10,8 @@ type Props = {
   onCategoryClick: (id: string) => void;
   variant?: 'menu' | 'chips';
   className?: string;
+  compact?: boolean;
 };
-
 
 export default function StoresLists({
   title,
@@ -22,15 +20,24 @@ export default function StoresLists({
   onCategoryClick,
   variant = 'menu',
   className = '',
+  compact = true,
 }: Props) {
+  // chips 모드
   if (variant === 'chips') {
-
     return (
-      <section className={className} aria-label={title}>
-        <h3 className="mb-2 text-md font-semibold text-amber-900 [font-family:Georgia,serif]">
+      <section
+        className={`${className} ${compact ? 'max-w-[240px]' : ''}`}
+        aria-label={title}
+      >
+        <h3
+          className={`${
+            compact ? 'mb-1 text-[13px]' : 'mb-2 text-[15px] md:text-base'
+          } font-extrabold tracking-tight text-[#5a3d2e] [font-family:Georgia,serif]`}
+        >
           {title}
         </h3>
-        <div className="flex flex-wrap gap-2">
+
+        <div className={`flex flex-wrap ${compact ? 'gap-1.5' : 'gap-2'}`}>
           {categories.map((c) => {
             const active = c.id === selectedCategory;
             return (
@@ -38,7 +45,8 @@ export default function StoresLists({
                 key={c.id}
                 type="button"
                 onClick={() => onCategoryClick(c.id)}
-                className={`px-3 py-1.5 rounded-full text-xs border transition
+                className={`rounded-full border transition
+                  ${compact ? 'px-2.5 py-1 text-[11px]' : 'px-3 py-1.5 text-xs'}
                   ${
                     active
                       ? 'bg-amber-600 text-white border-amber-600 shadow'
@@ -47,16 +55,6 @@ export default function StoresLists({
                 aria-pressed={active}
               >
                 #{c.name}
-                <span
-                  className={`ml-1 inline-flex items-center justify-center rounded-full px-1.5 text-[10px]
-                    ${
-                      active
-                        ? 'bg-white/20 text-white'
-                        : 'bg-amber-100 text-amber-700'
-                    }`}
-                >
-                  {c.vendorCount}
-                </span>
               </button>
             );
           })}
@@ -65,16 +63,28 @@ export default function StoresLists({
     );
   }
 
-  // ✅ 메뉴형 (아이콘 + 타이틀 + 서브텍스트) – 네가 보여준 네비 스타일과 톤 맞춤
+  // 메뉴형
   return (
     <section
-      className={`rounded-xl bg-white/80 backdrop-blur p-3 ring-1 ring-amber-100 shadow-sm ${className}`}
+      className={`
+        bg-white/85 backdrop-blur
+        ${compact ? 'rounded-lg p-2 ring-1' : 'rounded-xl p-3 ring-1'}
+        ring-[#ecdcc3] shadow-sm
+        ${className}
+        ${compact ? 'max-w-[200px] w-[240px]' : ''}
+      `}
       aria-label={title}
     >
-      <h3 className="px-2 pb-2 text-xs text-amber-900 [font-family:Georgia,serif]">
+      <h3
+        className={`
+          px-2 ${compact ? 'pb-1 text-[13px]' : 'pb-2 text-[15px] md:text-base'}
+          font-extrabold tracking-tight text-[#5a3d2e] [font-family:Georgia,serif]
+        `}
+      >
         {title}
       </h3>
-      <ul className="space-y-1">
+
+      <ul className={compact ? 'space-y-0.5' : 'space-y-1'}>
         {categories.map((c) => {
           const active = c.id === selectedCategory;
           return (
@@ -83,38 +93,43 @@ export default function StoresLists({
                 type="button"
                 onClick={() => onCategoryClick(c.id)}
                 aria-pressed={active}
+                aria-current={active ? 'true' : undefined}
                 className={`
-                  w-full group flex items-center justify-between gap-3 rounded-lg px-3 py-2
-                  transition focus:outline-none focus:ring-2 focus:ring-amber-400
+                  relative w-full group flex items-center gap-2
+                  ${
+                    compact
+                      ? 'rounded-md px-2.5 py-1.5'
+                      : 'rounded-lg px-3 py-2.5'
+                  }
+                  transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d8c4a3]
                   ${
                     active
-                      ? 'bg-amber-100/70 ring-1 ring-amber-200'
-                      : 'hover:bg-amber-50'
+                      ? 'bg-[#F6EFE3] ring-1 ring-[#e7d6b8]'
+                      : 'hover:bg-[#faf4ea]'
                   }
                 `}
               >
-                <div className="flex items-center gap-3">
-                  
-                  <div className="text-left">
-                    <div
-                      className={`text-sm leading-tight
-                      ${active ? 'text-amber-900' : 'text-amber-800'}`}
-                    >
-                      {c.name}
-                    </div>
-                
-                  </div>
-                </div>
-                {/* count badge */}
                 <span
-                  className={`ml-auto inline-flex min-w-[24px] items-center justify-center rounded-full px-1.5 py-0.5 text-xs
-                  ${
-                    active
-                      ? 'bg-amber-600 text-white'
-                      : 'bg-amber-100 text-amber-800'
+                  aria-hidden
+                  className={`
+                    absolute left-0 top-1/2 -translate-y-1/2
+                    ${compact ? 'h-4 w-[3px]' : 'h-6 w-1'}
+                    rounded-r-md
+                    ${
+                      active
+                        ? 'bg-[#5a3d2e]'
+                        : 'bg-transparent group-hover:bg-[#d4c1a6]/70'
+                    }
+                  `}
+                />
+                <span
+                  className={`${
+                    compact ? 'text-[13px]' : 'text-[15px]'
+                  } leading-tight ${
+                    active ? 'text-[#5a3d2e] font-semibold' : 'text-[#6b4e3a]'
                   }`}
                 >
-                  {c.vendorCount}
+                  {c.name}
                 </span>
               </button>
             </li>

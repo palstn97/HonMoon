@@ -273,14 +273,12 @@ export default function Header({
                       'text-white border border-amber-300/30',
                       'shadow-lg shadow-amber-500/25 hover:shadow-xl hover:shadow-amber-500/40',
                       '[font-family:Georgia,serif] tracking-wide',
-                      'hover:scale-105 hover:-translate-y-0.5',
+                      'hover:scale-105 hover:-translate-y-0.5 hover:cursor-pointer',
                       'backdrop-blur-md',
                     )}
                   >
                     <LogOut size={16} />
-                    <span className="hidden md:inline hover:cursor-pointer">
-                      로그아웃
-                    </span>
+                    <span className="hidden md:inline ">로그아웃</span>
                   </button>
                 ) : isSignupMode ? (
                   <button

@@ -438,10 +438,12 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
               <button
                 type="button"
                 onClick={() => setLoginOpen(true)}
-                className="hover:cursor-pointer text-sm underline decoration-amber-700/40 hover:decoration-amber-700 hover:text-amber-800 focus:outline-none focus:ring-2 focus:ring-amber-700/40 rounded px-2 py-1"
+                className="hover:cursor-pointer text-base md:text-lg  underline
+             decoration-amber-700/40 hover:decoration-amber-700 hover:text-amber-800
+             focus:outline-none focus:ring-2 focus:ring-amber-700/40 rounded px-2 py-1"
               >
                 이미 계정이 있으신가요?{' '}
-                <span className="font-semibold">로그인</span>
+                <span className="font-extrabold">로그인</span>
               </button>
             </div>
 

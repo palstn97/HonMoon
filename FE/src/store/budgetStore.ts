@@ -15,7 +15,6 @@ import type {
   ImportanceToColor,
   CategoryToIcon,
 } from '../types/budget';
-// import 수정 - type 제거하고 실제 값 import
 import { budgetApi, expenseApi, checklistApi, } from '../api/budgetApi';
 
 // ========== 유틸리티 함수들 ==========

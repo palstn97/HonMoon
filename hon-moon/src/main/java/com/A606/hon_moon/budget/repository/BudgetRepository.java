@@ -9,10 +9,10 @@ import java.util.Optional;
 
 public interface BudgetRepository extends JpaRepository<Budget,Long> {
 
-    Optional<List<Budget>> findByCoupleId(Long coupleId);
 
     Optional<Budget> findById(Long id);
 
     Optional<Budget> findByChecklistIdAndCoupleId(Long checklistId, Long coupleId);
 
+    List<Budget> findAllByCouple_Id(Long coupleId);
 }

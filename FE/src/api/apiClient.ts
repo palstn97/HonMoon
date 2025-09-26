@@ -12,6 +12,13 @@ const apiClient = axios.create({
 apiClient.interceptors.request.use(
   (config) => {
     const { token } = useAuthStore.getState();
+    // Vite 개발 서버 프록시 타겟. 실제 환경에 맞게 수정해야 할 수 있습니다.
+    const proxyTarget = 'http://localhost:8080';
+
+    // 요청 URL 로깅
+    const fullUrl = config.url?.startsWith('/api') ? `${proxyTarget}${config.url}` : `${config.baseURL}${config.url}`;
+    console.log(`Requesting API: ${fullUrl}`);
+
     console.log('Intercepting request. Token:', token);
 
     if (token) {

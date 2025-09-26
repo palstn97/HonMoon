@@ -8,6 +8,7 @@ export default defineConfig({
     proxy: {
       '/api': {
         target: 'http://j13a606.p.ssafy.io:8081',
+        // target: 'http://localhost:8080',
         changeOrigin: true,
         secure: false,
       },

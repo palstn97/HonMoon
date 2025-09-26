@@ -38,6 +38,44 @@ const getToken = (): string | null => {
   return token;
 };
 
+// coupleId 조회 유틸리티 함수 - API 명세서에 따라 /api/users/me 사용
+const getCoupleId = async (): Promise<number | null> => {
+  try {
+    const token = getToken();
+    if (!token) {
+      console.warn('인증 토큰이 없습니다.');
+      return null;
+    }
+
+    const response = await fetch(`${API_BASE_URL}/api/users/me`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+    });
+
+    if (!response.ok) {
+      console.error(`사용자 정보 조회 실패: ${response.status}`);
+      return null;
+    }
+
+    const userData = await response.json();
+    console.log('사용자 정보:', userData);
+    
+    // API 응답이 배열로 오므로 첫 번째 요소에서 coupleId 추출
+    if (Array.isArray(userData) && userData.length > 0) {
+      return userData[0].coupleId || null;
+    }
+    
+    // 혹시 객체로 올 경우를 대비한 fallback
+    return userData.coupleId || null;
+  } catch (error) {
+    console.error('coupleId 조회 실패:', error);
+    return null;
+  }
+};
+
 // ========== 유틸리티 함수들 ==========
 
 // 중요도에 따른 색상 매핑
@@ -117,6 +155,9 @@ interface BudgetState {
 
   // 액션들
   actions: {
+    // 초기화 (자동으로 coupleId 조회하고 데이터 로딩)
+    initialize: () => Promise<void>;
+    
     // coupleId 설정
     setCoupleId: (coupleId: number) => void;
     
@@ -183,6 +224,46 @@ export const useBudgetStore = create<BudgetState>()(
 
       // 액션들
       actions: {
+        // 초기화 (자동으로 coupleId 조회하고 데이터 로딩)
+        initialize: async () => {
+          console.log('Budget Store 초기화 시작...');
+          set({ loading: { isLoading: true, error: null } });
+          
+          try {
+            // 1단계: coupleId 조회
+            console.log('1단계: coupleId 조회 중...');
+            const coupleId = await getCoupleId();
+            console.log('조회된 coupleId:', coupleId);
+            
+            if (!coupleId) {
+              throw new Error('커플 정보를 찾을 수 없습니다. 로그인 상태를 확인해주세요.');
+            }
+            
+            // 2단계: coupleId 설정
+            set({ coupleId });
+            console.log('coupleId 스토어에 설정 완료');
+            
+            // 3단계: 데이터 로딩
+            console.log('2단계: 예산 데이터 로딩 중...');
+            await get().actions.fetchBudgets();
+            
+            // 4단계: 통계 계산
+            console.log('3단계: 통계 계산 중...');
+            get().actions.calculateStats();
+            
+            console.log('Budget Store 초기화 완료!');
+          } catch (error: any) {
+            console.error('Budget Store 초기화 실패:', error);
+            set({
+              loading: { isLoading: false, error: error.message || '초기화 실패' },
+            });
+          } finally {
+            set((state) => ({
+              loading: { ...state.loading, isLoading: false },
+            }));
+          }
+        },
+
         // coupleId 설정
         setCoupleId: (coupleId: number) => {
           console.log('setCoupleId 호출:', coupleId);

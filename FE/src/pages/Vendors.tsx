@@ -2,6 +2,10 @@ import { useEffect, useState, useMemo } from 'react';
 import { Search, X, ShoppingCart } from 'lucide-react';
 import StoresLists from '../components/selection/StoresLists';
 import ContentsCards from '../components/card/ContentsCards';
+import { getVendors } from '../api/vendorService';
+import type { ApiVendor } from '../api/vendorService';
+import { addToCart, removeFromCart, getMyCartItems } from '../api/cartService';
+import { createDecision } from '../api/decisionsService';
 
 interface Category {
   id: string;
@@ -9,18 +13,15 @@ interface Category {
   vendorCount: number;
 }
 
-interface VendorData {
-  id: string;
-  name: string;
+// API 데이터와 UI에서 사용할 데이터를 포함하는 인터페이스
+interface VendorData extends ApiVendor {
   category: string;
   location: string;
-  originalPrice?: number;
-  discountPrice: number;
-  discountPercent?: number;
-  imageUrl: string;
+  discountPrice: number; // API의 price를 UI에서 사용하기 위한 필드
 }
 
 export default function Vendors() {
+  const [vendors, setVendors] = useState<VendorData[]>([]);
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedRegion, setSelectedRegion] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -29,17 +30,86 @@ export default function Vendors() {
   const [selectedVendors, setSelectedVendors] = useState<VendorData[]>([]);
   const [cartModalOpen, setCartModalOpen] = useState(false);
   const [showCartOnly, setShowCartOnly] = useState(false);
+  const [isCartLoading, setIsCartLoading] = useState(false); // 장바구니 API 로딩 상태
+  const [finalizedVendorIds, setFinalizedVendorIds] = useState<number[]>([]); // 최종선택된 업체 ID 목록
 
-  // 좌측 필터 데이터
-  const categories: Category[] = [
-    { id: 'all', name: '전체', vendorCount: 151 },
-    { id: 'hall', name: '웨딩홀', vendorCount: 45 },
-    { id: 'studio', name: '스튜디오', vendorCount: 32 },
-    { id: 'dress', name: '드레스', vendorCount: 28 },
-    { id: 'makeup', name: '메이크업', vendorCount: 19 },
-    { id: 'flower', name: '플라워', vendorCount: 15 },
-    { id: 'catering', name: '케이터링', vendorCount: 12 },
-  ];
+  // API로부터 데이터를 로드하는 로직
+  useEffect(() => {
+    const fetchVendors = async () => {
+      const apiData = await getVendors();
+      const transformedData = apiData.map((vendor) => ({
+        ...vendor,
+        category: vendor.type.toLowerCase(),
+        location: '온라인', // 임시 위치 데이터
+        discountPrice: vendor.price, // API의 price를 UI에서 사용하기 위한 필드
+      }));
+      setVendors(transformedData);
+    };
+    fetchVendors();
+  }, []);
+
+  // 장바구니 데이터를 백엔드에서 가져와서 로컬 상태 동기화
+  useEffect(() => {
+    const fetchCartItems = async () => {
+      try {
+        console.log('장바구니 데이터 동기화 시작...');
+        const myCartItems = await getMyCartItems();
+        
+        // 백엔드 장바구니 데이터를 로컬 상태에 맞게 변환
+        // isSelf가 false인 항목들만 selectedVendors에 추가 (기존 업체 선택)
+        const selectedVendorIds = myCartItems
+          .filter(item => !item.isSelf)
+          // cart.id가 아니라 shop.id로 매핑해야 함. 서버가 shopId 또는 shop_id로 내려줌
+          .map(item => (item as any).shopId ?? (item as any).shop_id ?? null)
+          .filter((id: unknown): id is number => typeof id === 'number');
+        
+        console.log('백엔드에서 가져온 선택된 업체 ID들(shopId 기준):', selectedVendorIds);
+        console.log('현재 로드된 vendors 수:', vendors.length);
+        
+        // vendors 데이터가 로드된 후에 selectedVendors를 설정해야 함
+        if (vendors.length > 0) {
+          const selectedVendorData = vendors.filter(vendor => 
+            selectedVendorIds.includes(vendor.id)
+          );
+          
+          console.log('매칭된 업체 데이터:', selectedVendorData.map(v => ({ id: v.id, name: v.name })));
+          
+          // 기존 상태와 다를 때만 업데이트 (무한 루프 방지)
+          setSelectedVendors(prevSelected => {
+            const prevIds = prevSelected.map(v => v.id).sort();
+            const newIds = selectedVendorData.map(v => v.id).sort();
+            
+            if (JSON.stringify(prevIds) !== JSON.stringify(newIds)) {
+              console.log('장바구니 상태 업데이트:', { 이전: prevIds, 새로운: newIds });
+              return selectedVendorData;
+            }
+            
+            console.log('장바구니 상태 변경 없음');
+            return prevSelected;
+          });
+        }
+        
+        console.log('장바구니 데이터 동기화 완료:', myCartItems);
+      } catch (error) {
+        console.error('장바구니 데이터 로드 실패:', error);
+        // 에러가 발생해도 페이지는 정상적으로 동작하도록 함
+      }
+    };
+
+    // 인증된 사용자만 장바구니 데이터를 가져옴
+    if (vendors.length > 0) {
+      fetchCartItems();
+    }
+  }, [vendors]); // vendors가 로드된 후에 실행
+
+  const categories: Category[] = useMemo(() => [
+    { id: 'all', name: '전체', vendorCount: vendors.length },
+    { id: 'wedding', name: '웨딩홀', vendorCount: vendors.filter((v) => v.type === 'WEDDING').length },
+    { id: 'studio', name: '스튜디오', vendorCount: vendors.filter((v) => v.type === 'STUDIO').length },
+    { id: 'dress', name: '드레스', vendorCount: vendors.filter((v) => v.type === 'DRESS').length },
+    { id: 'makeup', name: '메이크업', vendorCount: vendors.filter((v) => v.type === 'MAKEUP').length },
+  ], [vendors]);
+
 
   const regions: Category[] = [
     { id: 'all', name: '전체', vendorCount: 369 },
@@ -50,174 +120,6 @@ export default function Vendors() {
     { id: 'daegu', name: '대구', vendorCount: 23 },
   ];
 
-  // 데모 데이터
-  const [vendors] = useState<VendorData[]>([
-    {
-      id: '1',
-      name: '그랜드 볼룸',
-      category: 'hall',
-      location: '강남구',
-      originalPrice: 3500000,
-      discountPrice: 3000000,
-      discountPercent: 15,
-      imageUrl:
-        'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?w=800&h=600&fit=crop',
-    },
-    {
-      id: '2',
-      name: '엘리시움 웨딩홀',
-      category: 'hall',
-      location: '서초구',
-      originalPrice: 2800000,
-      discountPrice: 2500000,
-      discountPercent: 10,
-      imageUrl:
-        'https://images.unsplash.com/photo-1465495976277-4387d4b0e4a6?w=800&h=600&fit=crop',
-    },
-    {
-      id: '3',
-      name: '로얄 팰리스',
-      category: 'hall',
-      location: '송파구',
-      discountPrice: 4000000,
-      imageUrl:
-        'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=800&h=600&fit=crop',
-    },
-    {
-      id: '4',
-      name: '가든 웨딩홀',
-      category: 'hall',
-      location: '마포구',
-      originalPrice: 2500000,
-      discountPrice: 2000000,
-      discountPercent: 20,
-      imageUrl:
-        'https://images.unsplash.com/photo-1510076857177-7470076d4098?w=800&h=600&fit=crop',
-    },
-    {
-      id: '5',
-      name: '크리스탈 홀',
-      category: 'hall',
-      location: '용산구',
-      discountPrice: 3500000,
-      imageUrl:
-        'https://images.unsplash.com/photo-1478146896981-b80fe463b330?w=800&h=600&fit=crop',
-    },
-    {
-      id: '6',
-      name: '스카이 웨딩홀',
-      category: 'hall',
-      location: '강서구',
-      originalPrice: 3200000,
-      discountPrice: 2800000,
-      discountPercent: 12,
-      imageUrl:
-        'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&h=600&fit=crop',
-    },
-    {
-      id: '7',
-      name: '로맨틱 스튜디오',
-      category: 'studio',
-      location: '홍대',
-      originalPrice: 900000,
-      discountPrice: 800000,
-      discountPercent: 10,
-      imageUrl:
-        'https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=800&h=600&fit=crop',
-    },
-    {
-      id: '8',
-      name: '클래식 포토',
-      category: 'studio',
-      location: '명동',
-      discountPrice: 600000,
-      imageUrl:
-        'https://images.unsplash.com/photo-1606800052052-a08af7148866?w=800&h=600&fit=crop',
-    },
-    {
-      id: '9',
-      name: '모던 스튜디오',
-      category: 'studio',
-      location: '강남구',
-      originalPrice: 1200000,
-      discountPrice: 1000000,
-      discountPercent: 17,
-      imageUrl:
-        'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=800&h=600&fit=crop',
-    },
-    {
-      id: '10',
-      name: '베라왕 드레스',
-      category: 'dress',
-      location: '청담동',
-      originalPrice: 2500000,
-      discountPrice: 2000000,
-      discountPercent: 20,
-      imageUrl:
-        'https://images.unsplash.com/photo-1594736797933-d0e501ba2fe6?w=800&h=600&fit=crop',
-    },
-    {
-      id: '11',
-      name: '프린세스 드레스',
-      category: 'dress',
-      location: '압구정',
-      discountPrice: 1500000,
-      imageUrl:
-        'https://images.unsplash.com/photo-1566174053879-31528523f8ae?w=800&h=600&fit=crop',
-    },
-    {
-      id: '12',
-      name: '엘레강스 드레스',
-      category: 'dress',
-      location: '신사동',
-      originalPrice: 1800000,
-      discountPrice: 1200000,
-      discountPercent: 33,
-      imageUrl:
-        'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=800&h=600&fit=crop',
-    },
-    {
-      id: '13',
-      name: '뷰티 메이크업 살롱',
-      category: 'makeup',
-      location: '압구정로',
-      originalPrice: 80000,
-      discountPrice: 60000,
-      discountPercent: 25,
-      imageUrl:
-        'https://images.unsplash.com/photo-1560066984-138dadb4c035?w=800&h=600&fit=crop',
-    },
-    {
-      id: '14',
-      name: '글램 메이크업 스튜디오',
-      category: 'makeup',
-      location: '방배로',
-      discountPrice: 70000,
-      imageUrl:
-        'https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?w=800&h=600&fit=crop',
-    },
-    {
-      id: '15',
-      name: '퍼펙트 메이크업',
-      category: 'makeup',
-      location: '청담동',
-      originalPrice: 120000,
-      discountPrice: 90000,
-      discountPercent: 25,
-      imageUrl:
-        'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=800&h=600&fit=crop',
-    },
-  ]);
-
-  // 빠른 칩 → 카테고리 매핑
-  const chipToCategory: Record<string, string> = {
-    스튜디오: 'studio',
-    드레스: 'dress',
-    '헤어·메이크업': 'makeup',
-    플로리스트: 'flower',
-    예식장: 'hall',
-  };
-
   // 검색 필터(이름/지역 부분일치)
   const norm = (s: string) => s.replace(/\s+/g, '').toLowerCase();
 
@@ -226,7 +128,7 @@ export default function Vendors() {
     const baseList = showCartOnly ? selectedVendors : vendors;
 
     return baseList
-      .filter((v) => {
+      .filter((v: VendorData) => {
         const catOk =
           selectedCategory === 'all' || v.category === selectedCategory;
         const regionOk = selectedRegion === 'all' || true; // 데모용
@@ -236,11 +138,9 @@ export default function Vendors() {
           norm(v.location).includes(q);
         return catOk && regionOk && keywordOk;
       })
-      .sort((a, b) => {
-        if (sortBy === '가격 낮은순') return a.discountPrice - b.discountPrice;
-        if (sortBy === '가격 높은순') return b.discountPrice - a.discountPrice;
-        if (sortBy === '할인률 높은순')
-          return (b.discountPercent ?? 0) - (a.discountPercent ?? 0);
+      .sort((a: VendorData, b: VendorData) => {
+        if (sortBy === '가격 낮은순') return a.price - b.price;
+        if (sortBy === '가격 높은순') return b.price - a.price;
         return 0;
       });
   }, [
@@ -256,25 +156,82 @@ export default function Vendors() {
   // 핸들러
   const handleCategoryClick = (id: string) => setSelectedCategory(id);
   const handleRegionClick = (id: string) => setSelectedRegion(id);
-  const handleVendorClick = (id: string) => console.log('click:', id);
+  const handleVendorClick = (id: number) => console.log('click:', id);
 
-  const handleAddToCart = (vendor: VendorData) => {
-    setSelectedVendors((prev) => {
-      const exists = prev.find((v) => v.id === vendor.id);
-      if (exists) {
-        return prev.filter((v) => v.id !== vendor.id);
+  const handleAddToCart = async (vendor: VendorData) => {
+    if (isCartLoading) return; // 이미 API 호출 중이면 중복 호출 방지
+    
+    setIsCartLoading(true);
+    try {
+      const isCurrentlySelected = isVendorSelected(vendor.id);
+      console.log(`장바구니 처리 시작 - 업체: ${vendor.name} (ID: ${vendor.id}), 현재 선택됨: ${isCurrentlySelected}`);
+      
+      if (isCurrentlySelected) {
+        // 장바구니에서 제거
+        await removeFromCart(vendor.id);
+        
+        // 로컬 상태도 동기화 (UI 표시용)
+        setSelectedVendors((prev) => prev.filter((v) => v.id !== vendor.id));
+        
+        console.log(`업체 "${vendor.name}"를 장바구니에서 제거했습니다.`);
       } else {
-        // 원본 vendor 데이터를 그대로 사용
-        return [...prev, vendor];
+        // 장바구니에 추가
+        await addToCart(vendor.id);
+        
+        // 로컬 상태도 동기화 (UI 표시용)
+        setSelectedVendors((prev) => [...prev, vendor]);
+        
+        console.log(`업체 "${vendor.name}"를 장바구니에 추가했습니다.`);
       }
-    });
+    } catch (error: any) {
+      console.error('장바구니 처리 오류:', error);
+      
+      // 에러 발생 시 백엔드 상태와 다시 동기화
+      try {
+        console.log('에러 발생으로 인한 장바구니 상태 재동기화 시작...');
+        const myCartItems = await getMyCartItems();
+        const selectedVendorIds = myCartItems
+          .filter(item => !item.isSelf)
+          .map(item => (item as any).shopId ?? (item as any).shop_id ?? null)
+          .filter((id: unknown): id is number => typeof id === 'number');
+        
+        const selectedVendorData = vendors.filter(vendor => 
+          selectedVendorIds.includes(vendor.id)
+        );
+        
+        setSelectedVendors(selectedVendorData);
+        console.log('장바구니 상태 재동기화 완료');
+      } catch (syncError) {
+        console.error('장바구니 상태 재동기화 실패:', syncError);
+      }
+      
+      // 사용자에게 에러 메시지 표시
+      alert(error.message || '장바구니 처리 중 오류가 발생했습니다.');
+    } finally {
+      setIsCartLoading(false);
+    }
+  };
+
+  // 최종선택 처리
+  const handleFinalize = async ({ vendorName, id }: { vendorName: string; id: number }) => {
+    try {
+      // TODO: checkId는 현재 고정 값(1). 실제로는 사용자의 체크리스트 ID를 사용하도록 연동 필요
+      const payload = { checkId: 1, vendorName };
+      await createDecision(payload);
+      setFinalizedVendorIds((prev) => [...prev, id]);
+      console.log('최종선택 요청 성공:', payload);
+    } catch (error: any) {
+      console.error('최종선택 요청 실패:', error);
+      alert(error?.message || '최종선택 처리 중 오류가 발생했습니다.');
+      // 실패 시 UI를 원래대로 되돌릴 수 있지만, 현재는 특별한 처리를 하지 않음
+    }
   };
   const handleShowAll = () => setShowCartOnly(false);
   useEffect(() => {
     if (showCartOnly && selectedVendors.length === 0) setShowCartOnly(false);
   }, [showCartOnly, selectedVendors]);
 
-  const isVendorSelected = (vendorId: string) =>
+  const isVendorSelected = (vendorId: number) =>
     selectedVendors.some((v) => v.id === vendorId);
 
   const handleGoToCart = () => {
@@ -357,33 +314,6 @@ export default function Vendors() {
                 )}
               </div>
 
-              {/* 빠른 카테고리 칩 */}
-              <div className="mt-3 flex flex-wrap justify-center gap-2">
-                {[
-                  '스튜디오',
-                  '드레스',
-                  '헤어·메이크업',
-                  '플로리스트',
-                  '예식장',
-                  '스냅',
-                  '영상',
-                ].map((tag) => (
-                  <button
-                    key={tag}
-                    type="button"
-                    onClick={() => {
-                      if (!searchQuery.includes(tag)) {
-                        setSearchQuery((q) => (q ? `${q} ${tag}` : tag));
-                      }
-                      const mapped = chipToCategory[tag];
-                      if (mapped) setSelectedCategory(mapped);
-                    }}
-                    className="px-3 py-1.5 rounded-full text-xs md:text-sm border border-amber-300/60 bg-amber-50/70 text-amber-800 hover:bg-amber-100 hover:border-amber-400 transition-all"
-                  >
-                    #{tag}
-                  </button>
-                ))}
-              </div>
             </div>
           </div>
         </div>
@@ -606,7 +536,6 @@ export default function Vendors() {
                   <option>인기순</option>
                   <option>가격 낮은순</option>
                   <option>가격 높은순</option>
-                  <option>할인률 높은순</option>
                 </select>
               </div>
               {/* 검색 결과가 없을 때 */}
@@ -645,13 +574,15 @@ export default function Vendors() {
                           id={v.id}
                           name={v.name}
                           location={v.location}
-                          originalPrice={v.originalPrice}
-                          discountPrice={v.discountPrice}
-                          discountPercent={v.discountPercent}
-                          imageUrl={v.imageUrl}
+                          price={v.price}
+                          information={v.information}
+                          type={v.type}
                           onClick={() => handleVendorClick(v.id)}
                           onAddToCart={handleAddToCart}
+                          onFinalize={showCartOnly ? handleFinalize : undefined}
                           isSelected={isVendorSelected(v.id)}
+                          isFinalized={finalizedVendorIds.includes(v.id)}
+                          isLoading={isCartLoading}
                         />
                       ))}
                     </div>

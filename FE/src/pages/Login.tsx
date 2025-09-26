@@ -13,24 +13,24 @@ export default function Login() {
     return () => clearTimeout(timer);
   }, []);
 
-  // ✅ LoginForm이 요구하는 시그니처로 맞춤
+  // LoginForm에 전달할 로그인 핸들러
   const handleLogin = async (
     email: string,
     password: string
-  ): Promise<{ ok: boolean; message?: string }> => {
+  ): Promise<{ ok: boolean; message?: string; token?: string | null }> => {
     try {
+      // authService의 login 함수 호출
       const { user, token } = await apiLogin({ email, password });
-      if (!token) return { ok: false, message: '로그인 토큰이 없습니다.' };
 
-      localStorage.setItem('authToken', token);
-      localStorage.setItem('userId', String(user.id));
-      localStorage.setItem('userEmail', user.email);
-
-      // 🔸 라우팅은 한 곳만: LoginForm 내부에서 이미 navigate('/home') 한다면 여긴 반환만
-      // navigate('/home');
-      return { ok: true };
+      if (user && token) {
+        // 로그인 성공 시, 토큰과 함께 성공 상태 반환
+        // 토큰은 LoginForm 내부에서 Zustand 스토어에 저장됨
+        return { ok: true, token: token };
+      } else {
+        return { ok: false, message: '로그인 정보가 올바르지 않습니다.' };
+      }
     } catch (e) {
-      const message = e instanceof Error ? e.message : '로그인에 실패했습니다.';
+      const message = e instanceof Error ? e.message : '로그인 중 오류가 발생했습니다.';
       return { ok: false, message };
     }
   };

@@ -1,4 +1,4 @@
-// 라우터 파일 (예: userRoutes.js)
+//  (userRoutes.js)
 import MainLayout from '../layouts/MainLayout';
 import Home from '../pages/home';
 import Budget from '../pages/Budget/Budget';
@@ -6,7 +6,7 @@ import CardRecommend from '../pages/Budget/CardRecommend';
 import Vendors from '../pages/Vendors';
 import Checklist from '../pages/Checklist';
 import Couple from '../pages/Couple/couple';
-import Decision from '../pages/Decision';
+import Decisions from '../pages/Decisions';
 
 const userRoutes = {
   path: '/',
@@ -23,7 +23,7 @@ const userRoutes = {
     { path: '/vendors', element: <Vendors /> },
     { path: '/checklist', element: <Checklist /> },
     { path: '/couple', element: <Couple /> },
-    { path: '/decisions', element: <Decision />},
+    { path: '/decisions', element: <Decisions />},
   ],
 };
 

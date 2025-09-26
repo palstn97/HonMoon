@@ -91,6 +91,10 @@ public class BudgetService {
         Budget budget = this.getBudget(dto.getBudgetId());
         budgetExpense.setBudget(budget);
 
+        // 지출내역 예산에도 추가
+        budget.setSpentAmount(budget.getSpentAmount()+budgetExpense.getExpense());
+        budgetRepository.save(budget);
+
         return budgetExpenseRepository.save(budgetExpense);
     }
 

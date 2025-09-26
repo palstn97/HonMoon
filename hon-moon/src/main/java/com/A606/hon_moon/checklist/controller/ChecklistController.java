@@ -45,8 +45,7 @@ public class ChecklistController {
                     mediaType = "application/json",
                     array = @ArraySchema(schema = @Schema(implementation = ChecklistResponseDto.class))
             )
-    )public ResponseEntity<List<ChecklistResponseDto>> getChecklistsByCouple(@AuthenticationPrincipal Authentication authentication) {
-        Long coupleId = Long.parseLong(authentication.getName());
+    )public ResponseEntity<List<ChecklistResponseDto>> getChecklistsByCouple(@RequestParam("coupleId") Long coupleId) {
         List<ChecklistResponseDto> responseDtos = checklistService.getChecklistsByCouple(coupleId);
         return ResponseEntity.ok(responseDtos);
     }

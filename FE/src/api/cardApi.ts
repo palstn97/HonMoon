@@ -34,7 +34,7 @@ const parseCardName = (fullCardName: string): { bankName: string, cleanCardName:
 };
 
 // 카드별 기본 정보 설정하는 함수
-const getCardDefaults = (cardName: string, bankName: string, index: number) => {
+const getCardDefaults = (cardName: string, _bankName: string, index: number) => {
   // 카드명 키워드에 따른 카테고리 및 혜택 추정
   const cardNameLower = cardName.toLowerCase();
   

@@ -23,7 +23,7 @@ interface CardStore {
   };
 }
 
-export const useCardStore = create<CardStore>((set, get) => ({
+export const useCardStore = create<CardStore>((set) => ({
   // 초기 상태
   recommendations: [],
   transactions: [],
@@ -54,7 +54,7 @@ export const useCardStore = create<CardStore>((set, get) => ({
           loading: { isLoading: false, error: null }
         });
       } catch (error) {
-        set((state) => ({
+        set(() => ({
           loading: {
             isLoading: false,
             error: error instanceof Error ? error.message : '데이터 로드 실패'

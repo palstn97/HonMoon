@@ -2,7 +2,7 @@ import axios from 'axios';
 import { useAuthStore } from '../stores/authStore';
 
 const apiClient = axios.create({
-  baseURL: '/', // Vite 프록시를 사용하기 위한 상대 경로
+  baseURL: import.meta.env.VITE_API_BASE_URL, // .env 파일의 환경 변수 사용
   headers: {
     'Content-Type': 'application/json',
   },
@@ -12,13 +12,9 @@ const apiClient = axios.create({
 apiClient.interceptors.request.use(
   (config) => {
     const { token } = useAuthStore.getState();
-    // Vite 개발 서버 프록시 타겟. 실제 환경에 맞게 수정해야 할 수 있습니다.
-    const proxyTarget = 'http://localhost:8080';
 
-    // 요청 URL 로깅
-    const fullUrl = config.url?.startsWith('/api') ? `${proxyTarget}${config.url}` : `${config.baseURL}${config.url}`;
-    console.log(`Requesting API: ${fullUrl}`);
-
+    // 요청 URL 로깅 (baseURL이 적용되어 URL 조합이 간단해짐)
+    console.log(`Requesting API: ${config.baseURL}${config.url}`);
     console.log('Intercepting request. Token:', token);
 
     if (token) {

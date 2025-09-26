@@ -1,17 +1,5 @@
 import React from 'react';
-
-// DB에서 받아올 카드 데이터 타입 정의
-interface UserCardData {
-  id: number;
-  bankName: string;
-  cardName: string;
-  cardImage?: string;
-  monthlySpent: number;
-  expiryDate: string;
-  cardType: 'credit' | 'debit' | 'check';
-  isActive: boolean;
-  addedDate: string;
-}
+import type { UserCardData } from '../../types/card'; // 외부 타입 파일에서 import
 
 // 카드 아이템 Props 타입
 interface CardItemProps {

@@ -1,226 +1,257 @@
-// types/budget.ts 
-export interface ExpenseData {
-  id: number
-  category: string
-  description: string
-  amount: number
-  date: string
-  status: '완료' | '진행중' | '취소' | '예정'
-  icon?: string
+// src/types/budget.ts
+
+// ========== 백엔드 API 타입 정의 ==========
+
+// 체크리스트 관련 타입
+export type Importance = 'REQUIRED' | 'IMPORTANT' | 'OPTIONAL';
+
+export interface ChecklistResponseDto {
+  id: number;
+  categoryId: number;
+  categoryName: string;
+  isCompleted: boolean;
+  importance: Importance;
 }
 
-export interface ExpenseItemProps {
-  expense: ExpenseData
-  onClick?: (expense: ExpenseData) => void
+export interface ChecklistRequestDto {
+  categoryId: number;
+  isCompleted: boolean;
+  importance: Importance;
 }
 
-export interface RecentExpensesProps {
-  expenses?: ExpenseData[]
-  title?: string
-  showAddButton?: boolean
-  maxItems?: number
-  onAddExpense?: () => void
-  onExpenseClick?: (expense: ExpenseData) => void
-  className?: string
+// 예산 관련 API 타입
+export interface BudgetRequestDto {
+  coupleId: number;
+  checklistId: number;
+  total: number;
+  spentAmount: number;
 }
 
+export interface BudgetResponseDto {
+  id: number;
+  coupleId: number;
+  checklistId: number;
+  categoryName: string;
+  total: number;
+  spentAmount: number;
+  remainingAmount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// 지출 내역 API 타입
+export interface BudgetExpenseRequestDto {
+  budgetId: number;
+  expense: number;
+  details: string;
+  transactionUniqueNo?: number;
+}
+
+export interface BudgetExpenseResponseDto {
+  id: number;
+  budgetId: number;
+  expense: number;
+  details: string;
+  transactionUniqueNo?: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// ========== UI 컴포넌트 타입 정의 ==========
+
+// BudgetSetting용 타입
 export interface CompletedItems {
-  completed: number
-  total: number
+  completed: number;
+  total: number;
+}
+
+export interface BudgetSettings {
+  totalBudget: number;
+  marketAmount: number;
+  yearlyPurchase: number;
+  completedItems: CompletedItems;
+}
+
+// BudgetCategory용 타입
+export interface BudgetCategory {
+  id: number;
+  title: string;
+  icon: string;
+  used: number;
+  total: number;
+  color: 'red' | 'yellow' | 'green';
+  percentage: number;
+  checklistId: number;
+  importance: Importance;
+  isCompleted: boolean;
 }
 
 export interface BudgetCategoryFormData {
-  title: string
-  used: number
-  total: number
-  color: 'red' | 'yellow' | 'green'
+  title: string;
+  used: number;
+  total: number;
+  color: 'red' | 'yellow' | 'green';
 }
 
 export interface BudgetCategoryItemProps {
-  icon: React.ReactNode
-  title: string
-  used: number
-  total: number
-  percentage: number
-  color: 'red' | 'yellow' | 'green'
-  onEdit: () => void
-  onDelete: () => void
+  icon: string;
+  title: string;
+  used: number;
+  total: number;
+  percentage: number;
+  color: 'red' | 'yellow' | 'green';
+  onEdit: () => void;
+  onDelete: () => void;
 }
 
-// ========== API 연결을 위해 수정된 타입들 ==========
-
-// BudgetCategory 타입 - API 필드 추가
-export interface BudgetCategory {
-  id: number
-  checklistId: number
-  categoryName: string
-  icon: string
-  title: string
-  used: number
-  total: number
-  color: 'red' | 'yellow' | 'green'
-  importance?: 'REQUIRED' | 'IMPORTANT' | 'OPTIONAL'
-  isCompleted?: boolean
+// RecentExpenses용 타입
+export interface ExpenseData {
+  id: number;
+  category: string;
+  description: string;
+  amount: number;
+  date: string;
+  status: '완료' | '진행중' | '취소' | '예정';
+  icon?: string;
 }
 
-// ========== API 응답 타입들 ==========
-
-export interface ChecklistResponseDto {
-  id: number
-  categoryId: number
-  categoryName: string
-  isCompleted: boolean
-  importance: 'REQUIRED' | 'IMPORTANT' | 'OPTIONAL'
+export interface ExpenseItemProps {
+  expense: ExpenseData;
+  onClick?: (expense: ExpenseData) => void;
 }
 
-// ========== Store 타입 ==========
-
-export interface BudgetStore {
-  // 기존 상태들
-  categories: BudgetCategory[]
-  loading: boolean
-  error: string | null
-  
-  budgetSettings: {
-    totalBudget: number
-    marketAmount: number
-    yearlyPurchase: number
-    completedItems: CompletedItems
-  }
-  
-  // 계산된 값들
-  calculatedTotalBudget: number
-  calculatedTotalUsed: number
-  calculatedRemainingBudget: number
-  
-  // 기본 액션들
-  setLoading: (loading: boolean) => void
-  setError: (error: string | null) => void
-  setCategories: (categories: BudgetCategory[]) => void
-  updateBudgetSetting: (key: keyof BudgetStore['budgetSettings'], value: number | CompletedItems) => void
-  
-  // 단순화된 액션들
-  fetchCategories: () => Promise<void>
-  addCategory: (categoryData: BudgetCategoryFormData) => void
-  updateCategory: (id: number, categoryData: Partial<BudgetCategory>) => void
-  deleteCategory: (id: number) => void
+export interface RecentExpensesProps {
+  expenses?: ExpenseItem[];  // ExpenseData가 아닌 ExpenseItem
+  title?: string;
+  showAddButton?: boolean;
+  maxItems?: number;
+  onAddExpense?: () => void;
+  onExpenseClick?: (expense: ExpenseItem) => void;  // ExpenseItem 타입으로 통일
+  className?: string;
 }
 
-// ========== 데이터 변환 헬퍼 함수들 ==========
-
-// 카테고리명에 따른 아이콘 매핑
-const getIconForCategory = (categoryName: string): string => {
-  const iconMap: { [key: string]: string } = {
-    '스튜디오': '📸',
-    '드레스': '👰',
-    '메이크업': '💄',
-    '신혼집': '🏠',
-    '보증규모': '💰',
-    '상견례': '🤝',
-    '웨딩플래너': '📋',
-    '웨딩밴드': '💍',
-    '신혼여행': '✈️',
-    '예복': '🤵',
-    '본식 스냅': '📷',
-    '스튜디오 촬영': '🎬',
-    '혼주 한복': '👘',
-    '혼주 메이크업': '💅',
-    '청첩장': '💌',
-    '식전영상': '🎥',
-    '답례품': '🎁',
-    '사례비': '💵'
-  }
-  return iconMap[categoryName] || '📝'
+// TodoList용 타입
+export interface TodoData {
+  id: number;
+  title: string;
+  dueDate: string;
+  status: '완료' | '진행중' | '예정' | '지연';
+  isCompleted: boolean;
+  category?: string;
+  priority?: 'high' | 'medium' | 'low';
 }
 
-// importance에 따른 색상 매핑
-const getColorFromImportance = (importance: string): 'red' | 'yellow' | 'green' => {
-  switch (importance) {
-    case 'REQUIRED': return 'red'
-    case 'IMPORTANT': return 'yellow'
-    case 'OPTIONAL': return 'green'
-    default: return 'yellow'
-  }
+// ========== 통합/변환 타입 정의 ==========
+
+// 체크리스트를 카테고리 옵션으로 변환하기 위한 타입
+export interface CategoryOption {
+  id: number;
+  name: string;
+  icon: string;
+  importance: Importance;
+  isCompleted: boolean;
 }
 
-// API 데이터를 클라이언트 타입으로 변환
-export const mapChecklistToBudgetCategory = (
-  checklist: ChecklistResponseDto,
-  budgetAmount: number = 0,
-  usedAmount: number = 0
-): BudgetCategory => {
-  return {
-    id: checklist.id,
-    checklistId: checklist.id,
-    categoryName: checklist.categoryName,
-    icon: getIconForCategory(checklist.categoryName),
-    title: checklist.categoryName,
-    used: usedAmount,
-    total: budgetAmount,
-    color: getColorFromImportance(checklist.importance),
-    importance: checklist.importance,
-    isCompleted: checklist.isCompleted,
-  }
+// 예산 목록 아이템 (API 응답 + UI 요구사항 통합)
+export interface BudgetListItem {
+  id: number;
+  checklistId: number;
+  categoryName: string;
+  icon: string;
+  total: number;
+  spentAmount: number;
+  remainingAmount: number;
+  percentage: number;
+  importance: Importance;
+  isCompleted: boolean;
+  color: 'red' | 'yellow' | 'green';
 }
 
-// ========== 단순화된 API 서비스 클래스 ==========
-
-class BudgetApiService {
-  private baseUrl = '/api'
-  private token: string | null = null
-
-  constructor() {
-    // 토큰 자동 설정
-    const token = localStorage.getItem("accessToken") || 
-                  localStorage.getItem("authToken") || 
-                  localStorage.getItem("token")
-    if (token) {
-      this.token = token
-    }
-  }
-
-  setToken(token: string) {
-    this.token = token
-  }
-
-  private async request<T>(endpoint: string, options?: RequestInit): Promise<T | null> {
-    const url = `${this.baseUrl}${endpoint}`
-    const headers = {
-      'Content-Type': 'application/json',
-      ...(this.token && { Authorization: `Bearer ${this.token}` }),
-      ...options?.headers,
-    }
-
-    try {
-      const response = await fetch(url, {
-        ...options,
-        headers,
-      })
-
-      if (!response.ok) {
-        throw new Error(`API Error: ${response.status} ${response.statusText}`)
-      }
-
-      const contentType = response.headers.get('content-type')
-      if (!contentType || !contentType.includes('application/json')) {
-        console.warn('Non-JSON response received')
-        return null
-      }
-
-      const data = await response.text()
-      return data ? JSON.parse(data) : null
-    } catch (error) {
-      console.error('API Request failed:', error)
-      throw error
-    }
-  }
-
-  // 체크리스트 조회 - Budget 카테고리로 사용
-  async getChecklists(): Promise<ChecklistResponseDto[]> {
-    const result = await this.request<ChecklistResponseDto[]>('/checklist')
-    return result || []
-  }
+// 지출 내역 (API 응답 + UI 요구사항 통합)
+export interface ExpenseItem {
+  id: number;
+  budgetId: number;
+  categoryName: string;
+  amount: number;
+  details: string;
+  date: string;
+  status: '완료' | '진행중' | '취소' | '예정';
+  icon?: string;
+  transactionUniqueNo?: number;
 }
 
-// 싱글톤 인스턴스
-export const budgetApiService = new BudgetApiService()
+// 예산 통계 (BudgetSetting용)
+export interface BudgetStats {
+  totalBudget: number;
+  totalSpent: number;
+  totalRemaining: number;
+  completedCategories: number;
+  totalCategories: number;
+  budgetUtilizationRate: number;
+}
+
+// 예산 개요 (전체 데이터)
+export interface BudgetOverview {
+  budgets: BudgetListItem[];
+  checklists: ChecklistResponseDto[];
+  stats: BudgetStats;
+  expenses: ExpenseItem[];
+}
+
+// ========== 폼 데이터 타입 ==========
+
+// 예산 생성 폼
+export interface BudgetCreateFormData {
+  checklistId: number;
+  categoryName: string;
+  total: number;
+  importance: Importance;
+}
+
+// 지출 추가 폼
+export interface ExpenseCreateFormData {
+  budgetId: number;
+  categoryName: string;
+  amount: number;
+  details: string;
+  date?: string;
+}
+
+// ========== 유틸리티 타입 ==========
+
+// API 응답 래퍼
+export interface ApiResponse<T> {
+  data: T;
+  message?: string;
+  status: number;
+}
+
+// 에러 타입
+export interface ApiError {
+  message: string;
+  status?: number;
+  data?: any;
+}
+
+// 로딩 상태 타입
+export interface LoadingState {
+  isLoading: boolean;
+  error: string | null;
+}
+
+// ========== 변환 함수 타입 ==========
+
+// 체크리스트를 카테고리 옵션으로 변환
+export type ChecklistToCategoryOption = (checklist: ChecklistResponseDto) => CategoryOption;
+
+// API 응답을 UI 데이터로 변환
+export type BudgetResponseToBudgetItem = (
+  budgetResponse: any, 
+  checklist: ChecklistResponseDto
+) => BudgetListItem;
+
+// 중요도에 따른 색상 매핑
+export type ImportanceToColor = (importance: Importance) => 'red' | 'yellow' | 'green';
+
+// 카테고리 아이콘 매핑
+export type CategoryToIcon = (categoryName: string) => string;

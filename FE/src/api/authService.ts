@@ -1,3 +1,5 @@
+import apiClient from './apiClient';
+
 // src/api/authService.ts
 export type ApiEnvelope<T> = {
   status: 'SUCCESS' | 'FAIL';
@@ -19,11 +21,6 @@ export interface LoginPayload {
   password: string;
 }
 
-export interface AuthError {
-  message: string;
-  code?: string;
-}
-
 // 회원가입 페이로드(백엔드 UserRequestDto와 1:1 매칭)
 export type SignupPayload = {
   email: string;
@@ -33,100 +30,60 @@ export type SignupPayload = {
   selectedCategories: number[];
 };
 
-// =================== 환경설정 ===================
-const API_BASE_URL =
-  import.meta.env?.VITE_API_BASE_URL?.replace(/\/$/, '') ||
-  'http://localhost:8081';
-
-// 공통 URL 조합
-const url = (p: string) => `${API_BASE_URL}${p.startsWith('/') ? p : `/${p}`}`;
-
-// =================== 유틸 ===================
-function parseJsonSafe<T = unknown>(text: string): T | null {
-  try {
-    return JSON.parse(text) as T;
-  } catch {
-    return null;
-  }
-}
-
 // 백엔드가 토큰을 어디에 주든 최대한 찾아낸다.
-function extractToken(response: Response, body: any): string | null {
-  const header =
-    response.headers.get('Authorization') ||
-    response.headers.get('authorization');
-  if (header) {
-    const m = header.match(/Bearer\s+(.+)$/i);
-    if (m) return m[1];
+function extractToken(response: any): string | null {
+  // axios 응답에서 헤더 확인 (대소문자 구분 없이)
+  const headers = response.headers;
+  const authHeader = headers?.authorization || headers?.Authorization || headers?.['Authorization'] || headers?.['authorization'];
+  
+  console.log('Response headers:', headers);
+  console.log('Auth header found:', authHeader);
+  
+  if (authHeader) {
+    const m = authHeader.match(/Bearer\s+(.+)$/i);
+    if (m) {
+      console.log('JWT token extracted from header:', m[1]);
+      return m[1];
+    }
   }
-  return (
+  
+  // 헤더에서 찾지 못했을 때 body에서 찾기 (fallback)
+  const body = response.data;
+  const tokenFromBody = (
     body?.data?.token ??
     body?.data?.result?.token ??
     body?.result?.token ??
     body?.token ??
     null
   );
-}
-
-async function asTextOrJson(res: Response) {
-  const text = await res.text();
-  const json = parseJsonSafe<any>(text);
-  return { text, json };
-}
-
-function ensureSuccessEnvelope<T>(
-  env: ApiEnvelope<T> | null,
-  res: Response,
-  fallback = '요청에 실패했습니다.',
-): ApiEnvelope<T> {
-  if (!env) throw new Error(fallback);
-  if (env.status !== 'SUCCESS') {
-    // 백엔드 표준 에러 문구 사용
-    throw new Error(
-      env.message || `${env.code || 'ERROR'}: ${fallback} (${res.status})`,
-    );
+  
+  if (tokenFromBody) {
+    console.log('JWT token extracted from body:', tokenFromBody);
+  } else {
+    console.log('No JWT token found in response');
   }
-  return env;
+  
+  return tokenFromBody;
 }
 
 // =================== 로그인 ===================
 export async function login(
   payload: LoginPayload,
 ): Promise<{ user: UserResponse; token: string | null }> {
-  const res = await fetch(url('/api/auth/login'), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    // credentials: 'include', // 쿠키 세션이면 해제
-    body: JSON.stringify({
-      email: payload.email.trim(),
-      password: payload.password,
-    }),
+  const response = await apiClient.post('/api/auth/login', {
+    email: payload.email.trim(),
+    password: payload.password,
   });
 
-  const { json, text } = await asTextOrJson(res);
+  const token = extractToken(response);
 
-  if (!res.ok) {
-    const err = (json as AuthError) || { message: text };
-    throw new Error(
-      err?.message
-        ? `로그인 실패: ${err.message}`
-        : `로그인 실패 (${res.status})`,
-    );
-  }
-
-  // 로그인 응답에서 유저 정보 추출
-  const token = extractToken(res, json);
-
-  // envelope 형태의 응답인지 확인
+  const json = response.data;
   let userInfo: UserResponse;
   if (json?.result) {
-    // envelope 형태: { status, code, message, result: UserResponse }
     userInfo = json.result;
   } else if (json?.data?.result) {
-    // 중첩된 형태: { data: { result: UserResponse } }
     userInfo = json.data.result;
   } else if (json?.id && json?.email && json?.name) {
-    // 직접적인 UserResponse 형태
     userInfo = json;
   } else {
     throw new Error('로그인 응답에서 유저 정보를 찾을 수 없습니다.');
@@ -153,27 +110,6 @@ export async function signup(
       : [],
   };
 
-  const res = await fetch(url('/api/users/signup'), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(apiPayload),
-  });
-
-  const { json, text } = await asTextOrJson(res);
-  if (!res.ok) {
-    // 백엔드가 envelope를 에러에서도 유지하면 그 문구를 사용
-    const env = parseJsonSafe<ApiEnvelope<any>>(text);
-    if (env?.message) throw new Error(env.message);
-    const err = (json as AuthError) || { message: text };
-    throw new Error(err?.message || `회원가입 실패 (${res.status})`);
-  }
-
-  // 정상 응답(envelope) 보장
-  const env = ensureSuccessEnvelope<ApiEnvelope<UserResponse>['result']>(
-    json as ApiEnvelope<UserResponse>,
-    res,
-    '빈 응답입니다.',
-  );
-
-  return env;
+  const response = await apiClient.post<ApiEnvelope<UserResponse>>('/api/users/signup', apiPayload);
+  return response.data;
 }

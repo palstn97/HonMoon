@@ -12,12 +12,11 @@ import type {
   BudgetCreateFormData,
   ExpenseCreateFormData,
   LoadingState,
-  Importance,
   ImportanceToColor,
   CategoryToIcon,
 } from '../types/budget';
 // import 수정 - type 제거하고 실제 값 import
-import { budgetApi, expenseApi, checklistApi, budgetService } from '../api/budgetApi';
+import { budgetApi, expenseApi, checklistApi, } from '../api/budgetApi';
 
 // ========== 유틸리티 함수들 ==========
 
@@ -175,7 +174,7 @@ export const useBudgetStore = create<BudgetState>()(
             ]);
             get().actions.calculateStats();
           } catch (error: any) {
-            set((state) => ({
+            set(() => ({
               loading: { isLoading: false, error: error.message },
             }));
           } finally {
@@ -198,12 +197,12 @@ export const useBudgetStore = create<BudgetState>()(
             set({ 
               checklists,
               categoryOptions,
-              loading: { isLoading: false, error: null },
             });
           } catch (error: any) {
-            set((state) => ({
-              loading: { isLoading: false, error: error.message },
-            }));
+            console.error('체크리스트 로드 실패:', error);
+            set({ 
+              loading: { isLoading: false, error: error.message || '체크리스트 로드 실패' }
+            });
           }
         },
 
@@ -236,7 +235,10 @@ export const useBudgetStore = create<BudgetState>()(
         // 예산 목록 조회
         fetchBudgets: async () => {
           const { coupleId, checklists } = get();
-          if (!coupleId) return;
+          if (!coupleId) {
+            console.warn('coupleId가 없어서 예산 목록을 조회할 수 없습니다.');
+            return;
+          }
 
           try {
             const response = await budgetApi.getBudgetList(coupleId);
@@ -245,6 +247,9 @@ export const useBudgetStore = create<BudgetState>()(
             let budgetData = [];
             try {
               budgetData = typeof response === 'string' ? JSON.parse(response) : response;
+              if (!Array.isArray(budgetData)) {
+                budgetData = [];
+              }
             } catch (e) {
               console.warn('예산 데이터 파싱 실패:', e);
               budgetData = [];
@@ -258,9 +263,10 @@ export const useBudgetStore = create<BudgetState>()(
 
             set({ budgets });
           } catch (error: any) {
-            set((state) => ({
-              loading: { isLoading: false, error: error.message },
-            }));
+            console.error('예산 목록 조회 실패:', error);
+            set({ 
+              loading: { isLoading: false, error: error.message || '예산 목록 조회 실패' }
+            });
           }
         },
 
@@ -333,7 +339,10 @@ export const useBudgetStore = create<BudgetState>()(
 
         // 지출 내역 조회
         fetchExpenses: async (budgetId?: number) => {
-          if (!budgetId) return;
+          if (!budgetId) {
+            console.warn('budgetId가 없어서 지출 내역을 조회할 수 없습니다.');
+            return;
+          }
 
           try {
             const response = await expenseApi.getExpenseList(budgetId);
@@ -341,6 +350,9 @@ export const useBudgetStore = create<BudgetState>()(
             let expenseData = [];
             try {
               expenseData = typeof response === 'string' ? JSON.parse(response) : response;
+              if (!Array.isArray(expenseData)) {
+                expenseData = [];
+              }
             } catch (e) {
               console.warn('지출 데이터 파싱 실패:', e);
               expenseData = [];
@@ -361,6 +373,8 @@ export const useBudgetStore = create<BudgetState>()(
             set({ expenses });
           } catch (error: any) {
             console.error('지출 데이터 로드 실패:', error);
+            // 에러가 발생해도 빈 배열로 설정하여 UI가 깨지지 않도록 함
+            set({ expenses: [] });
           }
         },
 

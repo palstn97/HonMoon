@@ -4,35 +4,149 @@ import axiosInstance from './axiosInstance';
 import type {
   BudgetRequestDto,
   BudgetExpenseRequestDto,
-  BudgetExpenseResponseDto,
   ChecklistResponseDto,
   ChecklistRequestDto
 } from '../types/budget';
 
 // 체크리스트 API
 export const checklistApi = {
-  // 체크리스트 목록 조회
+  // 체크리스트 목록 조회 - fetch 사용
   getChecklists: async (): Promise<ChecklistResponseDto[]> => {
-    const response = await axiosInstance.get('/api/checklist');
-    return response.data;
+    // 토큰 찾기
+    let token = localStorage.getItem('token') || 
+               localStorage.getItem('authToken') ||
+               localStorage.getItem('accessToken');
+    
+    // user-storage에서 토큰 찾기
+    if (!token) {
+      const userStorage = localStorage.getItem('user-storage');
+      if (userStorage) {
+        const userData = JSON.parse(userStorage);
+        token = userData?.state?.token || userData?.token;
+      }
+    }
+    
+    if (!token) {
+      throw new Error('인증 토큰이 없습니다.');
+    }
+
+    const API_BASE_URL = 'http://j13a606.p.ssafy.io:8081';
+    const response = await fetch(`${API_BASE_URL}/api/checklist`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error(`서버 오류: ${response.status}`);
+    }
+
+    return response.json();
   },
 
-  // 체크리스트 항목 생성
+  // 체크리스트 항목 생성 - fetch 사용
   createChecklist: async (data: ChecklistRequestDto): Promise<ChecklistResponseDto> => {
-    const response = await axiosInstance.post('/api/checklist', data);
-    return response.data;
+    let token = localStorage.getItem('token') || 
+               localStorage.getItem('authToken') ||
+               localStorage.getItem('accessToken');
+    
+    if (!token) {
+      const userStorage = localStorage.getItem('user-storage');
+      if (userStorage) {
+        const userData = JSON.parse(userStorage);
+        token = userData?.state?.token || userData?.token;
+      }
+    }
+    
+    if (!token) {
+      throw new Error('인증 토큰이 없습니다.');
+    }
+
+    const API_BASE_URL = 'http://j13a606.p.ssafy.io:8081';
+    const response = await fetch(`${API_BASE_URL}/api/checklist`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify(data),
+    });
+
+    if (!response.ok) {
+      throw new Error(`서버 오류: ${response.status}`);
+    }
+
+    return response.json();
   },
 
-  // 체크리스트 항목 수정
+  // 체크리스트 항목 수정 - fetch 사용
   updateChecklist: async (id: number, data: ChecklistRequestDto): Promise<ChecklistResponseDto> => {
-    const response = await axiosInstance.put(`/api/checklist/${id}`, data);
-    return response.data;
+    let token = localStorage.getItem('token') || 
+               localStorage.getItem('authToken') ||
+               localStorage.getItem('accessToken');
+    
+    if (!token) {
+      const userStorage = localStorage.getItem('user-storage');
+      if (userStorage) {
+        const userData = JSON.parse(userStorage);
+        token = userData?.state?.token || userData?.token;
+      }
+    }
+    
+    if (!token) {
+      throw new Error('인증 토큰이 없습니다.');
+    }
+
+    const API_BASE_URL = 'http://j13a606.p.ssafy.io:8081';
+    const response = await fetch(`${API_BASE_URL}/api/checklist/${id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify(data),
+    });
+
+    if (!response.ok) {
+      throw new Error(`서버 오류: ${response.status}`);
+    }
+
+    return response.json();
   },
 
-  // 체크리스트 항목 삭제
+  // 체크리스트 항목 삭제 - fetch 사용
   deleteChecklist: async (id: number): Promise<string> => {
-    const response = await axiosInstance.delete(`/api/checklist/${id}`);
-    return response.data;
+    let token = localStorage.getItem('token') || 
+               localStorage.getItem('authToken') ||
+               localStorage.getItem('accessToken');
+    
+    if (!token) {
+      const userStorage = localStorage.getItem('user-storage');
+      if (userStorage) {
+        const userData = JSON.parse(userStorage);
+        token = userData?.state?.token || userData?.token;
+      }
+    }
+    
+    if (!token) {
+      throw new Error('인증 토큰이 없습니다.');
+    }
+
+    const API_BASE_URL = 'http://j13a606.p.ssafy.io:8081';
+    const response = await fetch(`${API_BASE_URL}/api/checklist/${id}`, {
+      method: 'DELETE',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error(`서버 오류: ${response.status}`);
+    }
+
+    return response.text();
   }
 };
 

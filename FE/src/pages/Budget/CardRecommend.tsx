@@ -1,5 +1,5 @@
 // src/pages/CardRecommendation/CardRecommendation.tsx
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import CardItem from '../../components/budget/CardItem';
 import CardDetailModal from '../../components/budget/CardDetailModal';

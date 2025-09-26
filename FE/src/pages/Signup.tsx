@@ -74,7 +74,6 @@ export default function Signup() {
   }, [pref]);
   void _selectedForApi;
 
-  
   return (
     <main className="relative min-h-screen pt-24">
       <div
@@ -96,14 +95,14 @@ export default function Signup() {
       <div className="absolute top-16 left-1/2 transform -translate-x-1/2 z-10">
         <button
           onClick={() => navigate('/')}
-          className="hover:opacity-80 transition-opacity focus:outline-none focus:ring-2 focus:ring-white/50 rounded-lg"
+          className="hover:cursor-pointer hover:opacity-80 transition-opacity focus:outline-none focus:ring-2 focus:ring-white/50 rounded-lg"
           aria-label="혼문 홈으로 이동"
         >
           <img
             src="/logo_2.png"
             alt="혼문 로고"
             draggable={false}
-            className="h-20 md:h-24 lg:h-28 w-auto pointer-events-none"
+            className=" h-20 md:h-24 lg:h-28 w-auto pointer-events-none"
             style={{
               filter:
                 'brightness(1.2) contrast(1.3) drop-shadow(2px 2px 8px rgba(0,0,0,0.7))',
@@ -256,12 +255,12 @@ export default function Signup() {
             }
 
             setOpenLogin(false);
-            
+
             // Zustand persist 저장 완료 대기 후 이동
             setTimeout(() => {
               navigate('/home', { replace: true });
             }, 100);
-            
+
             return { ok: true };
           } catch (e: unknown) {
             const message = e instanceof Error ? e.message : '로그인 실패';

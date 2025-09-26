@@ -1,11 +1,11 @@
 import axios from 'axios';
 import { useAuthStore } from '../stores/authStore';
 
-export const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL ?? '/api',
-  headers: { 'Content-Type': 'application/json' },
-  withCredentials: true, // 쿠키 세션이면 true, JWT만 쓰면 false여도 됨
-  timeout: 15000,
+const apiClient = axios.create({
+  baseURL: '/', // Vite 프록시를 사용하기 위한 상대 경로
+  headers: {
+    'Content-Type': 'application/json',
+  },
 });
 
 // Axios 요청 인터셉터

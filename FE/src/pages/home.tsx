@@ -1100,7 +1100,13 @@ import JourneyForm from '../components/card/JourneyForm';
 export default function Home() {
   const { isLoggedIn, user } = useUserStore();
   const { getSortedJourneys, addJourney, deleteJourney } = useJourneyStore();
-  const { items: checklistItems, fetchItems, isLoading, error, setCoupleId } = useChecklistStore();
+  const {
+    items: checklistItems,
+    fetchItems,
+    isLoading,
+    error,
+    setCoupleId,
+  } = useChecklistStore();
 
   const sortedJourneys = getSortedJourneys();
 
@@ -1140,9 +1146,15 @@ export default function Home() {
   // 카테고리별 진행률 계산
   const getCategoryProgress = (category: string) => {
     const list = checklistItems || [];
-    const categoryItems = list.filter((item) => (item.categoryName || '기타') === category);
-    const completedCount = categoryItems.filter((item) => item.isCompleted).length;
-    return categoryItems.length > 0 ? Math.round((completedCount / categoryItems.length) * 100) : 0;
+    const categoryItems = list.filter(
+      (item) => (item.categoryName || '기타') === category,
+    );
+    const completedCount = categoryItems.filter(
+      (item) => item.isCompleted,
+    ).length;
+    return categoryItems.length > 0
+      ? Math.round((completedCount / categoryItems.length) * 100)
+      : 0;
   };
 
   // 카테고리별 상태 계산
@@ -1150,21 +1162,20 @@ export default function Home() {
     const progress = getCategoryProgress(category);
     if (progress === 100) return 'completed' as const;
     if (progress > 0) return 'in-progress' as const;
-    return 'pending' as const;
+    return 'upcoming' as const;
   };
-
   // 카테고리별 색상 테마 매핑
   const getCategoryTheme = (
-    category: string
+    category: string,
   ): 'yellow' | 'orange' | 'blue' | 'green' => {
     const themes: { [key: string]: 'yellow' | 'orange' | 'blue' | 'green' } = {
-      '웨딩홀': 'orange',
-      '스튜디오': 'blue',
-      '드레스': 'yellow',
-      '메이크업': 'yellow',
-      '허니문': 'green',
-      '신혼여행': 'green',
-      '기타': 'blue',
+      웨딩홀: 'orange',
+      스튜디오: 'blue',
+      드레스: 'yellow',
+      메이크업: 'yellow',
+      허니문: 'green',
+      신혼여행: 'green',
+      기타: 'blue',
     };
     return themes[category] || 'blue';
   };
@@ -1188,9 +1199,12 @@ export default function Home() {
   const intervalRef = useRef<number | null>(null);
   const DURATION = 3500;
 
-  const go = useCallback((to: number) => {
-    setIndex((to + heroImages.length) % heroImages.length);
-  }, [heroImages.length]);
+  const go = useCallback(
+    (to: number) => {
+      setIndex((to + heroImages.length) % heroImages.length);
+    },
+    [heroImages.length],
+  );
 
   const next = useCallback(() => go(index + 1), [go, index]);
   const prev = useCallback(() => go(index - 1), [go, index]);
@@ -1220,7 +1234,7 @@ export default function Home() {
           if (visible) start();
           else stop();
         },
-        { threshold: 0.3 }
+        { threshold: 0.3 },
       );
 
     if (el && io) io.observe(el);
@@ -1262,13 +1276,21 @@ export default function Home() {
               aria-label="커플 사진 슬라이드"
             >
               {/* 트랙 */}
-              <div style={{ position: 'relative', height: '100%', overflow: 'hidden' }}>
+              <div
+                style={{
+                  position: 'relative',
+                  height: '100%',
+                  overflow: 'hidden',
+                }}
+              >
                 <div
                   style={{
                     display: 'flex',
                     width: `${heroImages.length * 100}%`,
                     height: '100%',
-                    transform: `translateX(-${(index * 100) / heroImages.length}%)`,
+                    transform: `translateX(-${
+                      (index * 100) / heroImages.length
+                    }%)`,
                     transition: 'transform .6s cubic-bezier(0.22,1,0.36,1)',
                   }}
                 >
@@ -1321,7 +1343,13 @@ export default function Home() {
                     padding: '32px 36px 40px',
                   }}
                 >
-                  <div style={{ maxWidth: 720, color: '#fff', padding: '16px 20px' }}>
+                  <div
+                    style={{
+                      maxWidth: 720,
+                      color: '#fff',
+                      padding: '16px 20px',
+                    }}
+                  >
                     <h1
                       style={{
                         fontSize: 28,
@@ -1374,7 +1402,8 @@ export default function Home() {
                         }}
                         onMouseOut={(e) => {
                           e.currentTarget.style.transform = 'translateY(0)';
-                          e.currentTarget.style.background = 'rgba(255,255,255,.96)';
+                          e.currentTarget.style.background =
+                            'rgba(255,255,255,.96)';
                         }}
                       >
                         웨딩 일정 등록하기 →
@@ -1393,10 +1422,12 @@ export default function Home() {
                           transition: 'background .15s ease',
                         }}
                         onMouseOver={(e) =>
-                          (e.currentTarget.style.background = 'rgba(255,255,255,.18)')
+                          (e.currentTarget.style.background =
+                            'rgba(255,255,255,.18)')
                         }
                         onMouseOut={(e) =>
-                          (e.currentTarget.style.background = 'rgba(255,255,255,.12)')
+                          (e.currentTarget.style.background =
+                            'rgba(255,255,255,.12)')
                         }
                       >
                         나중에 볼게요
@@ -1500,7 +1531,9 @@ export default function Home() {
         </div>
 
         {/* 메인 콘텐츠 */}
-        <div style={{ maxWidth: '1142px', margin: '0 auto', padding: '0 24px' }}>
+        <div
+          style={{ maxWidth: '1142px', margin: '0 auto', padding: '0 24px' }}
+        >
           {/* 로딩 상태 */}
           {isLoading && (
             <div style={{ textAlign: 'center', padding: '48px 24px' }}>
@@ -1562,30 +1595,51 @@ export default function Home() {
                   결혼준비 여정
                 </h2>
                 <span style={{ fontSize: '14px', color: '#6b7280' }}>
-                  총 {Object.keys(checklistsByCategory).length + sortedJourneys.length}개
+                  총{' '}
+                  {Object.keys(checklistsByCategory).length +
+                    sortedJourneys.length}
+                  개
                 </span>
               </div>
 
               <div style={{ marginBottom: '48px' }}>
                 {/* ✅ Checklist 기반 카테고리 전부 표시 */}
-                {Object.entries(checklistsByCategory).map(([category, items], i) => (
-                  <div key={category} style={{ position: 'relative', marginBottom: 12 }}>
-                    <JourneySimple
-                      index={i}
-                      title={`${category} 준비`}
-                      subtitle={`${category}와 관련된 항목들을 진행하고 있습니다.`}
-                      badge={formatDate()}
-                      items={items.map((item) => item.categoryName || '항목').slice(0, 4)}
-                      theme={getCategoryTheme(category)}
-                      status={getCategoryStatus(category)}
-                      progress={getCategoryProgress(category)}
-                    />
-                  </div>
-                ))}
+                {Object.entries(checklistsByCategory).map(
+                  ([category, items], i) => (
+                    <div
+                      key={category}
+                      style={{ position: 'relative', marginBottom: 12 }}
+                    >
+                      <JourneySimple
+                        index={i}
+                        title={`${category} 준비`}
+                        subtitle={`${category}와 관련된 항목들을 진행하고 있습니다.`}
+                        badge={formatDate()}
+                        items={items.slice(0, 4).map((it) => ({
+                          // 체크리스트 아이템의 이름 필드가 어떤 키로 올지 몰라서 방어적으로 매핑
+                          label:
+                            (it as any).title ??
+                            (it as any).name ??
+                            (it as any).taskName ??
+                            (it as any).content ??
+                            it.categoryName ??
+                            '항목',
+                          completed: !!(it as any).isCompleted,
+                        }))}
+                        theme={getCategoryTheme(category)}
+                        status={getCategoryStatus(category)}
+                        progress={getCategoryProgress(category)}
+                      />
+                    </div>
+                  ),
+                )}
 
                 {/* Journey 스토어의 데이터도 함께 표시 */}
                 {sortedJourneys.map((j, i) => (
-                  <div key={j.id} style={{ position: 'relative', marginBottom: 12 }}>
+                  <div
+                    key={j.id}
+                    style={{ position: 'relative', marginBottom: 12 }}
+                  >
                     <JourneySimple
                       index={i + Object.keys(checklistsByCategory).length}
                       title={j.title}
@@ -1621,7 +1675,9 @@ export default function Home() {
                         border: '2px dashed #d1d5db',
                       }}
                     >
-                      <div style={{ fontSize: '48px', marginBottom: '16px' }}>📝</div>
+                      <div style={{ fontSize: '48px', marginBottom: '16px' }}>
+                        📝
+                      </div>
                       <h3
                         style={{
                           fontSize: '18px',
@@ -1701,7 +1757,13 @@ export default function Home() {
                   >
                     →
                   </button>
-                  <span style={{ fontSize: '14px', color: '#6b7280', marginLeft: 16 }}>
+                  <span
+                    style={{
+                      fontSize: '14px',
+                      color: '#6b7280',
+                      marginLeft: 16,
+                    }}
+                  >
                     1/1페이지
                   </span>
                 </div>
@@ -1712,7 +1774,10 @@ export default function Home() {
 
         {/* 일정 등록 폼 모달 */}
         {isFormOpen && (
-          <JourneyForm onSubmit={handleFormSubmit} onCancel={handleFormCancel} />
+          <JourneyForm
+            onSubmit={handleFormSubmit}
+            onCancel={handleFormCancel}
+          />
         )}
       </div>
     );

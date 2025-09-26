@@ -15,17 +15,13 @@ export default function Budget() {
   
   // Zustand 스토어에서 상태와 액션 가져오기
   const { loading, actions } = useBudgetStore();
-  
-  // 커플 ID - 실제로는 로그인 정보에서 가져와야 함
-  // 예시: const { user } = useAuth(); const coupleId = user?.coupleId;
-  const coupleId = 1; // 임시 하드코딩 - 실제로는 로그인 컨텍스트에서 가져와야 함
 
   // 컴포넌트 마운트 시 데이터 초기화
   useEffect(() => {
     const initializeBudgetData = async () => {
-      if (!isInitialized && coupleId) {
+      if (!isInitialized) {
         try {
-          await actions.initialize(coupleId);
+          await actions.initialize(); // 내부에서 coupleId 조회 + 데이터 로딩
           setIsInitialized(true);
         } catch (error) {
           console.error('예산 데이터 초기화 실패:', error);
@@ -34,14 +30,14 @@ export default function Budget() {
     };
 
     initializeBudgetData();
-  }, [coupleId, isInitialized, actions]);
+  }, [isInitialized, actions]);
 
   // 에러 핸들링
   const handleRetry = async () => {
     setIsInitialized(false);
     actions.clearError();
     try {
-      await actions.initialize(coupleId);
+      await actions.initialize();
       setIsInitialized(true);
     } catch (error) {
       console.error('재시도 실패:', error);

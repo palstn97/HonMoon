@@ -38,6 +38,44 @@ const getToken = (): string | null => {
   return token;
 };
 
+// coupleId 조회 유틸리티 함수 - API 명세서에 따라 /api/users/me 사용
+const getCoupleId = async (): Promise<number | null> => {
+  try {
+    const token = getToken();
+    if (!token) {
+      console.warn('인증 토큰이 없습니다.');
+      return null;
+    }
+
+    const response = await fetch(`${API_BASE_URL}/api/users/me`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+    });
+
+    if (!response.ok) {
+      console.error(`사용자 정보 조회 실패: ${response.status}`);
+      return null;
+    }
+
+    const userData = await response.json();
+    console.log('사용자 정보:', userData);
+    
+    // API 응답이 배열로 오므로 첫 번째 요소에서 coupleId 추출
+    if (Array.isArray(userData) && userData.length > 0) {
+      return userData[0].coupleId || null;
+    }
+    
+    // 혹시 객체로 올 경우를 대비한 fallback
+    return userData.coupleId || null;
+  } catch (error) {
+    console.error('coupleId 조회 실패:', error);
+    return null;
+  }
+};
+
 // ========== 유틸리티 함수들 ==========
 
 // 중요도에 따른 색상 매핑
@@ -117,8 +155,10 @@ interface BudgetState {
 
   // 액션들
   actions: {
-    // 초기화
-    initialize: (coupleId: number) => Promise<void>;
+    // 초기화 (자동으로 coupleId 조회하고 데이터 로딩)
+    initialize: () => Promise<void>;
+    
+    // coupleId 설정
     setCoupleId: (coupleId: number) => void;
     
     // 체크리스트 관련
@@ -184,17 +224,38 @@ export const useBudgetStore = create<BudgetState>()(
 
       // 액션들
       actions: {
-        // 초기화 (페이지 로드 시 호출)
-        initialize: async (coupleId: number) => {
-          set({ coupleId, loading: { isLoading: true, error: null } });
+        // 초기화 (자동으로 coupleId 조회하고 데이터 로딩)
+        initialize: async () => {
+          console.log('Budget Store 초기화 시작...');
+          set({ loading: { isLoading: true, error: null } });
+          
           try {
-            // 예산 데이터만 가져오도록 변경
-            // (체크리스트 정보는 예산 API에서 함께 가져올 것)
+            // 1단계: coupleId 조회
+            console.log('1단계: coupleId 조회 중...');
+            const coupleId = await getCoupleId();
+            console.log('조회된 coupleId:', coupleId);
+            
+            if (!coupleId) {
+              throw new Error('커플 정보를 찾을 수 없습니다. 로그인 상태를 확인해주세요.');
+            }
+            
+            // 2단계: coupleId 설정
+            set({ coupleId });
+            console.log('coupleId 스토어에 설정 완료');
+            
+            // 3단계: 데이터 로딩
+            console.log('2단계: 예산 데이터 로딩 중...');
             await get().actions.fetchBudgets();
+            
+            // 4단계: 통계 계산
+            console.log('3단계: 통계 계산 중...');
             get().actions.calculateStats();
+            
+            console.log('Budget Store 초기화 완료!');
           } catch (error: any) {
+            console.error('Budget Store 초기화 실패:', error);
             set({
-              loading: { isLoading: false, error: error.message },
+              loading: { isLoading: false, error: error.message || '초기화 실패' },
             });
           } finally {
             set((state) => ({
@@ -203,15 +264,22 @@ export const useBudgetStore = create<BudgetState>()(
           }
         },
 
+        // coupleId 설정
         setCoupleId: (coupleId: number) => {
+          console.log('setCoupleId 호출:', coupleId);
           set({ coupleId });
         },
 
-        // 체크리스트 조회 - 이제 coupleId 기반으로 예산 API 사용
+        // 체크리스트 조회 - coupleId 기반
         fetchChecklists: async () => {
           const { coupleId } = get();
+          console.log('fetchChecklists - coupleId:', coupleId);
+          
           if (!coupleId) {
             console.warn('coupleId가 없어서 체크리스트를 조회할 수 없습니다.');
+            set({ 
+              loading: { isLoading: false, error: 'coupleId가 설정되지 않았습니다.' }
+            });
             return;
           }
 
@@ -221,6 +289,7 @@ export const useBudgetStore = create<BudgetState>()(
               throw new Error('인증 토큰이 없습니다. 로그인이 필요합니다.');
             }
 
+            console.log(`예산 API 호출: /api/budget/list/${coupleId}`);
             const response = await fetch(`${API_BASE_URL}/api/budget/list/${coupleId}`, {
               method: 'GET',
               headers: {
@@ -234,6 +303,8 @@ export const useBudgetStore = create<BudgetState>()(
             }
 
             const budgetData = await response.json();
+            console.log('예산 API 응답:', budgetData);
+            
             const budgetsArray = Array.isArray(budgetData) ? budgetData : [];
 
             // 예산 데이터에서 체크리스트 정보 추출
@@ -246,6 +317,9 @@ export const useBudgetStore = create<BudgetState>()(
             }));
 
             const categoryOptions = checklists.map(checklistToCategoryOption);
+            
+            console.log('추출된 체크리스트:', checklists);
+            console.log('생성된 카테고리 옵션:', categoryOptions);
             
             set({ 
               checklists,
@@ -261,6 +335,8 @@ export const useBudgetStore = create<BudgetState>()(
 
         // 체크리스트 항목 완료 상태 업데이트
         updateChecklistItem: async (id: number, isCompleted: boolean) => {
+          console.log(`체크리스트 업데이트: ${id} -> ${isCompleted}`);
+          
           try {
             const { checklists } = get();
             const checklist = checklists.find(item => item.id === id);
@@ -295,17 +371,27 @@ export const useBudgetStore = create<BudgetState>()(
               
               set({ checklists: updatedChecklists });
               get().actions.calculateStats();
+              
+              console.log('체크리스트 업데이트 완료');
             }
           } catch (error: any) {
             console.error('체크리스트 업데이트 실패:', error);
+            set({ 
+              loading: { isLoading: false, error: error.message || '체크리스트 업데이트 실패' }
+            });
           }
         },
 
         // 예산 목록 조회
         fetchBudgets: async () => {
           const { coupleId } = get();
+          console.log('fetchBudgets - coupleId:', coupleId);
+          
           if (!coupleId) {
             console.warn('coupleId가 없어서 예산 목록을 조회할 수 없습니다.');
+            set({ 
+              loading: { isLoading: false, error: 'coupleId가 설정되지 않았습니다.' }
+            });
             return;
           }
 
@@ -315,6 +401,7 @@ export const useBudgetStore = create<BudgetState>()(
               throw new Error('인증 토큰이 없습니다. 로그인이 필요합니다.');
             }
 
+            console.log(`예산 목록 API 호출: /api/budget/list/${coupleId}`);
             const response = await fetch(`${API_BASE_URL}/api/budget/list/${coupleId}`, {
               method: 'GET',
               headers: {
@@ -328,6 +415,8 @@ export const useBudgetStore = create<BudgetState>()(
             }
 
             const budgetData = await response.json();
+            console.log('예산 목록 API 응답:', budgetData);
+            
             const budgetsArray = Array.isArray(budgetData) ? budgetData : [];
 
             // 체크리스트 정보도 함께 추출
@@ -347,6 +436,10 @@ export const useBudgetStore = create<BudgetState>()(
 
             const categoryOptions = checklists.map(checklistToCategoryOption);
 
+            console.log('처리된 예산 목록:', budgets);
+            console.log('처리된 체크리스트:', checklists);
+            console.log('처리된 카테고리 옵션:', categoryOptions);
+
             set({ 
               budgets,
               checklists,
@@ -363,7 +456,9 @@ export const useBudgetStore = create<BudgetState>()(
         // 예산 생성
         createBudget: async (data: BudgetCreateFormData) => {
           const { coupleId } = get();
-          if (!coupleId) throw new Error('커플 ID가 없습니다.');
+          if (!coupleId) {
+            throw new Error('커플 ID가 설정되지 않았습니다.');
+          }
 
           try {
             const token = getToken();
@@ -371,6 +466,7 @@ export const useBudgetStore = create<BudgetState>()(
               throw new Error('인증 토큰이 없습니다.');
             }
 
+            console.log('예산 생성 요청:', data);
             set((state) => ({ loading: { ...state.loading, isLoading: true } }));
             
             const response = await fetch(`${API_BASE_URL}/api/budget/one`, {
@@ -391,10 +487,12 @@ export const useBudgetStore = create<BudgetState>()(
               throw new Error(`서버 오류: ${response.status}`);
             }
             
+            console.log('예산 생성 완료');
             // 목록 새로고침
             await get().actions.fetchBudgets();
             get().actions.calculateStats();
           } catch (error: any) {
+            console.error('예산 생성 실패:', error);
             throw error;
           } finally {
             set((state) => ({ loading: { ...state.loading, isLoading: false } }));
@@ -404,7 +502,9 @@ export const useBudgetStore = create<BudgetState>()(
         // 예산 수정
         updateBudget: async (budgetId: number, data: Partial<BudgetCreateFormData>) => {
           const { coupleId } = get();
-          if (!coupleId) throw new Error('커플 ID가 없습니다.');
+          if (!coupleId) {
+            throw new Error('커플 ID가 설정되지 않았습니다.');
+          }
 
           try {
             const token = getToken();
@@ -412,6 +512,7 @@ export const useBudgetStore = create<BudgetState>()(
               throw new Error('인증 토큰이 없습니다.');
             }
 
+            console.log('예산 수정 요청:', { budgetId, data });
             set((state) => ({ loading: { ...state.loading, isLoading: true } }));
             
             const response = await fetch(`${API_BASE_URL}/api/budget/${budgetId}`, {
@@ -432,9 +533,11 @@ export const useBudgetStore = create<BudgetState>()(
               throw new Error(`서버 오류: ${response.status}`);
             }
             
+            console.log('예산 수정 완료');
             await get().actions.fetchBudgets();
             get().actions.calculateStats();
           } catch (error: any) {
+            console.error('예산 수정 실패:', error);
             throw error;
           } finally {
             set((state) => ({ loading: { ...state.loading, isLoading: false } }));
@@ -449,6 +552,7 @@ export const useBudgetStore = create<BudgetState>()(
               throw new Error('인증 토큰이 없습니다.');
             }
 
+            console.log('예산 삭제 요청:', budgetId);
             set((state) => ({ loading: { ...state.loading, isLoading: true } }));
             
             const response = await fetch(`${API_BASE_URL}/api/budget/${budgetId}`, {
@@ -462,11 +566,13 @@ export const useBudgetStore = create<BudgetState>()(
               throw new Error(`서버 오류: ${response.status}`);
             }
             
+            console.log('예산 삭제 완료');
             // 로컬 상태에서 제거
             const { budgets } = get();
             set({ budgets: budgets.filter(b => b.id !== budgetId) });
             get().actions.calculateStats();
           } catch (error: any) {
+            console.error('예산 삭제 실패:', error);
             throw error;
           } finally {
             set((state) => ({ loading: { ...state.loading, isLoading: false } }));
@@ -486,6 +592,7 @@ export const useBudgetStore = create<BudgetState>()(
               throw new Error('인증 토큰이 없습니다. 로그인이 필요합니다.');
             }
 
+            console.log(`지출 내역 조회: /api/budget/expense/list/${budgetId}`);
             const response = await fetch(`${API_BASE_URL}/api/budget/expense/list/${budgetId}`, {
               method: 'GET',
               headers: {
@@ -499,6 +606,8 @@ export const useBudgetStore = create<BudgetState>()(
             }
 
             const expenseData = await response.json();
+            console.log('지출 내역 API 응답:', expenseData);
+            
             const expensesArray = Array.isArray(expenseData) ? expenseData : [];
 
             // ExpenseItem으로 변환
@@ -513,6 +622,7 @@ export const useBudgetStore = create<BudgetState>()(
               transactionUniqueNo: expense.transactionUniqueNo,
             }));
 
+            console.log('처리된 지출 내역:', expenses);
             set({ expenses });
           } catch (error: any) {
             console.error('지출 데이터 로드 실패:', error);
@@ -529,6 +639,7 @@ export const useBudgetStore = create<BudgetState>()(
               throw new Error('인증 토큰이 없습니다.');
             }
 
+            console.log('지출 생성 요청:', data);
             set((state) => ({ loading: { ...state.loading, isLoading: true } }));
             
             const response = await fetch(`${API_BASE_URL}/api/budget/expense`, {
@@ -548,12 +659,14 @@ export const useBudgetStore = create<BudgetState>()(
               throw new Error(`서버 오류: ${response.status}`);
             }
             
+            console.log('지출 생성 완료');
             // 지출 목록 새로고침
             await get().actions.fetchExpenses(data.budgetId);
             // 예산 목록도 새로고침 (지출 금액 반영)
             await get().actions.fetchBudgets();
             get().actions.calculateStats();
           } catch (error: any) {
+            console.error('지출 생성 실패:', error);
             throw error;
           } finally {
             set((state) => ({ loading: { ...state.loading, isLoading: false } }));
@@ -568,6 +681,7 @@ export const useBudgetStore = create<BudgetState>()(
               throw new Error('인증 토큰이 없습니다.');
             }
 
+            console.log('지출 수정 요청:', { expenseId, data });
             set((state) => ({ loading: { ...state.loading, isLoading: true } }));
             
             const response = await fetch(`${API_BASE_URL}/api/budget/expense/${expenseId}`, {
@@ -587,12 +701,14 @@ export const useBudgetStore = create<BudgetState>()(
               throw new Error(`서버 오류: ${response.status}`);
             }
             
+            console.log('지출 수정 완료');
             if (data.budgetId) {
               await get().actions.fetchExpenses(data.budgetId);
               await get().actions.fetchBudgets();
               get().actions.calculateStats();
             }
           } catch (error: any) {
+            console.error('지출 수정 실패:', error);
             throw error;
           } finally {
             set((state) => ({ loading: { ...state.loading, isLoading: false } }));
@@ -607,6 +723,7 @@ export const useBudgetStore = create<BudgetState>()(
               throw new Error('인증 토큰이 없습니다.');
             }
 
+            console.log('지출 삭제 요청:', expenseId);
             set((state) => ({ loading: { ...state.loading, isLoading: true } }));
             
             const response = await fetch(`${API_BASE_URL}/api/budget/expense/${expenseId}`, {
@@ -620,6 +737,7 @@ export const useBudgetStore = create<BudgetState>()(
               throw new Error(`서버 오류: ${response.status}`);
             }
             
+            console.log('지출 삭제 완료');
             // 로컬 상태에서 제거
             const { expenses } = get();
             set({ expenses: expenses.filter(e => e.id !== expenseId) });
@@ -628,6 +746,7 @@ export const useBudgetStore = create<BudgetState>()(
             await get().actions.fetchBudgets();
             get().actions.calculateStats();
           } catch (error: any) {
+            console.error('지출 삭제 실패:', error);
             throw error;
           } finally {
             set((state) => ({ loading: { ...state.loading, isLoading: false } }));
@@ -672,6 +791,7 @@ export const useBudgetStore = create<BudgetState>()(
             },
           };
 
+          console.log('통계 계산 완료:', stats);
           set({ stats, settings });
         },
 

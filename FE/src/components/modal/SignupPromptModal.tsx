@@ -10,6 +10,7 @@ type Props = {
   themeLabel?: string;
   categoriesLabel?: string;
   panelClassName?: string; // (옵션) 모달 패널 여백/인셋 커스터마이즈
+  title?: Element | React.ReactNode; // 추가
 };
 
 export default function SignupPromptModal({

@@ -2,15 +2,17 @@
 import React, { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Image } from 'lucide-react';
 import BaseModal from '../common/BaseModal';
+import clsx from 'clsx';
 
 type ModalGalleryProps = {
   open: boolean;
-  title?: string;
   images: string[];
   index: number;
   onClose: () => void;
   onPrev: () => void;
   onNext: () => void;
+  panelClassName?: string;
+  title?: React.ReactNode;
 };
 
 const ModalGallery: React.FC<ModalGalleryProps> = ({
@@ -21,6 +23,7 @@ const ModalGallery: React.FC<ModalGalleryProps> = ({
   onClose,
   onPrev,
   onNext,
+  panelClassName,
 }) => {
   const [isTransitioning, setIsTransitioning] = useState(false);
 
@@ -60,7 +63,7 @@ const ModalGallery: React.FC<ModalGalleryProps> = ({
       size="lg"
       titleId="gallery-title"
       descId="gallery-desc"
-      className="max-w-4xl"
+      className={clsx('max-w-4xl', panelClassName)}
     >
       {/* Header */}
       <div className="mb-6 flex flex-col items-center text-center">

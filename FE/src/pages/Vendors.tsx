@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo } from 'react';
-import { Search, X } from 'lucide-react';
+import { Search, X, ShoppingCart } from 'lucide-react';
 import StoresLists from '../components/selection/StoresLists';
 import ContentsCards from '../components/card/ContentsCards';
 import { getVendors } from '../api/vendorService';
@@ -355,54 +355,26 @@ export default function Vendors() {
                       disabled={selectedVendors.length === 0}
                       aria-label="선택한 업체 보기"
                       className={[
-                        'w-full flex items-center justify-between',
-                        'rounded-lg px-4 py-3 text-sm',
-                        'transition-all duration-200 shadow-lg hover:shadow-xl',
+                        // 가운데 정렬 핵심
+                        'w-full flex items-center justify-center gap-2',
+                        // 동일 높이/라인
+                        'h-9 rounded-full px-3 text-[12px] leading-none',
+                        'transition-all duration-200 active:scale-[0.99]',
                         selectedVendors.length === 0
-                          ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
-                          : 'bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 text-white',
+                          ? 'bg-amber-200/40 text-amber-500 cursor-not-allowed'
+                          : 'bg-amber-800 text-white hover:bg-amber-900 shadow ring-1 ring-amber-900/15',
                       ].join(' ')}
                     >
-                      {/* 좌측: 개수/라벨 */}
-                      <span className="flex items-center gap-2">
-                        <span
-                          className={[
-                            'px-2 py-1 rounded-full text-sm',
-                            selectedVendors.length === 0
-                              ? 'bg-gray-300 text-gray-500'
-                              : 'bg-white text-amber-700',
-                          ].join(' ')}
-                        >
-                          {selectedVendors.length}
-                        </span>
-                        <span
-                          className={
-                            selectedVendors.length === 0
-                              ? 'text-gray-500'
-                              : 'text-white/90'
-                          }
-                        >
-                          선택한 업체
-                        </span>
-                      </span>
-
-                      {/* 우측: 총 금액 + 안내 텍스트 */}
-                      <span className="flex items-center gap-2">
-                        <span className="">
-                          {selectedVendors
-                            .reduce((sum, v) => sum + v.discountPrice, 0)
-                            .toLocaleString('ko-KR')}
-                          원
-                        </span>
-                        <span
-                          className={
-                            selectedVendors.length === 0
-                              ? 'hidden'
-                              : 'opacity-90'
-                          }
-                        >
-                          보기
-                        </span>
+                      <ShoppingCart className="w-3.5 h-3.5 shrink-0" />
+                      <span className="font-medium">선택한 업체</span>
+                      <span
+                        className="
+      inline-flex items-center justify-center
+      h-5 min-w-[20px] px-1.5
+      rounded-full bg-white/15 text-[10px] font-medium
+    "
+                      >
+                        {selectedVendors.length}
                       </span>
                     </button>
                   </div>

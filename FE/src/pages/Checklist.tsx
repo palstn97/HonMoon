@@ -4,7 +4,6 @@ import { useNavigate } from 'react-router-dom';
 
 import { Icon } from '../assets/icons';
 
-import ChecklistCard from '../components/card/ChecklistCard';
 import ChoiceCard from '../components/card/ChoiceCard';
 import PassButton from '../components/button/PassButton';
 import BackButton from '../components/button/BackButton';
@@ -59,7 +58,7 @@ const idToVariant = (id: string): 'bright' | 'dark' | 'outdoor' => {
 const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
   const navigate = useNavigate();
   const { login } = useUserStore();
-
+  const [showHelp, setShowHelp] = useState(false);
   // 진행 스텝
   const [currentStep, setCurrentStep] = useState(0);
 
@@ -87,6 +86,7 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
 
     if (savedTheme) {
       setSelectedTheme(savedTheme);
+      setSelectedOptions([savedTheme]);
     }
 
     if (savedChecklist) {
@@ -177,7 +177,7 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
       id: 'studio',
       icon: <Icon name="스튜디오" size={40} />,
       title: '스튜디오',
-      description: '웨딩 촬영을 준비하신가요',
+      description: '웨딩 촬영 준비',
     },
     {
       id: 'dress',
@@ -282,12 +282,6 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
       description: '식장 관계자 사례비',
     },
   ];
-
-  // 페이지별 제목
-  const getPageTitle = () => {
-    const titles = ['촬영 & 스타일링', '주거 & 의식', '가족 & 기타'];
-    return titles[categoryPage] || '카테고리 선택';
-  };
 
   // 렌더 데이터 (페이지별로 카테고리 분할)
   const steps: Step[] = [
@@ -461,46 +455,158 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
                     <div
                       key={page}
                       className={`w-3 h-3 rounded-full ${
-                        categoryPage === page ? 'bg-amber-500' : 'bg-amber-200'
+                        categoryPage === page ? 'bg-amber-400' : 'bg-amber-100'
                       }`}
                     />
                   ))}
                 </div>
-                <h3 className="text-xl font-semibold text-amber-900 mb-2">
-                  {getPageTitle()}
-                </h3>
-                <p className="text-amber-700">
-                  관심있는 카테고리를 선택해주세요 ({categoryPage + 1}/3)
-                </p>
               </div>
             )}
 
             <div className="w-full flex justify-center">
               <div className="w-full max-w-[1400px]">
-                <div className="w-full flex justify-center mb-8">
+                <div className="w-full flex justify-center mb-8 pb-10">
                   {currentStepData.type === 'cards' ? (
-                    <div className="flex gap-8 flex-wrap justify-center">
-                      {currentStepData.options.map((option) => {
-                        const isSelected = selectedOptions.includes(option.id);
+                    <div
+                      role="radiogroup"
+                      aria-label="홀 테마 선택"
+                      className="flex gap-6 flex-wrap justify-center"
+                    >
+                      {currentStepData.options.map((o) => {
+                        const selected = selectedOptions[0] === o.id;
+                        const v = idToVariant(o.id);
+
+                        const tone = {
+                          bright: {
+                            ring: 'ring-amber-400/50',
+                            ringActive: 'ring-amber-500/70',
+                            borderActive: 'border-amber-300/70',
+                            shadowActive:
+                              'shadow-[0_12px_28px_rgba(245,158,11,0.18)]',
+                            dot: 'bg-amber-500',
+                            edge: 'from-amber-200/40 to-transparent',
+                            tint: 'bg-[radial-gradient(900px_320px_at_0%_-10%,rgba(253,244,215,0.45),transparent),radial-gradient(700px_280px_at_100%_110%,rgba(255,234,167,0.35),transparent)]',
+                            label: 'text-amber-700',
+                          },
+                          dark: {
+                            ring: 'ring-zinc-500/40',
+                            ringActive: 'ring-zinc-600/70',
+                            borderActive: 'border-zinc-300/70',
+                            shadowActive:
+                              'shadow-[0_12px_28px_rgba(24,24,27,0.20)]',
+                            dot: 'bg-zinc-700',
+                            edge: 'from-zinc-300/30 to-transparent',
+                            tint: 'bg-[radial-gradient(900px_320px_at_0%_-10%,rgba(230,230,230,0.35),transparent),radial-gradient(700px_280px_at_100%_110%,rgba(200,200,200,0.28),transparent)]',
+                            label: 'text-zinc-700',
+                          },
+                          outdoor: {
+                            ring: 'ring-emerald-400/45',
+                            ringActive: 'ring-emerald-500/70',
+                            borderActive: 'border-emerald-300/70',
+                            shadowActive:
+                              'shadow-[0_12px_28px_rgba(16,185,129,0.18)]',
+                            dot: 'bg-emerald-600',
+                            edge: 'from-emerald-200/40 to-transparent',
+                            tint: 'bg-[radial-gradient(900px_320px_at_0%_-10%,rgba(214,247,226,0.45),transparent),radial-gradient(700px_280px_at_100%_110%,rgba(172,230,198,0.35),transparent)]',
+                            label: 'text-emerald-700',
+                          },
+                        }[v];
+
                         return (
-                          <div
-                            key={option.id}
-                            className={`transition-all duration-300 ${
-                              isSelected
-                                ? 'scale-105 opacity-100'
-                                : 'scale-100 opacity-90'
-                            }`}
+                          <button
+                            key={o.id}
+                            type="button"
+                            role="radio"
+                            aria-checked={selected}
+                            tabIndex={0}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                setSelectedOptions((prev) =>
+                                  prev[0] === o.id ? [] : [o.id],
+                                );
+                              }
+                            }}
+                            onClick={() =>
+                              setSelectedOptions((prev) =>
+                                prev[0] === o.id ? [] : [o.id],
+                              )
+                            }
+                            className={[
+                              // 크기/레이아웃
+                              'group relative w-[260px] h-[200px] rounded-2xl p-5 text-center',
+                              'transition-all duration-300',
+                              // 글래스 카드 바디
+                              'bg-white/70 backdrop-blur supports-[backdrop-filter]:bg-white/60',
+                              'border border-stone-900/10 shadow-[0_6px_20px_rgba(0,0,0,0.06)]',
+                              // 호버/포커스
+                              'hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(0,0,0,0.08)]',
+                              'focus-visible:outline-none focus-visible:ring-2',
+                              selected ? tone.ringActive : tone.ring,
+                              selected ? tone.borderActive : '',
+                              selected ? tone.shadowActive : '',
+                            ].join(' ')}
                           >
-                            <ChecklistCard
-                              title={option.title}
-                              description={option.description ?? ''}
-                              media={option.icon}
-                              variant={idToVariant(option.id)}
-                              isSelected={isSelected}
-                              onSelect={() => handleOptionSelect(option.id)}
-                              subItems={option.subItems}
+                            {/* subtle edge lighting */}
+                            <div
+                              aria-hidden
+                              className={`pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-b ${tone.edge}`}
                             />
-                          </div>
+
+                            {/* 라디오 체크 점 */}
+                            <span
+                              aria-hidden
+                              className={[
+                                'absolute top-3 left-3 w-5 h-5 rounded-full border',
+                                selected
+                                  ? `${tone.dot} border-transparent`
+                                  : 'bg-white border-black/10',
+                              ].join(' ')}
+                            />
+
+                            {/* 콘텐츠 */}
+                            <div className="relative z-[1] h-full grid place-items-center">
+                              <div className="flex flex-col items-center gap-3">
+                                {/* 원형 아바타 */}
+                                <span
+                                  className={[
+                                    'grid place-items-center w-[90px] h-[90px] rounded-full bg-white',
+                                    'border-2 shadow-sm transition-colors',
+                                    selected
+                                      ? tone.borderActive.replace(
+                                          'border-',
+                                          'border-',
+                                        )
+                                      : 'border-black/10',
+                                  ].join(' ')}
+                                >
+                                  <span className="scale-125">{o.icon}</span>
+                                </span>
+                                {/* 라벨 */}
+                                <span
+                                  className={`text-sm ${
+                                    selected
+                                      ? `${tone.label} font-semibold`
+                                      : 'text-stone-600'
+                                  }`}
+                                >
+                                  {o.title}
+                                </span>
+                              </div>
+                            </div>
+
+                            {/* 선택/호버 틴트 */}
+                            <div
+                              aria-hidden
+                              className={[
+                                'pointer-events-none absolute inset-0 rounded-2xl transition-opacity duration-300',
+                                tone.tint,
+                                selected
+                                  ? 'opacity-100'
+                                  : 'opacity-0 group-hover:opacity-100',
+                              ].join(' ')}
+                            />
+                          </button>
                         );
                       })}
                     </div>
@@ -543,7 +649,6 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
             </div>
           </div>
 
-          {/* 리모컨은 1단계에서만 노출 */}
           {currentStep === 0 && (
             <PreviewRemote
               title="테마 체험"
@@ -564,12 +669,17 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
                   onClick: () => openPreview('outdoor_wedding'),
                 },
               ]}
+              // ✅ 기존 top/translate 끊고, 컨테이너 기준으로 더 안쪽
+              className="top-auto translate-y-0 bottom-16 right-8 md:bottom-20 md:right-24 lg:right-40"
+              // 컨테이너(max-w-[1100px]) 우측에서 24px 안쪽 고정 (선택)
+              // style={{ right: 'max(1rem, calc((100vw - 1100px)/2 + 24px))' }}
             />
           )}
 
           {/* 이미지 모달 */}
           <ModalGallery
             open={previewOpen}
+            panelClassName="mx-4 md:mx-12 mt-6"
             title={
               previewTheme === 'bright_day'
                 ? '밝은 홀 예시'
@@ -588,8 +698,25 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
             open={signupOpen}
             onClose={() => setSignupOpen(false)}
             onConfirm={goSignup}
+            panelClassName="mx-4 md:mx-12"
             themeLabel={themeTitle ?? undefined}
             categoriesLabel={selectedCategoryTitles.join(', ')}
+            title={
+              <div className="flex items-center gap-2">
+                <span className="font-semibold">선택 내용 확인</span>
+                <button
+                  type="button"
+                  onClick={() => setShowHelp((v) => !v)}
+                  aria-expanded={showHelp}
+                  className="inline-flex items-center justify-center w-5 h-5 rounded-full text-xs
+                   bg-amber-500 text-white hover:bg-amber-600 focus:outline-none
+                   focus-visible:ring-2 focus-visible:ring-amber-500/50"
+                  aria-label="도움말 열기"
+                >
+                  ?
+                </button>
+              </div>
+            }
           />
         </div>
 

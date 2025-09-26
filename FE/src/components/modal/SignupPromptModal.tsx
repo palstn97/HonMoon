@@ -1,6 +1,7 @@
-import { X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { X, CheckCircle2 } from 'lucide-react';
 import clsx from 'clsx';
-import AnimatedModal from '../common/AnimatedModal';
+import BaseModal from '../common/BaseModal';
 
 type Props = {
   open: boolean;
@@ -8,7 +9,7 @@ type Props = {
   onConfirm: () => void;
   themeLabel?: string;
   categoriesLabel?: string;
-  size?: 'sm' | 'md' | 'lg' | 'xl';
+  panelClassName?: string; // (옵션) 모달 패널 여백/인셋 커스터마이즈
 };
 
 export default function SignupPromptModal({
@@ -17,75 +18,141 @@ export default function SignupPromptModal({
   onConfirm,
   themeLabel,
   categoriesLabel,
-  size = 'md',
+  panelClassName,
 }: Props) {
+  // 내부 진입 애니메이션 상태
+  const [entered, setEntered] = useState(false);
+  useEffect(() => {
+    if (open) {
+      // mount 직후 한프레임 뒤에 enter 클래스 켜기
+      const t = setTimeout(() => setEntered(true), 20);
+      return () => clearTimeout(t);
+    }
+    setEntered(false);
+  }, [open]);
+
   return (
-    <AnimatedModal open={open} onClose={onClose} size={size}>
-      <div className="overflow-hidden">
-        <div className="flex items-center justify-between px-8 py-6 border-b border-amber-100">
-          <h3 className="text-xl text-amber-900 font-semibold [font-family:Georgia,serif] tracking-wide">
-            선택한 정보로 회원가입하시겠어요?
-          </h3>
-          <button
-            onClick={onClose}
-            className="p-2 rounded-lg hover:bg-amber-50 transition-all duration-200 hover:scale-105 active:scale-95"
-            aria-label="닫기"
+    <BaseModal
+      isOpen={open}
+      onClose={onClose}
+      titleId="signup-prompt-title"
+      descId="signup-prompt-desc"
+      className={clsx('max-w-lg', panelClassName)}
+    >
+      {/* 패널 자체 애니메이션 */}
+      <div
+        className={clsx(
+          'transform transition-all duration-300 ease-out',
+          entered
+            ? 'opacity-100 translate-y-0 scale-100'
+            : 'opacity-0 translate-y-2 scale-[0.98]'
+        )}
+      >
+        {/* Header — LoginForm 톤과 동일(slate) */}
+        <div className="mb-6 flex flex-col items-center text-center">
+          <div className="mb-6 flex items-center justify-center">
+            <img
+              src="/logo_2.png"
+              alt="혼문 로고"
+              className="h-12 w-auto"
+              draggable={false}
+            />
+          </div>
+          <h2
+            id="signup-prompt-title"
+            className="text-lg font-semibold text-slate-900"
           >
-            <X className="w-5 h-5 text-amber-700" />
-          </button>
+            선택한 정보로 회원가입할까요?
+          </h2>
+          <p id="signup-prompt-desc" className="mt-1 text-sm text-slate-500">
+            다음 단계에서 계정을 만들면 선택 내용을 함께 저장합니다.
+          </p>
         </div>
 
-        <div className="px-8 py-6 text-sm text-amber-900/80 space-y-4 [font-family:Georgia,serif]">
+        {/* Content */}
+        <div className="space-y-4">
           {themeLabel && (
-            <div className="animate-fade-in">
-              <p className="flex flex-col sm:flex-row sm:items-center gap-1">
-                <span className="font-semibold text-amber-900 text-base">
-                  선택한 테마:
+            <div
+              className={clsx(
+                'rounded-xl border',
+                'border-slate-200 bg-white px-4 py-3'
+              )}
+            >
+              <p className="text-sm text-slate-600">
+                <span className="inline-flex items-center gap-2 font-medium text-slate-900">
+                  <CheckCircle2 className="h-4 w-4 text-slate-900" />
+                  선택한 테마
                 </span>
-                <span className="text-amber-700 bg-amber-50 px-3 py-1 rounded-full text-sm">
+                <span className="ml-2 rounded-full bg-slate-50 px-3 py-1 text-slate-700">
                   {themeLabel}
                 </span>
               </p>
             </div>
           )}
+
           {categoriesLabel && (
-            <div className="animate-fade-in animation-delay-100">
-              <p className="flex flex-col sm:flex-row sm:items-center gap-1">
-                <span className="font-semibold text-amber-900 text-base">
-                  준비 카테고리:
+            <div
+              className={clsx(
+                'rounded-xl border',
+                'border-slate-200 bg-white px-4 py-3'
+              )}
+            >
+              <p className="text-sm text-slate-600">
+                <span className="inline-flex items-center gap-2 font-medium text-slate-900">
+                  <CheckCircle2 className="h-4 w-4 text-slate-900" />
+                  준비 카테고리
                 </span>
-                <span className="text-amber-700 bg-amber-50 px-3 py-1 rounded-full text-sm">
+                <span className="ml-2 rounded-full bg-slate-50 px-3 py-1 text-slate-700">
                   {categoriesLabel}
                 </span>
               </p>
             </div>
           )}
-          <div className="animate-fade-in animation-delay-200">
-            <p className="text-sm text-amber-900/70 bg-amber-25 p-4 rounded-lg border border-amber-100">
+
+          <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+            <p className="text-sm text-slate-700">
               계속하면 선택한 내용이 회원가입 페이지로 함께 전달됩니다.
             </p>
           </div>
         </div>
 
-        <div className="px-8 py-6 flex flex-col sm:flex-row justify-end gap-3 bg-gradient-to-r from-amber-25 to-amber-50/30 border-t border-amber-100">
+        {/* Footer — LoginForm 버튼 톤과 동일 */}
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-end">
           <button
+            type="button"
             onClick={onClose}
             className={clsx(
-              'px-6 py-3 rounded-lg border border-amber-300 text-amber-900 hover:bg-white',
-              'transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] hover:shadow-md',
-              '[font-family:Georgia,serif] font-medium tracking-wide',
+              'px-5 py-3 rounded-xl border border-slate-300 text-slate-900 bg-white',
+              'transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]',
+              'hover:shadow-md focus:outline-none focus:ring-2 focus:ring-slate-300'
             )}
           >
             수정할래요
           </button>
           <button
+            type="button"
             onClick={onConfirm}
-            className="px-6 py-3 rounded-lg bg-gradient-to-r from-amber-600 to-amber-700 text-white hover:from-amber-700 hover:to-amber-800 transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] hover:shadow-lg [font-family:Georgia,serif] font-medium tracking-wide"
+            className={clsx(
+              'px-5 py-3 rounded-xl bg-slate-900 text-white',
+              'transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]',
+              'hover:shadow-md focus:outline-none focus:ring-2 focus:ring-slate-300'
+            )}
           >
             확인하고 가입하기
           </button>
         </div>
       </div>
-    </AnimatedModal>
+
+      {/* 닫기 버튼(우상단) — BaseModal에 없다면 아래처럼 추가 가능 */}
+      <button
+        onClick={onClose}
+        className="absolute right-3 top-3 inline-flex h-9 w-9 items-center justify-center
+                   rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100
+                   focus:outline-none focus:ring-2 focus:ring-slate-300"
+        aria-label="닫기"
+      >
+        <X className="h-5 w-5" />
+      </button>
+    </BaseModal>
   );
 }

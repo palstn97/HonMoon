@@ -92,17 +92,12 @@ export default function Budget() {
         <div className="mb-12">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">
-                예산 설정
-              </h1>
-              <p className="text-gray-600">예산 항목을 설정하고 관리하세요</p>
+
             </div>
 
-            {/* 카드 추천 배너 */}
-        <     CardBanner onNavigate={() => navigate('/budget/card-recommend')} />
 
             {/* 새로고침 버튼 */}
-            <button
+            {/* <button
               onClick={handleRetry}
               disabled={loading.isLoading}
               className="bg-white border hover:cursor-pointer border-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50 font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
@@ -123,11 +118,14 @@ export default function Budget() {
                 />
               </svg>
               새로고침
-            </button>
+            </button> */}
           </div>
 
+          {/* 카드 추천 배너 */}
+            <CardBanner onNavigate={() => navigate('/budget/card-recommend')} />
+
           {/* 에러 알림 (부분 로딩 실패) */}
-          {loading.error && isInitialized && (
+          {/* {loading.error && isInitialized && (
             <div className="mt-4 bg-orange-50 border border-orange-200 rounded-lg p-4">
               <div className="flex items-center gap-2">
                 <svg
@@ -170,7 +168,7 @@ export default function Budget() {
                 </button>
               </div>
             </div>
-          )}
+          )} */}
         </div>
 
         {/* 예산 통계 섹션 */}

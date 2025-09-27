@@ -98,6 +98,9 @@ export default function Budget() {
               <p className="text-gray-600">예산 항목을 설정하고 관리하세요</p>
             </div>
 
+            {/* 카드 추천 배너 */}
+        <     CardBanner onNavigate={() => navigate('/budget/card-recommend')} />
+
             {/* 새로고침 버튼 */}
             <button
               onClick={handleRetry}
@@ -213,8 +216,7 @@ export default function Budget() {
           />
         </div>
 
-        {/* 카드 추천 배너 */}
-        <CardBanner onNavigate={() => navigate('/budget/card-recommend')} />
+
       </div>
     </div>
   );

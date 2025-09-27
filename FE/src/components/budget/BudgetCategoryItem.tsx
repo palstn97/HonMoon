@@ -1,16 +1,23 @@
-// BudgetCategoryItem.tsx
+// src/components/budget/BudgetCategoryItem.tsx
 import React from 'react'
 import type { BudgetCategoryItemProps } from '../../types/budget'
 
-const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
+interface ExtendedBudgetCategoryItemProps extends BudgetCategoryItemProps {
+  isEmpty?: boolean;
+  onSetBudget?: () => void;
+}
+
+const BudgetCategoryItem: React.FC<ExtendedBudgetCategoryItemProps> = ({
   icon,
   title,
-  used,
-  total,
-  percentage,
+  used = 0,
+  total = 0,
+  percentage = 0,
   color,
   onEdit,
   onDelete,
+  isEmpty = false,
+  onSetBudget,
 }) => {
   const getColorClasses = (color: 'red' | 'yellow' | 'green') => {
     const colorMap = {
@@ -19,18 +26,21 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
         icon: 'bg-red-100',
         text: 'text-red-600',
         progress: 'bg-red-500',
+        border: 'border-red-200',
       },
       yellow: {
         bg: 'bg-yellow-50',
         icon: 'bg-yellow-100',
         text: 'text-yellow-600',
         progress: 'bg-yellow-500',
+        border: 'border-yellow-200',
       },
       green: {
         bg: 'bg-green-50',
         icon: 'bg-green-100',
         text: 'text-green-600',
         progress: 'bg-green-500',
+        border: 'border-green-200',
       },
     }
     return colorMap[color] || colorMap.yellow
@@ -38,6 +48,32 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
 
   const colorClasses = getColorClasses(color)
 
+  // 예산이 없는 경우 (빈 상태)
+  if (isEmpty) {
+    return (
+      <div className={`${colorClasses.bg} border-2 border-dashed ${colorClasses.border} rounded-2xl p-4 mb-4`}>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className={`${colorClasses.icon} w-8 h-8 rounded-full flex items-center justify-center`}>
+              {icon}
+            </div>
+            <div>
+              <h3 className="font-semibold text-gray-900">{title}</h3>
+              <p className="text-sm text-gray-500">예산을 등록해주세요</p>
+            </div>
+          </div>
+          <button
+            onClick={onSetBudget}
+            className={`${colorClasses.text} bg-white px-4 py-2 rounded-lg border ${colorClasses.border} hover:bg-gray-50 font-medium transition-colors text-sm`}
+          >
+            예산 설정
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  // 기존 예산 표시 로직
   return (
     <div className={`${colorClasses.bg} rounded-2xl p-4 mb-4`}>
       <div className="flex items-center justify-between mb-3">

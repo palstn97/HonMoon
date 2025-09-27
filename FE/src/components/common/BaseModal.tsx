@@ -18,7 +18,7 @@ export function BaseModal({
   descId = 'modal-desc',
   size = 'md',
   children,
-  className = ''
+  className = '',
 }: BaseModalProps) {
   // Lock scroll when modal is open
   useEffect(() => {
@@ -69,7 +69,7 @@ export function BaseModal({
           className="absolute right-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-slate-300"
           aria-label="Close modal"
         >
-          <X className="h-5 w-5" />
+          <X className="h-5 w-5 " />
         </button>
 
         {/* Content */}

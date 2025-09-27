@@ -27,7 +27,6 @@ const ModalGallery: React.FC<ModalGalleryProps> = ({
 }) => {
   const [isTransitioning, setIsTransitioning] = useState(false);
 
-  // Arrow key navigation
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -84,9 +83,7 @@ const ModalGallery: React.FC<ModalGalleryProps> = ({
           {/* Image Slider */}
           <div
             className="flex transition-transform duration-300 ease-in-out h-full"
-            style={{
-              transform: `translateX(-${index * 100}%)`,
-            }}
+            style={{ transform: `translateX(-${index * 100}%)` }}
           >
             {images.map((src, i) => (
               <div
@@ -104,14 +101,14 @@ const ModalGallery: React.FC<ModalGalleryProps> = ({
             ))}
           </div>
 
-          {/* Navigation Buttons - 여기로 이동! */}
+          {/* Navigation Buttons */}
           {images.length > 1 && (
             <>
               <button
                 onClick={handlePrev}
                 aria-label="이전 이미지"
                 disabled={isTransitioning}
-                className="absolute left-3 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/95 border border-slate-200 text-slate-700 hover:bg-white hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-300 shadow-sm transition-all disabled:opacity-50"
+                className="absolute left-3 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/95 border border-slate-200 text-slate-700 hover:bg-white hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-300 shadow-sm transition-all disabled:opacity-50 cursor-pointer"
               >
                 <ChevronLeft className="h-5 w-5" />
               </button>
@@ -119,7 +116,7 @@ const ModalGallery: React.FC<ModalGalleryProps> = ({
                 onClick={handleNext}
                 aria-label="다음 이미지"
                 disabled={isTransitioning}
-                className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/95 border border-slate-200 text-slate-700 hover:bg-white hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-300 shadow-sm transition-all disabled:opacity-50"
+                className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/95 border border-slate-200 text-slate-700 hover:bg-white hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-300 shadow-sm transition-all disabled:opacity-50 cursor-pointer"
               >
                 <ChevronRight className="h-5 w-5" />
               </button>

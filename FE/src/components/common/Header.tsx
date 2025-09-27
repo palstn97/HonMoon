@@ -203,12 +203,16 @@ export default function Header({
                 </button>
 
                 {isLoggedIn && (
-                  <div className="relative hidden lg:block" ref={themeRef}>
+                  <div
+                    className="hover:cursor-pointer relative hidden lg:block"
+                    ref={themeRef}
+                  >
                     <button
                       onClick={() => setThemeOpen((v) => !v)}
                       className={clsx(
                         'w-10 h-10 md:w-12 md:h-12 rounded-2xl inline-flex justify-center items-center',
                         'transition-all duration-300 hover:scale-110 backdrop-blur-md',
+                        'hover:cursor-pointer',
                         shouldBeTransparent
                           ? 'bg-white/20 border border-amber-200/20 hover:bg-amber-100/10 hover:border-amber-200/40'
                           : 'bg-black/5 border-none',
@@ -269,12 +273,12 @@ export default function Header({
                       'text-white border border-amber-300/30',
                       'shadow-lg shadow-amber-500/25 hover:shadow-xl hover:shadow-amber-500/40',
                       '[font-family:Georgia,serif] tracking-wide',
-                      'hover:scale-105 hover:-translate-y-0.5',
+                      'hover:scale-105 hover:-translate-y-0.5 hover:cursor-pointer',
                       'backdrop-blur-md',
                     )}
                   >
                     <LogOut size={16} />
-                    <span className="hidden md:inline">로그아웃</span>
+                    <span className="hidden md:inline ">로그아웃</span>
                   </button>
                 ) : isSignupMode ? (
                   <button
@@ -285,6 +289,7 @@ export default function Header({
                       'bg-white/20 hover:bg-amber-50/50 backdrop-blur-md',
                       'border border-amber-300/30 hover:border-amber-400/60',
                       '[font-family:Georgia,serif] tracking-wide',
+                      'hover:cursor-pointer',
                       textColorClass,
                       hoverColorClass,
                     )}

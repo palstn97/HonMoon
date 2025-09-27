@@ -438,10 +438,12 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
               <button
                 type="button"
                 onClick={() => setLoginOpen(true)}
-                className="text-sm underline decoration-amber-700/40 hover:decoration-amber-700 hover:text-amber-800 focus:outline-none focus:ring-2 focus:ring-amber-700/40 rounded px-2 py-1"
+                className="hover:cursor-pointer text-base md:text-lg  underline
+             decoration-amber-700/40 hover:decoration-amber-700 hover:text-amber-800
+             focus:outline-none focus:ring-2 focus:ring-amber-700/40 rounded px-2 py-1"
               >
                 이미 계정이 있으신가요?{' '}
-                <span className="font-semibold">로그인</span>
+                <span className="font-extrabold">로그인</span>
               </button>
             </div>
 
@@ -534,7 +536,7 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
                             }
                             className={[
                               // 크기/레이아웃
-                              'group relative w-[260px] h-[200px] rounded-2xl p-5 text-center',
+                              'hover:cursor-pointer group relative w-[260px] h-[200px] rounded-2xl p-5 text-center',
                               'transition-all duration-300',
                               // 글래스 카드 바디
                               'bg-white/70 backdrop-blur supports-[backdrop-filter]:bg-white/60',
@@ -624,6 +626,8 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
                         bgColor: 'bg-white',
                         hoverColor: 'hover:bg-amber-50',
                         iconBgColor: 'bg-gray-100',
+                        className:
+                          'grid grid-cols-2 sm:grid-cols-3 gap-3 md:gap-4',
                       }))}
                     />
                   )}

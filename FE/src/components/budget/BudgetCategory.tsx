@@ -5,7 +5,8 @@ import {
   selectBudgets, 
   selectCategoryOptions, 
   selectLoading, 
-  selectError 
+  selectError,
+  importanceToColor 
 } from '../../store/budgetStore';
 import BudgetCategoryItem from './BudgetCategoryItem';
 import BudgetCategoryModal from './BudgetCategoryModal';
@@ -53,7 +54,7 @@ const BudgetCategory: React.FC = () => {
   }, [availableCategoryOptions, selectedCategoryId]);
 
   // 모달 열기/닫기 핸들러들
-  const openAddModal = () => {
+  const openAddModal = (categoryId?: number, importance?: Importance) => {
     if (availableCategoryOptions.length === 0) {
       alert('추가할 수 있는 카테고리가 없습니다. 모든 체크리스트 항목에 대해 예산이 이미 설정되었습니다.');
       return;
@@ -66,8 +67,11 @@ const BudgetCategory: React.FC = () => {
       initialData: null 
     });
     
-    // 첫 번째 사용 가능한 옵션으로 초기화
-    if (availableCategoryOptions.length > 0) {
+    // 특정 카테고리가 지정되었으면 그것을 사용, 아니면 첫 번째 사용 가능한 옵션
+    if (categoryId && importance) {
+      setSelectedCategoryId(categoryId);
+      setSelectedImportance(importance);
+    } else if (availableCategoryOptions.length > 0) {
       setSelectedCategoryId(availableCategoryOptions[0].id);
       setSelectedImportance(availableCategoryOptions[0].importance);
     }
@@ -158,7 +162,7 @@ const BudgetCategory: React.FC = () => {
   };
 
   // 에러 상태
-  if (error && !loading && budgets.length === 0) {
+  if (error && !loading && categoryOptions.length === 0) {
     return (
       <div className="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden">
         <div className="p-6">
@@ -168,7 +172,7 @@ const BudgetCategory: React.FC = () => {
               <p className="text-red-600 mb-4">데이터를 불러오는데 실패했습니다.</p>
               <p className="text-gray-500 text-sm mb-4">{error}</p>
               <button
-                onClick={() => actions.initialize()} // 실제로는 coupleId 전달
+                onClick={() => actions.initialize()}
                 className="bg-yellow-500 text-white px-4 py-2 rounded-lg hover:bg-yellow-600 font-medium transition-colors"
               >
                 다시 시도
@@ -203,7 +207,7 @@ const BudgetCategory: React.FC = () => {
             <div>
               <h2 className="text-xl font-bold text-gray-900">예산 관리</h2>
               <p className="text-gray-600">체크리스트 항목별 예산을 설정하고 관리하세요</p>
-              {error && budgets.length > 0 && (
+              {error && categoryOptions.length > 0 && (
                 <p className="text-orange-600 text-sm mt-1">
                   ⚠️ {error} (기존 데이터를 표시 중입니다)
                 </p>
@@ -215,7 +219,7 @@ const BudgetCategory: React.FC = () => {
               )}
             </div>
             <button
-              onClick={openAddModal}
+              onClick={() => openAddModal()}
               disabled={loading || availableCategoryOptions.length === 0}
               className="bg-yellow-500 text-white px-4 py-2 rounded-lg hover:bg-yellow-600 font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               title={availableCategoryOptions.length === 0 ? '추가할 수 있는 카테고리가 없습니다' : '예산 추가'}
@@ -225,32 +229,15 @@ const BudgetCategory: React.FC = () => {
           </div>
 
           {/* 카테고리 목록 또는 빈 상태 */}
-          {budgets.length === 0 ? (
+          {categoryOptions.length === 0 ? (
             <div className="text-center py-12">
               <div className="text-gray-400 text-lg mb-2">📊</div>
-              {categoryOptions.length === 0 ? (
-                <>
-                  <p className="text-gray-500 mb-4">체크리스트 데이터를 불러오는 중...</p>
-                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-yellow-500 mx-auto"></div>
-                </>
-              ) : (
-                <>
-                  <p className="text-gray-500 mb-4">아직 설정된 예산이 없습니다.</p>
-                  <p className="text-gray-400 text-sm mb-4">
-                    회원가입 시 선택한 {categoryOptions.length}개의 카테고리에 대해 예산을 설정할 수 있습니다.
-                  </p>
-                  <button 
-                    onClick={openAddModal} 
-                    disabled={loading || availableCategoryOptions.length === 0}
-                    className="text-yellow-600 hover:text-yellow-700 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    첫 번째 예산 설정하기
-                  </button>
-                </>
-              )}
+              <p className="text-gray-500 mb-4">체크리스트 데이터를 불러오는 중...</p>
+              <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-yellow-500 mx-auto"></div>
             </div>
           ) : (
             <div className="space-y-4">
+              {/* 예산이 설정된 카테고리들 */}
               {budgets.map((budget) => (
                 <BudgetCategoryItem
                   key={budget.id}
@@ -265,27 +252,17 @@ const BudgetCategory: React.FC = () => {
                 />
               ))}
               
-              {/* 아직 설정되지 않은 카테고리 알림 */}
-              {availableCategoryOptions.length > 0 && (
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-blue-700 font-medium">
-                        예산 설정이 필요한 카테고리가 {availableCategoryOptions.length}개 더 있습니다
-                      </p>
-                      <p className="text-blue-600 text-sm mt-1">
-                        {availableCategoryOptions.map(opt => opt.name).join(', ')}
-                      </p>
-                    </div>
-                    <button
-                      onClick={openAddModal}
-                      className="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700 transition-colors"
-                    >
-                      설정하기
-                    </button>
-                  </div>
-                </div>
-              )}
+              {/* 예산이 설정되지 않은 카테고리들 */}
+              {availableCategoryOptions.map((category) => (
+                <BudgetCategoryItem
+                  key={category.id}
+                  icon={category.icon}
+                  title={category.name}
+                  color={importanceToColor(category.importance)}
+                  isEmpty={true}
+                  onSetBudget={() => openAddModal(category.id, category.importance)}
+                />
+              ))}
             </div>
           )}
         </div>

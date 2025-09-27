@@ -15,8 +15,8 @@ import type {
   Importance,
 } from '../types/budget';
 
-// API 기본 URL
-const API_BASE_URL = 'http://j13a606.p.ssafy.io:8081';
+// API 기본 URL - 프록시 사용으로 빈 문자열
+const API_BASE_URL = '';
 
 // 토큰 찾기 유틸리티 함수
 const getToken = (): string | null => {
@@ -38,38 +38,38 @@ const getToken = (): string | null => {
   return token;
 };
 
-// coupleId 조회 유틸리티 함수 - API 명세서에 따라 /api/users/me 사용
-const getCoupleId = async (): Promise<number | null> => {
+// coupleId 조회 유틸리티 함수 - 저장된 정보에서 가져오기
+const getCoupleId = (): number | null => {
   try {
-    const token = getToken();
-    if (!token) {
-      console.warn('인증 토큰이 없습니다.');
-      return null;
-    }
-
-    const response = await fetch(`${API_BASE_URL}/api/users/me`, {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`,
-      },
-    });
-
-    if (!response.ok) {
-      console.error(`사용자 정보 조회 실패: ${response.status}`);
-      return null;
-    }
-
-    const userData = await response.json();
-    console.log('사용자 정보:', userData);
+    // 1. localStorage에서 직접 찾기
+    let coupleId = localStorage.getItem('coupleId');
     
-    // API 응답이 배열로 오므로 첫 번째 요소에서 coupleId 추출
-    if (Array.isArray(userData) && userData.length > 0) {
-      return userData[0].coupleId || null;
+    if (coupleId) {
+      return parseInt(coupleId);
     }
-    
-    // 혹시 객체로 올 경우를 대비한 fallback
-    return userData.coupleId || null;
+
+    // 2. user-storage에서 찾기
+    const userStorage = localStorage.getItem('user-storage');
+    if (userStorage) {
+      const parsed = JSON.parse(userStorage);
+      coupleId = parsed?.state?.coupleId || parsed?.coupleId;
+      if (coupleId) {
+        return parseInt(coupleId.toString());
+      }
+    }
+
+    // 3. checklist-storage에서 찾기 (ChecklistStore에서 persist로 저장한 것)
+    const checklistStorage = localStorage.getItem('checklist-storage');
+    if (checklistStorage) {
+      const parsed = JSON.parse(checklistStorage);
+      coupleId = parsed?.state?.coupleId || parsed?.coupleId;
+      if (coupleId) {
+        return parseInt(coupleId.toString());
+      }
+    }
+
+    console.warn('저장된 coupleId를 찾을 수 없습니다.');
+    return null;
   } catch (error) {
     console.error('coupleId 조회 실패:', error);
     return null;
@@ -79,7 +79,7 @@ const getCoupleId = async (): Promise<number | null> => {
 // ========== 유틸리티 함수들 ==========
 
 // 중요도에 따른 색상 매핑
-const importanceToColor = (importance: Importance) => {
+export const importanceToColor = (importance: Importance) => {
   const colorMap = {
     REQUIRED: 'red' as const,
     IMPORTANT: 'yellow' as const,
@@ -224,31 +224,34 @@ export const useBudgetStore = create<BudgetState>()(
 
       // 액션들
       actions: {
-        // 초기화 (자동으로 coupleId 조회하고 데이터 로딩)
+        // 초기화 (저장된 coupleId 사용)
         initialize: async () => {
           console.log('Budget Store 초기화 시작...');
           set({ loading: { isLoading: true, error: null } });
           
           try {
-            // 1단계: coupleId 조회
-            console.log('1단계: coupleId 조회 중...');
-            const coupleId = await getCoupleId();
+            // 1단계: 저장된 coupleId 조회
+            console.log('1단계: 저장된 coupleId 조회 중...');
+            const coupleId = getCoupleId(); // 동기 함수로 변경
             console.log('조회된 coupleId:', coupleId);
             
             if (!coupleId) {
-              throw new Error('커플 정보를 찾을 수 없습니다. 로그인 상태를 확인해주세요.');
+              throw new Error('저장된 커플 정보를 찾을 수 없습니다. 로그인이 필요하거나 체크리스트를 먼저 설정해주세요.');
             }
             
             // 2단계: coupleId 설정
             set({ coupleId });
             console.log('coupleId 스토어에 설정 완료');
             
-            // 3단계: 데이터 로딩
-            console.log('2단계: 예산 데이터 로딩 중...');
-            await get().actions.fetchBudgets();
+            // 3단계: 체크리스트와 예산 데이터 병렬 로딩
+            console.log('3단계: 체크리스트와 예산 데이터 로딩 중...');
+            await Promise.all([
+              get().actions.fetchChecklists(),
+              get().actions.fetchBudgets()
+            ]);
             
             // 4단계: 통계 계산
-            console.log('3단계: 통계 계산 중...');
+            console.log('4단계: 통계 계산 중...');
             get().actions.calculateStats();
             
             console.log('Budget Store 초기화 완료!');
@@ -270,55 +273,63 @@ export const useBudgetStore = create<BudgetState>()(
           set({ coupleId });
         },
 
-        // 체크리스트 조회 - coupleId 기반
+        // 체크리스트 조회 - 임시로 하드코딩된 데이터 사용
         fetchChecklists: async () => {
           const { coupleId } = get();
           console.log('fetchChecklists - coupleId:', coupleId);
           
           if (!coupleId) {
             console.warn('coupleId가 없어서 체크리스트를 조회할 수 없습니다.');
-            set({ 
-              loading: { isLoading: false, error: 'coupleId가 설정되지 않았습니다.' }
-            });
             return;
           }
 
           try {
-            const token = getToken();
-            if (!token) {
-              throw new Error('인증 토큰이 없습니다. 로그인이 필요합니다.');
-            }
-
-            console.log(`예산 API 호출: /api/budget/list/${coupleId}`);
-            const response = await fetch(`${API_BASE_URL}/api/budget/list/${coupleId}`, {
-              method: 'GET',
-              headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`,
+            // 임시 하드코딩된 체크리스트 데이터
+            const mockChecklistData = [
+              {
+                id: 1,
+                categoryId: 1,
+                categoryName: "웨딩홀",
+                isCompleted: false,
+                importance: "REQUIRED"
               },
-            });
+              {
+                id: 2,
+                categoryId: 2,
+                categoryName: "스튜디오",
+                isCompleted: false,
+                importance: "IMPORTANT"
+              },
+              {
+                id: 3,
+                categoryId: 3,
+                categoryName: "드레스",
+                isCompleted: true,
+                importance: "REQUIRED"
+              },
+              {
+                id: 4,
+                categoryId: 4,
+                categoryName: "메이크업",
+                isCompleted: false,
+                importance: "OPTIONAL"
+              }
+            ];
 
-            if (!response.ok) {
-              throw new Error(`서버 오류: ${response.status}`);
-            }
+            console.log('임시 체크리스트 데이터 사용:', mockChecklistData);
 
-            const budgetData = await response.json();
-            console.log('예산 API 응답:', budgetData);
-            
-            const budgetsArray = Array.isArray(budgetData) ? budgetData : [];
-
-            // 예산 데이터에서 체크리스트 정보 추출
-            const checklists: ChecklistResponseDto[] = budgetsArray.map((budget: any) => ({
-              id: budget.checklistId || budget.id,
-              categoryId: budget.checklistId || budget.id,
-              categoryName: budget.categoryName,
-              isCompleted: budget.isCompleted || false,
-              importance: budget.importance || 'IMPORTANT',
+            // ChecklistResponseDto로 변환
+            const checklists: ChecklistResponseDto[] = mockChecklistData.map((item: any) => ({
+              id: item.id,
+              categoryId: item.categoryId,
+              categoryName: item.categoryName,
+              isCompleted: item.isCompleted || false,
+              importance: item.importance || 'IMPORTANT',
             }));
 
             const categoryOptions = checklists.map(checklistToCategoryOption);
             
-            console.log('추출된 체크리스트:', checklists);
+            console.log('처리된 체크리스트:', checklists);
             console.log('생성된 카테고리 옵션:', categoryOptions);
             
             set({ 

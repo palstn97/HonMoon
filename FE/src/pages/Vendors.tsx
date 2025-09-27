@@ -421,6 +421,7 @@ export default function Vendors() {
                   categories={categories}
                   selectedCategory={selectedCategory}
                   onCategoryClick={handleCategoryClick}
+                  className="hover:cursor-pointer"
                 />
 
                 <StoresLists
@@ -540,11 +541,15 @@ export default function Vendors() {
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
-                  className="text-sm md:text-base rounded-lg border border-amber-200 bg-white px-4 py-2.5 shadow-sm w-full sm:w-auto focus:ring-2 focus:ring-amber-400 focus:border-transparent transition-all duration-200 text-amber-900"
+                  className="text-xs md:text-sm rounded-md border border-amber-200/80 bg-white/95 backdrop-blur-sm px-3 py-1.5
+             shadow-sm hover:shadow-md w-full sm:w-auto
+             focus:ring-2 focus:ring-amber-400/70 focus:border-amber-300 focus:shadow-lg
+             transition-all duration-200 ease-out text-amber-800 cursor-pointer
+             active:scale-[0.99] hover:scale-[1.01]"
                 >
-                  <option>인기순</option>
-                  <option>가격 낮은순</option>
-                  <option>가격 높은순</option>
+                  <option value="popular">인기순</option>
+                  <option value="priceAsc">가격 낮은순</option>
+                  <option value="priceDesc">가격 높은순</option>
                 </select>
               </div>
 
@@ -563,7 +568,7 @@ export default function Vendors() {
                   <button
                     type="button"
                     onClick={handleResetFilters}
-                    className="bg-amber-600 text-white px-6 py-3 rounded-lg hover:bg-amber-700 transition"
+                    className="hover:cursor-pointer bg-amber-600 text-white px-6 py-3 rounded-lg hover:bg-amber-700 transition"
                   >
                     전체 업체 보기
                   </button>
@@ -573,7 +578,7 @@ export default function Vendors() {
               {/* 카드 그리드 */}
               {filteredVendors.length > 0 && (
                 <div className="mt-2 mb-24">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8 xl:gap-10">
+                  <div className="hover:cursor-pointer grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8 xl:gap-10">
                     {filteredVendors.map((v) => (
                       <ContentsCards
                         key={v.id}

@@ -10,7 +10,6 @@ type Props = {
   themeLabel?: string;
   categoriesLabel?: string;
   panelClassName?: string; // (옵션) 모달 패널 여백/인셋 커스터마이즈
-  title?: Element | React.ReactNode; // 추가
 };
 
 export default function SignupPromptModal({
@@ -46,7 +45,7 @@ export default function SignupPromptModal({
           'transform transition-all duration-300 ease-out',
           entered
             ? 'opacity-100 translate-y-0 scale-100'
-            : 'opacity-0 translate-y-2 scale-[0.98]'
+            : 'opacity-0 translate-y-2 scale-[0.98]',
         )}
       >
         {/* Header — LoginForm 톤과 동일(slate) */}
@@ -76,7 +75,7 @@ export default function SignupPromptModal({
             <div
               className={clsx(
                 'rounded-xl border',
-                'border-slate-200 bg-white px-4 py-3'
+                'border-slate-200 bg-white px-4 py-3',
               )}
             >
               <p className="text-sm text-slate-600">
@@ -95,7 +94,7 @@ export default function SignupPromptModal({
             <div
               className={clsx(
                 'rounded-xl border',
-                'border-slate-200 bg-white px-4 py-3'
+                'border-slate-200 bg-white px-4 py-3',
               )}
             >
               <p className="text-sm text-slate-600">
@@ -125,7 +124,8 @@ export default function SignupPromptModal({
             className={clsx(
               'px-5 py-3 rounded-xl border border-slate-300 text-slate-900 bg-white',
               'transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]',
-              'hover:shadow-md focus:outline-none focus:ring-2 focus:ring-slate-300'
+              'hover:shadow-md focus:outline-none focus:ring-2 focus:ring-slate-300',
+              'hover:cursor-pointer',
             )}
           >
             수정할래요
@@ -134,9 +134,10 @@ export default function SignupPromptModal({
             type="button"
             onClick={onConfirm}
             className={clsx(
-              'px-5 py-3 rounded-xl bg-slate-900 text-white',
+              'px-5 py-3 rounded-xl bg-slate-900 text-white ',
               'transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]',
-              'hover:shadow-md focus:outline-none focus:ring-2 focus:ring-slate-300'
+              'hover:shadow-md focus:outline-none focus:ring-2 focus:ring-slate-300',
+              'hover:cursor-pointer',
             )}
           >
             확인하고 가입하기

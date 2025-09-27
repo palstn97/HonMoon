@@ -11,7 +11,6 @@ const Landing: React.FC = () => {
   const loginUser = useUserStore((state) => state.login);
 
   useEffect(() => {
-    // 컴포넌트 마운트 후 애니메이션 트리거
     const timer = setTimeout(() => setIsLoaded(true), 300);
     return () => clearTimeout(timer);
   }, []);
@@ -28,20 +27,10 @@ const Landing: React.FC = () => {
     password: string,
   ): Promise<{ ok: boolean; message?: string }> => {
     try {
-      // const { user, token } = await loginUser({ email, password }); // { user, token: string | null }
       const success = await loginUser(email, password);
-
       if (!success) {
         return { ok: false, message: '로그인 토큰이 없습니다.' };
       }
-
-      // // ✅ localStorage는 string만 허용
-      // localStorage.setItem('authToken', token);
-
-      // // ✅ userId는 응답의 user 안에서 뽑자. (id, userId, email 중 있는 값 우선)
-      // localStorage.setItem('userId', String(user.id));
-      // localStorage.setItem('userEmail', user.email);
-
       setIsModalOpen(false);
       navigate('/home');
       return { ok: true };
@@ -55,78 +44,100 @@ const Landing: React.FC = () => {
 
   return (
     <div className="font-serif overflow-x-hidden">
-      {/* 메인 섹션 - 배경 이미지와 오버레이 */}
+      {/* 메인 섹션 - 배경 이미지 + 오버레이 (인라인 스타일 제거) */}
       <section
-        className="h-screen relative flex flex-col justify-center items-center bg-cover text-white text-center"
-        style={{
-          backgroundImage:
-            "linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('/coupleImg/couple_img_5.jpg')",
-          backgroundPosition: 'center 60%',
-          backgroundSize: 'cover',
-          backgroundRepeat: 'no-repeat',
-        }}
+        className="
+          relative h-screen flex flex-col items-center justify-center text-white text-center overflow-hidden
+          bg-no-repeat bg-cover
+          bg-[url('/coupleImg/couple_img_5.jpg')]
+    bg-[position:50%_68%]
+    lg:bg-[position:50%_45%]
+    xl:bg-[position:50%_40%]
+        "
       >
+        {/* 그라디언트 오버레이 */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/30 to-black/30 pointer-events-none" />
+
         {/* 로그인 버튼 - 우상단 */}
         <button
           onClick={handleLogin}
-          className="absolute top-8 right-8 px-4 py-2 border border-white/80 bg-white/10 text-white text-sm cursor-pointer rounded-full transition-all duration-300 font-medium backdrop-blur-lg whitespace-nowrap hover:bg-white/20 hover:-translate-y-0.5"
+          className="
+            absolute top-8 right-8 rounded-full px-4 py-2 text-sm font-medium cursor-pointer whitespace-nowrap
+            border border-white/80 bg-white/10 text-white backdrop-blur-lg
+            transition-all duration-300 hover:bg-white/20 hover:-translate-y-0.5
+          "
         >
           로그인
         </button>
 
         {/* 로고 이미지 (상단 중앙) */}
-        <div className="absolute top-16 left-1/2 transform -translate-x-1/2 flex items-center justify-center select-none">
+        <div className="absolute top-16 left-1/2 -translate-x-1/2 transform select-none flex items-center justify-center">
           <img
             src="/logo_2.png"
             alt="혼문 로고"
             draggable={false}
-            className="h-28 md:h-36 lg:h-40 w-auto pointer-events-none"
-            style={{
-              filter:
-                'brightness(1.2) contrast(1.3) drop-shadow(2px 2px 8px rgba(0,0,0,0.7))',
-            }}
+            className="
+              h-28 md:h-36 lg:h-40 w-auto pointer-events-none
+              filter brightness-110 contrast-125 drop-shadow-[2px_2px_8px_rgba(0,0,0,0.7)]
+            "
           />
         </div>
 
         {/* 중앙 컨텐츠 */}
-        <div className="max-w-2xl px-8 z-10 flex flex-col items-center justify-center h-full">
+        <div className="z-10 flex h-full max-w-2xl flex-col items-center justify-center px-8">
+          {/* 헤드라인 */}
           <div
-            className={`transition-all duration-1000 ease-out ${
-              isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-            }`}
-            style={{ transitionDelay: '0.3s' }}
+            className={`
+              transition-all duration-1000 ease-out
+              ${
+                isLoaded
+                  ? 'opacity-100 translate-y-0'
+                  : 'opacity-0 translate-y-8'
+              }
+              delay-300
+            `}
           >
-            <p
-              className="text-3xl font-light tracking-wider mb-4 leading-snug text-[#FAEBD7] text-center"
-              style={{ textShadow: '2px 2px 4px rgba(0,0,0,0.5)' }}
-            >
+            <p className="text-3xl font-light tracking-wider mb-4 leading-snug text-[#FAEBD7] text-center drop-shadow">
               웨딩 플래닝 전문가가 제공하는 가이드
             </p>
           </div>
 
+          {/* 서브텍스트 */}
           <div
-            className={`transition-all duration-1000 ease-out ${
-              isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-            }`}
-            style={{ transitionDelay: '0.6s' }}
+            className={`
+              transition-all duration-1000 ease-out
+              ${
+                isLoaded
+                  ? 'opacity-100 translate-y-0'
+                  : 'opacity-0 translate-y-8'
+              }
+              delay-500
+            `}
           >
-            <p
-              className="text-xl font-light tracking-wide mb-8 leading-relaxed text-[#F5F5DC] text-center"
-              style={{ textShadow: '1px 1px 3px rgba(0,0,0,0.5)' }}
-            >
+            <p className="text-xl font-light tracking-wide mb-8 leading-relaxed text-[#F5F5DC] text-center drop-shadow">
               스마트하고 체계적인 결혼 준비를 시작하세요
             </p>
           </div>
 
+          {/* 시작 버튼 */}
           <div
-            className={`transition-all duration-1000 ease-out ${
-              isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-            }`}
-            style={{ transitionDelay: '0.9s' }}
+            className={`
+              transition-all duration-1000 ease-out
+              ${
+                isLoaded
+                  ? 'opacity-100 translate-y-0'
+                  : 'opacity-0 translate-y-8'
+              }
+              delay-700
+            `}
           >
             <button
               onClick={handleStartClick}
-              className="px-8 py-3 bg-transparent text-white text-lg cursor-pointer rounded-lg transition-all duration-300 font-medium tracking-wide hover:bg-white hover:text-gray-800 hover:-translate-y-0.5 border border-white/30 hover:border-white"
+              className="
+                rounded-lg border border-white/30 px-8 py-3 text-lg font-medium tracking-wide cursor-pointer
+                bg-transparent text-white transition-all duration-300
+                hover:bg-white hover:text-gray-800 hover:-translate-y-0.5 hover:border-white
+              "
             >
               시작하기
             </button>

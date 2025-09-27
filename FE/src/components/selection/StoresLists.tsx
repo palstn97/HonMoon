@@ -45,7 +45,7 @@ export default function StoresLists({
                 key={c.id}
                 type="button"
                 onClick={() => onCategoryClick(c.id)}
-                className={`rounded-full border transition
+                className={`rounded-full border transition cursor-pointer
                   ${compact ? 'px-2.5 py-1 text-[11px]' : 'px-3 py-1.5 text-xs'}
                   ${
                     active
@@ -95,7 +95,7 @@ export default function StoresLists({
                 aria-pressed={active}
                 aria-current={active ? 'true' : undefined}
                 className={`
-                  relative w-full group flex items-center gap-2
+                  relative w-full group flex items-center gap-2 cursor-pointer
                   ${
                     compact
                       ? 'rounded-md px-2.5 py-1.5'

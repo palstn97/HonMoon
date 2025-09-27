@@ -96,12 +96,14 @@ export interface BudgetCategoryFormData {
 export interface BudgetCategoryItemProps {
   icon: string;
   title: string;
-  used: number;
-  total: number;
-  percentage: number;
+  used?: number;        // 선택적
+  total?: number;       // 선택적
+  percentage?: number;  // 선택적
   color: 'red' | 'yellow' | 'green';
-  onEdit: () => void;
-  onDelete: () => void;
+  onEdit?: () => void;    // 선택적
+  onDelete?: () => void;  // 선택적
+  isEmpty?: boolean;      // 새로 추가
+  onSetBudget?: () => void; // 새로 추가
 }
 
 // RecentExpenses용 타입

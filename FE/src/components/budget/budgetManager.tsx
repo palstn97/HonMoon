@@ -1,204 +1,272 @@
-// import React, { useEffect, useState } from 'react';
-// import { useBudgetStore } from '../../store/budgetStore';
+import React, { useState } from 'react';
+import { TrendingUp, Trash2, Edit3, Check, X, Camera, Shirt, Palette, Home, MoreHorizontal } from 'lucide-react';
 
-// const BudgetManager: React.FC = () => {
-//   const { budgets, checklists, loading, error, coupleId, actions } = useBudgetStore();
-//   const [showForm, setShowForm] = useState(false);
-//   const [editingId, setEditingId] = useState<number | null>(null);
+const BudgetManager = () => {
+  const [budgets, setBudgets] = useState([
+    {
+      id: 1,
+      category: '스튜디오',
+      spent: 0,
+      total: 0,
+    },
+    {
+      id: 2,
+      category: '드레스',
+      spent: 0,
+      total: 0,
+    },
+    {
+      id: 3,
+      category: '메이크업',
+      spent: 0,
+      total: 0,
+    },
+    {
+      id: 4,
+      category: '웨딩홀',
+      spent: 0,
+      total: 0,
+    },
+    {
+      id: 5,
+      category: '기타',
+      spent: 0,
+      total: 0,
+    }
+  ]);
 
-//   // 폼 상태
-//   const [selectedChecklistId, setSelectedChecklistId] = useState<number>(0);
-//   const [total, setTotal] = useState<number>(0);
+  const [editingBudget, setEditingBudget] = useState<number | null>(null);
+  const [budgetInput, setBudgetInput] = useState<string>('');
 
-//   // 초기 데이터 불러오기
-//   useEffect(() => {
-//     if (coupleId) {
-//       actions.fetchBudgets();
-//       actions.fetchChecklists();
-//     }
-//   }, [coupleId, actions]);
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat('ko-KR').format(amount || 0);
+  };
 
-//   // 저장 (등록 or 수정)
-//   const handleSave = async () => {
-//     if (!total || total <= 0) {
-//       alert('예산 금액을 입력해주세요.');
-//       return;
-//     }
-//     if (!selectedChecklistId) {
-//       alert('체크리스트를 선택해주세요.');
-//       return;
-//     }
+  const calculatePercentage = (spent: number, total: number) => {
+    if (!total || total === 0) return 0;
+    return Math.round((spent / total) * 100);
+  };
 
-//     try {
-//       if (editingId) {
-//         await actions.updateBudget(editingId, {
-//           checklistId: selectedChecklistId,
-//           total,
-//           spentAmount: 0,
-//         });
-//         setEditingId(null);
-//       } else {
-//         await actions.createBudget({
-//           checklistId: selectedChecklistId,
-//           total,
-//           spentAmount: 0,
-//         });
-//       }
-//       setShowForm(false);
-//       setSelectedChecklistId(0);
-//       setTotal(0);
-//     } catch (err: any) {
-//       alert(err.message || '예산 저장 실패');
-//     }
-//   };
+  const getProgressBarColor = (percentage: number) => {
+    if (percentage >= 90) return 'bg-red-500';
+    if (percentage >= 70) return 'bg-yellow-500';
+    return 'bg-green-500';
+  };
 
-//   // 삭제
-//   const handleDelete = async (id: number) => {
-//     if (!window.confirm('정말 삭제하시겠습니까?')) return;
-//     try {
-//       await actions.deleteBudget(id);
-//     } catch (err: any) {
-//       alert(err.message || '예산 삭제 실패');
-//     }
-//   };
+  const getPercentageColor = (percentage: number) => {
+    if (percentage >= 90) return 'text-red-500';
+    if (percentage >= 70) return 'text-yellow-600';
+    return 'text-green-500';
+  };
 
-//   // 수정 버튼 클릭
-//   const handleEdit = (budgetId: number, checklistId: number, total: number) => {
-//     setEditingId(budgetId);
-//     setSelectedChecklistId(checklistId);
-//     setTotal(total);
-//     setShowForm(true);
-//   };
+  const handleEditBudget = (budgetId: number, currentTotal: number) => {
+    setEditingBudget(budgetId);
+    setBudgetInput(currentTotal > 0 ? String(currentTotal) : '');
+  };
 
-//   if (loading) {
-//     return <p className="text-gray-500">로딩 중...</p>;
-//   }
+  const handleSaveBudget = (budgetId: number) => {
+    const cleanInput = budgetInput.replace(/,/g, '');
+    const amount = parseInt(cleanInput, 10);
+    if (amount > 0 && !isNaN(amount)) {
+      setBudgets(prev => prev.map(budget => 
+        budget.id === budgetId 
+          ? { ...budget, total: amount }
+          : budget
+      ));
+    }
+    setEditingBudget(null);
+    setBudgetInput('');
+  };
 
-//   if (error) {
-//     return <p className="text-red-500">에러: {error}</p>;
-//   }
+  const handleCancelEdit = () => {
+    setEditingBudget(null);
+    setBudgetInput('');
+  };
 
-//   return (
-//     <div className="p-6 bg-white rounded-lg shadow-md">
-//       <h2 className="text-xl font-bold mb-4">예산 관리</h2>
+  const formatInputValue = (value: string) => {
+    const numericValue = value.replace(/[^0-9]/g, '');
+    if (numericValue === '') return '';
+    return new Intl.NumberFormat('ko-KR').format(parseInt(numericValue, 10));
+  };
 
-//       {/* 데이터 없음 */}
-//       {budgets.length === 0 && !showForm && (
-//         <div className="text-center">
-//           <p className="mb-4 text-gray-600">예산을 입력해주세요</p>
-//           <button
-//             onClick={() => setShowForm(true)}
-//             className="px-4 py-2 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600"
-//           >
-//             예산 등록
-//           </button>
-//         </div>
-//       )}
+  // 총계 계산
+  const totalBudget = budgets.reduce((sum, budget) => sum + budget.total, 0);
+  const totalSpent = budgets.reduce((sum, budget) => sum + budget.spent, 0);
+  const remainingBudget = totalBudget - totalSpent;
 
-//       {/* 입력 폼 */}
-//       {showForm && (
-//         <div className="space-y-4 mb-6">
-//           {/* 체크리스트 선택 */}
-//           <div>
-//             <label className="block mb-1 text-sm text-gray-700">카테고리 선택</label>
-//             <select
-//               value={selectedChecklistId}
-//               onChange={(e) => setSelectedChecklistId(Number(e.target.value))}
-//               className="w-full p-2 border rounded"
-//             >
-//               <option value={0}>카테고리를 선택하세요</option>
-//               {checklists.map((cl) => (
-//                 <option key={cl.id} value={cl.categoryId}>
-//                   {cl.categoryName} ({cl.importance})
-//                 </option>
-//               ))}
-//             </select>
-//           </div>
+  const getCategoryIcon = (category: string) => {
+    const iconClass = "w-8 h-8 rounded-full flex items-center justify-center text-white";
+    
+    switch(category) {
+      case '스튜디오':
+        return (
+          <div className={`${iconClass} bg-purple-500`}>
+            <Camera className="w-4 h-4" />
+          </div>
+        );
+      case '드레스':
+        return (
+          <div className={`${iconClass} bg-pink-500`}>
+            <Shirt className="w-4 h-4" />
+          </div>
+        );
+      case '메이크업':
+        return (
+          <div className={`${iconClass} bg-orange-500`}>
+            <Palette className="w-4 h-4" />
+          </div>
+        );
+      case '웨딩홀':
+        return (
+          <div className={`${iconClass} bg-blue-500`}>
+            <Home className="w-4 h-4" />
+          </div>
+        );
+      case '기타':
+        return (
+          <div className={`${iconClass} bg-gray-500`}>
+            <MoreHorizontal className="w-4 h-4" />
+          </div>
+        );
+      default:
+        return (
+          <div className={`${iconClass} bg-gray-500`}>
+            <MoreHorizontal className="w-4 h-4" />
+          </div>
+        );
+    }
+  };
 
-//           {/* 예산 금액 */}
-//           <div>
-//             <label className="block mb-1 text-sm text-gray-700">예산 금액</label>
-//             <input
-//               type="number"
-//               value={total}
-//               onChange={(e) => setTotal(Number(e.target.value))}
-//               className="w-full p-2 border rounded"
-//               placeholder="예산 금액"
-//             />
-//           </div>
+  return (
+    <div className="w-full max-w-4xl mx-auto p-6 bg-white rounded-lg">
+      {/* Header */}
+      <div className="flex justify-between items-start mb-6">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900 mb-2">예산 관리</h1>
+          <p className="text-gray-600 text-sm">
+            키워드별로 예산을 설정하고 관리하세요
+          </p>
+        </div>
+        <button className="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+          카테고리 추가
+        </button>
+      </div>
 
-//           {/* 버튼 */}
-//           <div className="flex gap-2">
-//             <button
-//               onClick={handleSave}
-//               className="flex-1 px-4 py-2 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600"
-//             >
-//               {editingId ? '수정' : '저장'}
-//             </button>
-//             <button
-//               onClick={() => {
-//                 setShowForm(false);
-//                 setEditingId(null);
-//                 setSelectedChecklistId(0);
-//                 setTotal(0);
-//               }}
-//               className="flex-1 px-4 py-2 border rounded hover:bg-gray-100"
-//             >
-//               취소
-//             </button>
-//           </div>
-//         </div>
-//       )}
+      {/* Budget Items */}
+      <div className="space-y-4">
+        {budgets.map((budget) => {
+          const percentage = calculatePercentage(budget.spent, budget.total);
+          const isEditing = editingBudget === budget.id;
+          const hasBudget = budget.total > 0;
+          
+          return (
+            <div key={budget.id} className="bg-gray-50 rounded-lg p-4">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-3">
+                  {getCategoryIcon(budget.category)}
+                  <div className="flex-1">
+                    <h3 className="font-medium text-gray-900">{budget.category}</h3>
+                    {!hasBudget && !isEditing ? (
+                      <button 
+                        onClick={() => handleEditBudget(budget.id, budget.total)}
+                        className="text-sm text-blue-600 hover:text-blue-800 flex items-center gap-1"
+                      >
+                        <Edit3 className="w-3 h-3" />
+                        예산 설정하기
+                      </button>
+                    ) : isEditing ? (
+                      <div className="flex items-center gap-2 mt-1">
+                        <input
+                          type="text"
+                          value={budgetInput}
+                          onChange={(e) => setBudgetInput(formatInputValue(e.target.value))}
+                          placeholder="예산 금액"
+                          className="text-sm border border-gray-300 rounded px-2 py-1 w-32"
+                          autoFocus
+                        />
+                        <button 
+                          onClick={() => handleSaveBudget(budget.id)}
+                          className="text-green-600 hover:text-green-800"
+                        >
+                          <Check className="w-4 h-4" />
+                        </button>
+                        <button 
+                          onClick={handleCancelEdit}
+                          className="text-gray-600 hover:text-gray-800"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      </div>
+                    ) : (
+                      <p className="text-sm text-gray-600">
+                        사용 ₩{formatCurrency(budget.spent)} / 예산 ₩{formatCurrency(budget.total)}
+                      </p>
+                    )}
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  {hasBudget && !isEditing && (
+                    <>
+                      <span className={`text-lg font-bold ${getPercentageColor(percentage)}`}>
+                        {percentage}%
+                      </span>
+                      <button 
+                        onClick={() => handleEditBudget(budget.id, budget.total)}
+                        className="text-gray-400 hover:text-blue-600 transition-colors"
+                      >
+                        <Edit3 className="w-4 h-4" />
+                      </button>
+                    </>
+                  )}
+                  <TrendingUp className="w-4 h-4 text-gray-400" />
+                  <Trash2 className="w-4 h-4 text-gray-400 cursor-pointer hover:text-red-500 transition-colors" />
+                </div>
+              </div>
+              
+              {/* Progress Bar */}
+              {hasBudget && !isEditing && (
+                <div className="w-full bg-gray-200 rounded-full h-2">
+                  <div 
+                    className={`h-2 rounded-full transition-all duration-300 ${getProgressBarColor(percentage)}`}
+                    style={{ width: `${Math.min(percentage, 100)}%` }}
+                  ></div>
+                </div>
+              )}
+              
+              {/* No Budget Set Message */}
+              {!hasBudget && !isEditing && (
+                <div className="w-full bg-gray-200 rounded-full h-2">
+                  <div className="h-2 rounded-full bg-gray-300 w-0"></div>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
 
-//       {/* 데이터 있음 → 목록 */}
-//       {budgets.length > 0 && (
-//         <ul className="space-y-3">
-//           {budgets.map((b) => (
-//             <li
-//               key={b.checklistId}
-//               className="flex justify-between items-center p-3 border rounded bg-gray-50"
-//             >
-//               <div>
-//                 <span className="font-medium">
-//                   {b.checklistId}번 - {checklists.find((cl) => cl.categoryId === b.checklistId)?.categoryName || '카테고리'} :{' '}
-//                   {b.total.toLocaleString()}원
-//                 </span>
-//                 <div className="text-sm text-gray-500">
-//                   사용 금액: {b.spentAmount.toLocaleString()}원
-//                 </div>
-//               </div>
-//               <div className="flex gap-2">
-//                 <button
-//                   onClick={() => handleEdit(b.checklistId, b.checklistId, b.total)}
-//                   className="px-3 py-1 text-sm bg-blue-500 text-white rounded hover:bg-blue-600"
-//                 >
-//                   수정
-//                 </button>
-//                 <button
-//                   onClick={() => handleDelete(b.checklistId)}
-//                   className="px-3 py-1 text-sm bg-red-500 text-white rounded hover:bg-red-600"
-//                 >
-//                   삭제
-//                 </button>
-//               </div>
-//             </li>
-//           ))}
-//         </ul>
-//       )}
+      {/* Summary Stats */}
+      <div className="mt-8 grid grid-cols-3 gap-4">
+        <div className="text-center">
+          <p className="text-sm text-gray-600">총 예산</p>
+          <p className="text-lg font-bold text-gray-900">
+            ₩{formatCurrency(totalBudget)}
+          </p>
+        </div>
+        <div className="text-center">
+          <p className="text-sm text-gray-600">총 사용</p>
+          <p className="text-lg font-bold text-blue-600">
+            ₩{formatCurrency(totalSpent)}
+          </p>
+        </div>
+        <div className="text-center">
+          <p className="text-sm text-gray-600">잔여 예산</p>
+          <p className={`text-lg font-bold ${remainingBudget >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+            ₩{formatCurrency(remainingBudget)}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+};
 
-//       {/* 추가 등록 버튼 */}
-//       {budgets.length > 0 && !showForm && (
-//         <div className="mt-4 text-right">
-//           <button
-//             onClick={() => setShowForm(true)}
-//             className="px-4 py-2 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600"
-//           >
-//             예산 등록
-//           </button>
-//         </div>
-//       )}
-//     </div>
-//   );
-// };
-
-// export default BudgetManager;
+export default BudgetManager;

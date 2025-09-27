@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { linkCard } from '../../api/cardApi';
 import { CreditCard, Check, AlertCircle } from 'lucide-react';
 

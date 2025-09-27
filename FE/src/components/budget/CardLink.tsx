@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { linkCard } from '../../api/cardApi';
-import { Plus, CreditCard, Wifi } from 'lucide-react';
+import { Plus, Wifi } from 'lucide-react';
 
 interface LinkedCard {
   cardNo: string;

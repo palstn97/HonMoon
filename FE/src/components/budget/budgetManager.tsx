@@ -1,39 +1,13 @@
+// BudgetManager.tsx
 import { useState } from 'react';
 import { TrendingUp, Trash2, Edit3, Check, X, Camera, Shirt, Palette, Home, MoreHorizontal } from 'lucide-react';
+import { useBudgetStore } from '../../store/budgetStore';
+import BudgetAmount from './budgetAmount';
 
 const BudgetManager = () => {
-  const [budgets, setBudgets] = useState([
-    {
-      id: 1,
-      category: '스튜디오',
-      spent: 0,
-      total: 0,
-    },
-    {
-      id: 2,
-      category: '드레스',
-      spent: 0,
-      total: 0,
-    },
-    {
-      id: 3,
-      category: '메이크업',
-      spent: 0,
-      total: 0,
-    },
-    {
-      id: 4,
-      category: '웨딩홀',
-      spent: 0,
-      total: 0,
-    },
-    {
-      id: 5,
-      category: '기타',
-      spent: 0,
-      total: 0,
-    }
-  ]);
+  const budgets = useBudgetStore((state) => state.budgets);
+  const updateBudget = useBudgetStore((state) => state.updateBudget);
+  const deleteBudget = useBudgetStore((state) => state.deleteBudget);
 
   const [editingBudget, setEditingBudget] = useState<number | null>(null);
   const [budgetInput, setBudgetInput] = useState<string>('');
@@ -68,11 +42,7 @@ const BudgetManager = () => {
     const cleanInput = budgetInput.replace(/,/g, '');
     const amount = parseInt(cleanInput, 10);
     if (amount > 0 && !isNaN(amount)) {
-      setBudgets(prev => prev.map(budget => 
-        budget.id === budgetId 
-          ? { ...budget, total: amount }
-          : budget
-      ));
+      updateBudget(budgetId, { total: amount });
     }
     setEditingBudget(null);
     setBudgetInput('');
@@ -89,10 +59,9 @@ const BudgetManager = () => {
     return new Intl.NumberFormat('ko-KR').format(parseInt(numericValue, 10));
   };
 
-  // 총계 계산
-  const totalBudget = budgets.reduce((sum, budget) => sum + budget.total, 0);
-  const totalSpent = budgets.reduce((sum, budget) => sum + budget.spent, 0);
-  const remainingBudget = totalBudget - totalSpent;
+  const handleDeleteBudget = (budgetId: number) => {
+    deleteBudget(budgetId);
+  };
 
   const getCategoryIcon = (category: string) => {
     const iconClass = "w-8 h-8 rounded-full flex items-center justify-center text-white";
@@ -224,7 +193,10 @@ const BudgetManager = () => {
                           </>
                         )}
                         <TrendingUp className="w-4 h-4 text-gray-400" />
-                        <Trash2 className="w-4 h-4 text-gray-400 cursor-pointer hover:text-red-500 transition-colors" />
+                        <Trash2 
+                          className="w-4 h-4 text-gray-400 cursor-pointer hover:text-red-500 transition-colors"
+                          onClick={() => handleDeleteBudget(budget.id)}
+                        />
                       </div>
                     </div>
                     
@@ -250,29 +222,8 @@ const BudgetManager = () => {
             </div>
           </div>
 
-          {/* Summary Stats */}
-          <div className="bg-gray-50 px-6 py-6 border-t border-gray-100">
-            <div className="grid grid-cols-3 gap-6">
-              <div className="text-center">
-                <p className="text-sm text-gray-600 mb-1">총 예산</p>
-                <p className="text-xl font-bold text-gray-900">
-                  ₩{formatCurrency(totalBudget)}
-                </p>
-              </div>
-              <div className="text-center">
-                <p className="text-sm text-gray-600 mb-1">총 사용</p>
-                <p className="text-xl font-bold text-blue-600">
-                  ₩{formatCurrency(totalSpent)}
-                </p>
-              </div>
-              <div className="text-center">
-                <p className="text-sm text-gray-600 mb-1">잔여 예산</p>
-                <p className={`text-xl font-bold ${remainingBudget >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                  ₩{formatCurrency(remainingBudget)}
-                </p>
-              </div>
-            </div>
-          </div>
+          {/* Summary Stats - BudgetAmount 컴포넌트 사용 (자동으로 계산됨) */}
+          <BudgetAmount />
         </div>
       </div>
     </div>

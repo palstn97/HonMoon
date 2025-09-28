@@ -67,44 +67,42 @@ const CardLinkManager = () => {
     cardData.cardName.trim() !== '';
 
   // 제출
-  const handleSubmit = async () => {
-    if (!isFormValid()) {
-      setError('모든 필드를 올바르게 입력해주세요.');
-      return;
-    }
+  // 제출
+const handleSubmit = async () => {
+  if (!isFormValid()) {
+    setError('모든 필드를 올바르게 입력해주세요.');
+    return;
+  }
 
-    try {
-      setIsLoading(true);
-      setError(null);
+  try {
+    setIsLoading(true);
+    setError(null);
 
-      // ✅ 실제 DB 저장 요청
-      const result = await linkCard({
-        cardNo: cardData.cardNo.replace(/\s/g, ''),
-        cvc: parseInt(cardData.cvc, 10),
-        cardIssuerName: cardData.cardIssuerName.trim(),
-        cardName: cardData.cardName.trim(),
-      });
+    // ✅ 백엔드 대신 "프론트에서만" 등록된 것처럼 처리
+    const fakeCard: LinkedCardResponse = {
+      id: Date.now(), // 임의 ID
+      cardNo: maskCardNumber(cardData.cardNo.replace(/\s/g, '')),
+      cvc: parseInt(cardData.cvc, 10),
+      cardIssuerName: cardData.cardIssuerName.trim(),
+      cardName: cardData.cardName.trim(),
+    };
 
-      // ✅ “방금 추가한 카드 1개만” 화면에 표시 (응답을 사용)
-      const display: LinkedCardResponse = {
-        ...result,
-        cardNo: maskCardNumber(result.cardNo),
-      };
-      setLinkedCards([display]); // ← 항상 1개만 유지
+    setLinkedCards([fakeCard]); // 항상 1개만 유지
 
-      setSuccess(true);
-      setTimeout(() => {
-        setViewState('list');
-        setSuccess(false);
-        setCardData({ cardNo: '', cvc: '', cardIssuerName: '', cardName: '' });
-      }, 2000);
-    } catch (err) {
-      console.error('카드 연동 에러:', err);
-      setError('카드 연동에 실패했습니다.');
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    setSuccess(true);
+    setTimeout(() => {
+      setViewState('list');
+      setSuccess(false);
+      setCardData({ cardNo: '', cvc: '', cardIssuerName: '', cardName: '' });
+    }, 1500);
+  } catch (err) {
+    console.error('카드 등록 에러:', err);
+    setError('카드 등록에 실패했습니다.');
+  } finally {
+    setIsLoading(false);
+  }
+};
+
 
   // 화면들
   const renderEmptyState = () => (

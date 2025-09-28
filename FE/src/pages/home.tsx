@@ -434,7 +434,7 @@ export default function Home() {
                         textShadow: '0 1px 2px rgba(0,0,0,.45)',
                       }}
                     >
-                      안녕하세요, {user.name}님!
+                      안녕하세요!
                     </h1>
                     <p
                       style={{

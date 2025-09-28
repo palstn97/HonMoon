@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { TrendingUp, Trash2, Edit3, Check, X, Camera, Shirt, Palette, Home, MoreHorizontal } from 'lucide-react';
 import { useBudgetStore } from '../../store/budgetStore';
-import BudgetAmount from './budgetAmount';
+import BudgetAmount from './BudgetAmount';
 
 const BudgetManager = () => {
   const budgets = useBudgetStore((state) => state.budgets);

@@ -1,5 +1,7 @@
 package com.A606.hon_moon.user.service;
 
+import com.A606.hon_moon.budget.entity.Budget;
+import com.A606.hon_moon.budget.repository.BudgetRepository;
 import com.A606.hon_moon.checklist.dto.ChecklistResponseDto;
 import com.A606.hon_moon.checklist.entity.Category;
 import com.A606.hon_moon.checklist.entity.Checklist;
@@ -27,6 +29,7 @@ public class CoupleService {
     private final CoupleRepository coupleRepository;
     private final CategoryRepository categoryRepository;
     private final ChecklistRepository checklistRepository;
+    private final BudgetRepository budgetRepository;
 
     @Transactional
     public Couple createCouple(UserRequestDto dto, String userKey) {
@@ -53,6 +56,14 @@ public class CoupleService {
                     .isCompleted(false)
                     .importance(Importance.REQUIRED)
                     .build();
+
+            Budget budget = Budget.builder()
+                    .checklist(checklist)
+                    .couple(couple)
+                    .total(0L)
+                    .spentAmount(0L)
+                    .build();
+            budgetRepository.save(budget);
             result.add(new ChecklistResponseDto(checklistRepository.save(checklist)));
         }
         return result;

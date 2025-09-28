@@ -49,7 +49,9 @@ const CardFormModal = ({
             <CreditCard className="w-7 h-7 text-blue-600" />
           </div>
           <h2 className="text-xl font-bold text-gray-900 mb-2">카드 연동</h2>
-          <p className="text-gray-600 text-sm">새로운 카드를 등록하여 편리하게 관리하세요</p>
+          <p className="text-gray-600 text-sm">
+            새로운 카드를 등록하여 편리하게 관리하세요
+          </p>
         </div>
 
         {error && (
@@ -62,14 +64,18 @@ const CardFormModal = ({
         {success && (
           <div className="mb-4 p-3 bg-green-50 border border-green-200 rounded-lg flex items-center gap-2">
             <Check className="w-4 h-4 text-green-500 flex-shrink-0" />
-            <p className="text-green-700 text-sm">카드가 성공적으로 연동되었습니다!</p>
+            <p className="text-green-700 text-sm">
+              카드가 성공적으로 연동되었습니다!
+            </p>
           </div>
         )}
 
         {/* 입력 폼 */}
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">카드 번호</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              카드 번호
+            </label>
             <input
               type="text"
               placeholder="1234 5678 9012 3456"
@@ -87,7 +93,9 @@ const CardFormModal = ({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">CVC</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              CVC
+            </label>
             <input
               type="text"
               placeholder="123"
@@ -105,13 +113,18 @@ const CardFormModal = ({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">카드 발급사</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              카드 발급사
+            </label>
             <input
               type="text"
               placeholder="KB국민카드"
               value={cardData.cardIssuerName}
               onChange={(e) =>
-                setCardData((prev: any) => ({ ...prev, cardIssuerName: e.target.value }))
+                setCardData((prev: any) => ({
+                  ...prev,
+                  cardIssuerName: e.target.value,
+                }))
               }
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
               disabled={isLoading}
@@ -119,13 +132,18 @@ const CardFormModal = ({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">카드명</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              카드명
+            </label>
             <input
               type="text"
               placeholder="KB국민 리브 Next 카드"
               value={cardData.cardName}
               onChange={(e) =>
-                setCardData((prev: any) => ({ ...prev, cardName: e.target.value }))
+                setCardData((prev: any) => ({
+                  ...prev,
+                  cardName: e.target.value,
+                }))
               }
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
               disabled={isLoading}
@@ -173,7 +191,8 @@ const CardLinkManager = () => {
     const issuerLower = issuer.toLowerCase();
     if (issuerLower.includes('kb') || issuerLower.includes('국민')) {
       return {
-        gradient: 'bg-gradient-to-br from-yellow-400 via-yellow-500 to-orange-500',
+        gradient:
+          'bg-gradient-to-br from-yellow-400 via-yellow-500 to-orange-500',
         textColor: 'text-white',
         logo: 'KB',
       };
@@ -185,7 +204,8 @@ const CardLinkManager = () => {
       };
     } else if (issuerLower.includes('삼성')) {
       return {
-        gradient: 'bg-gradient-to-br from-blue-500 via-blue-600 to-purple-600',
+        gradient:
+          'bg-gradient-to-br from-blue-500 via-blue-600 to-purple-600',
         textColor: 'text-white',
         logo: 'SAMSUNG',
       };
@@ -233,7 +253,12 @@ const CardLinkManager = () => {
       setTimeout(() => {
         setViewState('list');
         setSuccess(false);
-        setCardData({ cardNo: '', cvc: '', cardIssuerName: '', cardName: '' });
+        setCardData({
+          cardNo: '',
+          cvc: '',
+          cardIssuerName: '',
+          cardName: '',
+        });
       }, 1500);
     } catch (err) {
       console.error('카드 등록 에러:', err);
@@ -248,7 +273,9 @@ const CardLinkManager = () => {
       <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
         <CreditCard className="w-8 h-8 text-blue-600" />
       </div>
-      <h2 className="text-xl font-bold text-gray-900 mb-3">연동된 카드가 없습니다</h2>
+      <h2 className="text-xl font-bold text-gray-900 mb-3">
+        연동된 카드가 없습니다
+      </h2>
       <p className="text-gray-600 mb-8 text-sm px-4">
         카드를 연동하여 지출 내역을 자동으로 관리하고
         <br />
@@ -296,13 +323,17 @@ const CardLinkManager = () => {
                 </div>
 
                 <div className="absolute top-3 left-4">
-                  <div className={`text-xs font-bold ${style.textColor} opacity-90`}>
+                  <div
+                    className={`text-xs font-bold ${style.textColor} opacity-90`}
+                  >
                     {style.logo}
                   </div>
                 </div>
 
                 <div className="absolute top-3 right-4">
-                  <Wifi className={`w-5 h-5 ${style.textColor} opacity-70`} />
+                  <Wifi
+                    className={`w-5 h-5 ${style.textColor} opacity-70`}
+                  />
                 </div>
 
                 <div className="absolute top-12 left-4">
@@ -310,18 +341,28 @@ const CardLinkManager = () => {
                 </div>
 
                 <div className="absolute top-24 left-4">
-                  <div className={`text-sm font-mono tracking-wider ${style.textColor}`}>
+                  <div
+                    className={`text-sm font-mono tracking-wider ${style.textColor}`}
+                  >
                     {card.cardNo}
                   </div>
                 </div>
 
                 <div className="absolute bottom-4 left-4 right-4">
-                  <div className={`text-xs font-semibold ${style.textColor} mb-1 truncate`}>
+                  <div
+                    className={`text-xs font-semibold ${style.textColor} mb-1 truncate`}
+                  >
                     {card.cardName}
                   </div>
                   <div className="flex justify-between items-center">
-                    <div className={`text-xs ${style.textColor} opacity-80`}>VALID THRU 12/28</div>
-                    <div className={`text-xs ${style.textColor} opacity-80 truncate ml-2`}>
+                    <div
+                      className={`text-xs ${style.textColor} opacity-80`}
+                    >
+                      VALID THRU 12/28
+                    </div>
+                    <div
+                      className={`text-xs ${style.textColor} opacity-80 truncate ml-2`}
+                    >
                       {card.cardIssuerName}
                     </div>
                   </div>
@@ -337,23 +378,27 @@ const CardLinkManager = () => {
   );
 
   return (
-    <div className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
-      <div className="p-6">
-        {viewState === 'empty' && renderEmptyState()}
-        {viewState === 'list' && renderCardList()}
-      </div>
+    <div style={{ maxWidth: '1142px', margin: '0 auto', padding: '0 24px' }}>
+      <div className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+        <div className="p-6">
+          {viewState === 'empty' && renderEmptyState()}
+          {viewState === 'list' && renderCardList()}
+        </div>
 
-      {viewState === 'form' && (
-        <CardFormModal
-          onClose={() => setViewState(linkedCards.length > 0 ? 'list' : 'empty')}
-          onSubmit={handleSubmit}
-          cardData={cardData}
-          setCardData={setCardData}
-          isLoading={isLoading}
-          error={error}
-          success={success}
-        />
-      )}
+        {viewState === 'form' && (
+          <CardFormModal
+            onClose={() =>
+              setViewState(linkedCards.length > 0 ? 'list' : 'empty')
+            }
+            onSubmit={handleSubmit}
+            cardData={cardData}
+            setCardData={setCardData}
+            isLoading={isLoading}
+            error={error}
+            success={success}
+          />
+        )}
+      </div>
     </div>
   );
 };

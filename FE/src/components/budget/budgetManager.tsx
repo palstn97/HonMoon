@@ -1,6 +1,17 @@
 // BudgetManager.tsx
 import { useState } from 'react';
-import { TrendingUp, Trash2, Edit3, Check, X, Camera, Shirt, Palette, Home, MoreHorizontal } from 'lucide-react';
+import {
+  TrendingUp,
+  Trash2,
+  Edit3,
+  Check,
+  X,
+  Camera,
+  Shirt,
+  Palette,
+  Home,
+  MoreHorizontal,
+} from 'lucide-react';
 import { useBudgetStore } from '../../store/budgetStore';
 import BudgetAmount from './BudgetAmount';
 
@@ -64,9 +75,10 @@ const BudgetManager = () => {
   };
 
   const getCategoryIcon = (category: string) => {
-    const iconClass = "w-8 h-8 rounded-full flex items-center justify-center text-white";
-    
-    switch(category) {
+    const iconClass =
+      'w-8 h-8 rounded-full flex items-center justify-center text-white';
+
+    switch (category) {
       case '스튜디오':
         return (
           <div className={`${iconClass} bg-purple-500`}>
@@ -107,124 +119,143 @@ const BudgetManager = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4">
-      <div className="w-full max-w-4xl mx-auto">
-        <div className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
-          {/* Header */}
-          <div className="bg-gradient-to-r from-yellow-50 to-orange-50 px-6 py-6 border-b border-gray-100">
-            <div className="flex justify-between items-start">
-              <div>
-                <h1 className="text-2xl font-bold text-gray-900 mb-2">예산 관리</h1>
-                <p className="text-gray-600 text-sm">
-                  키워드별로 예산을 설정하고 관리하세요
-                </p>
-              </div>
-              <button className="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors shadow-sm">
-                카테고리 추가
-              </button>
+    <div style={{ maxWidth: '1142px', margin: '0 auto', padding: '0 24px' }}>
+      <div className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+        {/* Header */}
+        <div className="bg-gradient-to-r from-yellow-50 to-orange-50 px-6 py-6 border-b border-gray-100">
+          <div className="flex justify-between items-start">
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900 mb-2">예산 관리</h1>
+              <p className="text-gray-600 text-sm">
+                키워드별로 예산을 설정하고 관리하세요
+              </p>
             </div>
+            <button className="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors shadow-sm">
+              카테고리 추가
+            </button>
           </div>
+        </div>
 
-          {/* Budget Items */}
-          <div className="p-6">
-            <div className="space-y-4">
-              {budgets.map((budget) => {
-                const percentage = calculatePercentage(budget.spent, budget.total);
-                const isEditing = editingBudget === budget.id;
-                const hasBudget = budget.total > 0;
-                
-                return (
-                  <div key={budget.id} className="bg-gray-50 rounded-xl p-4 border border-gray-100 hover:shadow-sm transition-shadow">
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="flex items-center gap-3">
-                        {getCategoryIcon(budget.category)}
-                        <div className="flex-1">
-                          <h3 className="font-medium text-gray-900">{budget.category}</h3>
-                          {!hasBudget && !isEditing ? (
-                            <button 
-                              onClick={() => handleEditBudget(budget.id, budget.total)}
-                              className="text-sm text-blue-600 hover:text-blue-800 flex items-center gap-1 transition-colors"
+        {/* Budget Items */}
+        <div className="p-6">
+          <div className="space-y-4">
+            {budgets.map((budget) => {
+              const percentage = calculatePercentage(
+                budget.spent,
+                budget.total,
+              );
+              const isEditing = editingBudget === budget.id;
+              const hasBudget = budget.total > 0;
+
+              return (
+                <div
+                  key={budget.id}
+                  className="bg-gray-50 rounded-xl p-4 border border-gray-100 hover:shadow-sm transition-shadow"
+                >
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="flex items-center gap-3">
+                      {getCategoryIcon(budget.category)}
+                      <div className="flex-1">
+                        <h3 className="font-medium text-gray-900">
+                          {budget.category}
+                        </h3>
+                        {!hasBudget && !isEditing ? (
+                          <button
+                            onClick={() =>
+                              handleEditBudget(budget.id, budget.total)
+                            }
+                            className="text-sm text-blue-600 hover:text-blue-800 flex items-center gap-1 transition-colors"
+                          >
+                            <Edit3 className="w-3 h-3" />
+                            예산 설정하기
+                          </button>
+                        ) : isEditing ? (
+                          <div className="flex items-center gap-2 mt-1">
+                            <input
+                              type="text"
+                              value={budgetInput}
+                              onChange={(e) =>
+                                setBudgetInput(formatInputValue(e.target.value))
+                              }
+                              placeholder="예산 금액"
+                              className="text-sm border border-gray-300 rounded-lg px-3 py-1 w-36 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                              autoFocus
+                            />
+                            <button
+                              onClick={() => handleSaveBudget(budget.id)}
+                              className="text-green-600 hover:text-green-800 transition-colors"
                             >
-                              <Edit3 className="w-3 h-3" />
-                              예산 설정하기
+                              <Check className="w-4 h-4" />
                             </button>
-                          ) : isEditing ? (
-                            <div className="flex items-center gap-2 mt-1">
-                              <input
-                                type="text"
-                                value={budgetInput}
-                                onChange={(e) => setBudgetInput(formatInputValue(e.target.value))}
-                                placeholder="예산 금액"
-                                className="text-sm border border-gray-300 rounded-lg px-3 py-1 w-36 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
-                                autoFocus
-                              />
-                              <button 
-                                onClick={() => handleSaveBudget(budget.id)}
-                                className="text-green-600 hover:text-green-800 transition-colors"
-                              >
-                                <Check className="w-4 h-4" />
-                              </button>
-                              <button 
-                                onClick={handleCancelEdit}
-                                className="text-gray-600 hover:text-gray-800 transition-colors"
-                              >
-                                <X className="w-4 h-4" />
-                              </button>
-                            </div>
-                          ) : (
-                            <p className="text-sm text-gray-600">
-                              사용 ₩{formatCurrency(budget.spent)} / 예산 ₩{formatCurrency(budget.total)}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        {hasBudget && !isEditing && (
-                          <>
-                            <span className={`text-lg font-bold ${getPercentageColor(percentage)}`}>
-                              {percentage}%
-                            </span>
-                            <button 
-                              onClick={() => handleEditBudget(budget.id, budget.total)}
-                              className="text-gray-400 hover:text-blue-600 transition-colors"
+                            <button
+                              onClick={handleCancelEdit}
+                              className="text-gray-600 hover:text-gray-800 transition-colors"
                             >
-                              <Edit3 className="w-4 h-4" />
+                              <X className="w-4 h-4" />
                             </button>
-                          </>
+                          </div>
+                        ) : (
+                          <p className="text-sm text-gray-600">
+                            사용 ₩{formatCurrency(budget.spent)} / 예산 ₩
+                            {formatCurrency(budget.total)}
+                          </p>
                         )}
-                        <TrendingUp className="w-4 h-4 text-gray-400" />
-                        <Trash2 
-                          className="w-4 h-4 text-gray-400 cursor-pointer hover:text-red-500 transition-colors"
-                          onClick={() => handleDeleteBudget(budget.id)}
-                        />
                       </div>
                     </div>
-                    
-                    {/* Progress Bar */}
-                    {hasBudget && !isEditing && (
-                      <div className="w-full bg-gray-200 rounded-full h-2">
-                        <div 
-                          className={`h-2 rounded-full transition-all duration-500 ${getProgressBarColor(percentage)}`}
-                          style={{ width: `${Math.min(percentage, 100)}%` }}
-                        ></div>
-                      </div>
-                    )}
-                    
-                    {/* No Budget Set Message */}
-                    {!hasBudget && !isEditing && (
-                      <div className="w-full bg-gray-200 rounded-full h-2">
-                        <div className="h-2 rounded-full bg-gray-300 w-0"></div>
-                      </div>
-                    )}
+                    <div className="flex items-center gap-3">
+                      {hasBudget && !isEditing && (
+                        <>
+                          <span
+                            className={`text-lg font-bold ${getPercentageColor(
+                              percentage,
+                            )}`}
+                          >
+                            {percentage}%
+                          </span>
+                          <button
+                            onClick={() =>
+                              handleEditBudget(budget.id, budget.total)
+                            }
+                            className="text-gray-400 hover:text-blue-600 transition-colors"
+                          >
+                            <Edit3 className="w-4 h-4" />
+                          </button>
+                        </>
+                      )}
+                      <TrendingUp className="w-4 h-4 text-gray-400" />
+                      <Trash2
+                        className="w-4 h-4 text-gray-400 cursor-pointer hover:text-red-500 transition-colors"
+                        onClick={() => handleDeleteBudget(budget.id)}
+                      />
+                    </div>
                   </div>
-                );
-              })}
-            </div>
-          </div>
 
-          {/* Summary Stats - BudgetAmount 컴포넌트 사용 (자동으로 계산됨) */}
-          <BudgetAmount />
+                  {/* Progress Bar */}
+                  {hasBudget && !isEditing && (
+                    <div className="w-full bg-gray-200 rounded-full h-2">
+                      <div
+                        className={`h-2 rounded-full transition-all duration-500 ${getProgressBarColor(
+                          percentage,
+                        )}`}
+                        style={{ width: `${Math.min(percentage, 100)}%` }}
+                      ></div>
+                    </div>
+                  )}
+
+                  {/* No Budget Set Message */}
+                  {!hasBudget && !isEditing && (
+                    <div className="w-full bg-gray-200 rounded-full h-2">
+                      <div className="h-2 rounded-full bg-gray-300 w-0"></div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
+
+        {/* Summary Stats - BudgetAmount 컴포넌트 사용 */}
+        <BudgetAmount />
       </div>
     </div>
   );

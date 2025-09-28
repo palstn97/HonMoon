@@ -151,6 +151,7 @@ public class InviteService {
         Map<String,Object> payload4 = new HashMap<>();
         Map<String,Object> res = null;
         Map<String,Object> res2 = null;
+        Map<String,Object> res3 = null;
 
         String url = "demandDeposit/createDemandDepositAccount";
         String url2 = "creditCard/createCreditCard";
@@ -159,14 +160,17 @@ public class InviteService {
 
         payload.put("accountTypeUniqueNo", "003-1-90d904ff4d4e47");
         res = apiUtil.post(url, payload, userKey);
+//        System.out.println("==========res : "+res.toString());
         payload2.put("cardUniqueNo","1006-20a9d490fd744cf");
         payload2.put("withdrawalAccountNo",String.valueOf(res.get("accountNo")));
         payload2.put("withdrawalDate",1);
         res2 = apiUtil.post(url2, payload2, userKey);
+//        System.out.println("==========res2 : "+res2.toString());
         payload3.put("accountNo",String.valueOf(res.get("accountNo")));
         payload3.put("transactionBalance","120000000");
         payload3.put("transactionSummary","총 예산");
-        apiUtil.post(url3, payload3, userKey);
+        res3 = apiUtil.post(url3, payload3, userKey);
+//        System.out.println("==========res3 : "+res3.toString());
 
         payload4.put("cardNo",res2.get("cardNo"));
         payload4.put("cvc",res2.get("cvc"));

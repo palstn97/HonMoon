@@ -143,149 +143,157 @@ const ExpenseList: React.FC<ExpenseListProps> = ({
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto p-6 bg-white rounded-lg">
-
-      {/* Header */}
-      <div className="flex justify-between items-center mb-6">
-        <div>
-          <h2 className="text-2xl font-bold text-gray-900 mb-1">최근 지출 내역</h2>
-          <p className="text-gray-600 text-sm">최근 결제한 항목들</p>
-        </div>
-        {isLoaded && (
-          <button 
-            onClick={onAddExpense}
-            className="text-yellow-600 hover:text-yellow-700 text-sm font-medium"
-          >
-            전체보기
-          </button>
-        )}
-      </div>
-
-      {/* Empty State or Load Button */}
-      {!isLoaded ? (
-        <div className="text-center py-12">
-          <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <Plus className="w-8 h-8 text-gray-400" />
+    <div className="min-h-screen bg-gray-50 p-4">
+      <div className="w-full max-w-4xl mx-auto">
+        <div className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+          {/* Header */}
+          <div className="bg-gradient-to-r from-blue-50 to-indigo-50 px-6 py-6 border-b border-gray-100">
+            <div className="flex justify-between items-center">
+              <div>
+                <h2 className="text-2xl font-bold text-gray-900 mb-2">최근 지출 내역</h2>
+                <p className="text-gray-600 text-sm">최근 결제한 항목들</p>
+              </div>
+              {isLoaded && (
+                <button 
+                  onClick={onAddExpense}
+                  className="text-blue-600 hover:text-blue-700 text-sm font-medium transition-colors"
+                >
+                  전체보기
+                </button>
+              )}
+            </div>
           </div>
-          <h3 className="text-lg font-medium text-gray-900 mb-2">지출 내역이 없습니다</h3>
-          <p className="text-gray-600 mb-6">카드 또는 계좌 연동으로 지출 내역을 불러와보세요</p>
-          <button
-            onClick={handleLoadExpenses}
-            disabled={isLoading}
-            className="bg-yellow-500 hover:bg-yellow-600 disabled:bg-yellow-300 text-white px-6 py-3 rounded-lg font-medium transition-colors flex items-center gap-2 mx-auto"
-          >
-            {isLoading ? (
-              <>
-                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                불러오는 중...
-              </>
+
+          {/* Content */}
+          <div className="p-6">
+            {/* Empty State or Load Button */}
+            {!isLoaded ? (
+              <div className="text-center py-12">
+                <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Plus className="w-8 h-8 text-gray-400" />
+                </div>
+                <h3 className="text-lg font-medium text-gray-900 mb-2">지출 내역이 없습니다</h3>
+                <p className="text-gray-600 mb-6">카드 또는 계좌 연동으로 지출 내역을 불러와보세요</p>
+                <button
+                  onClick={handleLoadExpenses}
+                  disabled={isLoading}
+                  className="bg-yellow-500 hover:bg-yellow-600 disabled:bg-yellow-300 text-white px-6 py-3 rounded-lg font-medium transition-colors flex items-center gap-2 mx-auto shadow-sm"
+                >
+                  {isLoading ? (
+                    <>
+                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                      불러오는 중...
+                    </>
+                  ) : (
+                    <>
+                      <Plus className="w-4 h-4" />
+                      지출내역 불러오기
+                    </>
+                  )}
+                </button>
+              </div>
             ) : (
               <>
-                <Plus className="w-4 h-4" />
-                지출내역 불러오기
-              </>
-            )}
-          </button>
-        </div>
-      ) : (
-        <>
-          {/* Expense List */}
-          <div className="space-y-3">
-            {expenses.map((expense) => (
-              <div key={expense.id} className="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition-colors">
-                <div className="flex items-center justify-between">
-                  {/* Left: Icon + Info */}
-                  <div className="flex items-center gap-3 flex-1">
-                    <div className="w-10 h-10 bg-yellow-100 rounded-lg flex items-center justify-center">
-                      {getCategoryIcon(expense.category) || (
-                        <span className="text-yellow-600 font-medium text-sm">
-                          {expense.title.charAt(0)}
-                        </span>
-                      )}
-                    </div>
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-1">
-                        <h3 className="font-medium text-gray-900">{expense.title}</h3>
-                        {expense.category && (
-                          <span className="text-xs text-gray-500">
-                            {expense.category}
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-sm text-gray-600">{expense.description}</p>
-                    </div>
-                  </div>
-
-                  {/* Right: Amount + Status + Category Button */}
-                  <div className="flex items-center gap-3">
-                    <div className="text-right">
-                      <p className="font-bold text-gray-900">₩{formatCurrency(expense.amount)}</p>
-                      <p className="text-xs text-gray-500">{expense.date}</p>
-                    </div>
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(expense.status)}`}>
-                      {expense.status}
-                    </span>
-                    <button
-                      onClick={() => handleToggleExpand(expense.id)}
-                      className="p-1 hover:bg-gray-200 rounded-full transition-colors"
-                    >
-                      <ChevronDown 
-                        className={`w-4 h-4 text-gray-400 transition-transform ${
-                          expandedExpense === expense.id ? 'rotate-180' : ''
-                        }`} 
-                      />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Category Selection Dropdown */}
-                {expandedExpense === expense.id && (
-                  <div className="mt-4 pt-4 border-t border-gray-200">
-                    <p className="text-sm text-gray-700 mb-3">카테고리 선택:</p>
-                    <div className="grid grid-cols-5 gap-2">
-                      {categories.map((category) => {
-                        const IconComponent = category.icon;
-                        const isSelected = expense.category === category.id;
-                        
-                        return (
-                          <button
-                            key={category.id}
-                            onClick={() => handleCategorySelect(expense.id, category.id)}
-                            className={`p-3 rounded-lg border transition-colors ${
-                              isSelected 
-                                ? 'border-blue-500 bg-blue-50' 
-                                : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
-                            }`}
-                          >
-                            <div className="flex flex-col items-center gap-1">
-                              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-white ${category.color}`}>
-                                <IconComponent className="w-4 h-4" />
-                              </div>
-                              <span className="text-xs text-gray-700">{category.name}</span>
-                              {isSelected && (
-                                <Check className="w-3 h-3 text-blue-500" />
+                {/* Expense List */}
+                <div className="space-y-3">
+                  {expenses.map((expense) => (
+                    <div key={expense.id} className="border border-gray-200 rounded-xl p-4 hover:bg-gray-50 transition-colors">
+                      <div className="flex items-center justify-between">
+                        {/* Left: Icon + Info */}
+                        <div className="flex items-center gap-3 flex-1">
+                          <div className="w-10 h-10 bg-yellow-100 rounded-lg flex items-center justify-center">
+                            {getCategoryIcon(expense.category) || (
+                              <span className="text-yellow-600 font-medium text-sm">
+                                {expense.title.charAt(0)}
+                              </span>
+                            )}
+                          </div>
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2 mb-1">
+                              <h3 className="font-medium text-gray-900">{expense.title}</h3>
+                              {expense.category && (
+                                <span className="text-xs text-gray-500">
+                                  {expense.category}
+                                </span>
                               )}
                             </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
+                            <p className="text-sm text-gray-600">{expense.description}</p>
+                          </div>
+                        </div>
 
-          {/* Add New Expense Button */}
-          <button
-            onClick={onAddExpense}
-            className="w-full mt-4 p-4 border-2 border-dashed border-yellow-300 rounded-lg text-yellow-600 hover:border-yellow-400 hover:bg-yellow-50 transition-colors flex items-center justify-center gap-2"
-          >
-            <Plus className="w-4 h-4" />
-            새 지출 추가
-          </button>
-        </>
-      )}
+                        {/* Right: Amount + Status + Category Button */}
+                        <div className="flex items-center gap-3">
+                          <div className="text-right">
+                            <p className="font-bold text-gray-900">₩{formatCurrency(expense.amount)}</p>
+                            <p className="text-xs text-gray-500">{expense.date}</p>
+                          </div>
+                          <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(expense.status)}`}>
+                            {expense.status}
+                          </span>
+                          <button
+                            onClick={() => handleToggleExpand(expense.id)}
+                            className="p-1 hover:bg-gray-200 rounded-full transition-colors"
+                          >
+                            <ChevronDown 
+                              className={`w-4 h-4 text-gray-400 transition-transform ${
+                                expandedExpense === expense.id ? 'rotate-180' : ''
+                              }`} 
+                            />
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Category Selection Dropdown */}
+                      {expandedExpense === expense.id && (
+                        <div className="mt-4 pt-4 border-t border-gray-200">
+                          <p className="text-sm text-gray-700 mb-3">카테고리 선택:</p>
+                          <div className="grid grid-cols-5 gap-2">
+                            {categories.map((category) => {
+                              const IconComponent = category.icon;
+                              const isSelected = expense.category === category.id;
+                              
+                              return (
+                                <button
+                                  key={category.id}
+                                  onClick={() => handleCategorySelect(expense.id, category.id)}
+                                  className={`p-3 rounded-lg border transition-colors ${
+                                    isSelected 
+                                      ? 'border-blue-500 bg-blue-50' 
+                                      : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
+                                  }`}
+                                >
+                                  <div className="flex flex-col items-center gap-1">
+                                    <div className={`w-8 h-8 rounded-full flex items-center justify-center text-white ${category.color}`}>
+                                      <IconComponent className="w-4 h-4" />
+                                    </div>
+                                    <span className="text-xs text-gray-700">{category.name}</span>
+                                    {isSelected && (
+                                      <Check className="w-3 h-3 text-blue-500" />
+                                    )}
+                                  </div>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+
+                {/* Add New Expense Button */}
+                <button
+                  onClick={onAddExpense}
+                  className="w-full mt-6 p-4 border-2 border-dashed border-yellow-300 rounded-xl text-yellow-600 hover:border-yellow-400 hover:bg-yellow-50 transition-colors flex items-center justify-center gap-2"
+                >
+                  <Plus className="w-4 h-4" />
+                  새 지출 추가
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
     </div>
   );
 };

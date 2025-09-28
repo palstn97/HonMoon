@@ -257,7 +257,7 @@ export default function Vendors() {
   const handleFinalize = useCallback(
     async ({ vendorName, id }: { vendorName: string; id: number }) => {
       try {
-        await createDecision({ checkId: 1, vendorName });
+        await createDecision({ checkId: id, vendorName });
         setFinalizedVendorIds((prev) => [...prev, id]);
       } catch (error: unknown) {
         if (typeof error === 'object' && error !== null && 'message' in error) {

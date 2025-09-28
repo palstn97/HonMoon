@@ -25,28 +25,35 @@ interface BudgetStore {
 
 export const useBudgetStore = create<BudgetStore>((set, get) => ({
   budgets: [
-    { id: 1, category: '스튜디오', spent: 0, total: 0 },
-    { id: 2, category: '드레스', spent: 0, total: 0 },
-    { id: 3, category: '메이크업', spent: 0, total: 0 },
-    { id: 4, category: '웨딩홀', spent: 0, total: 0 },
-    { id: 5, category: '기타', spent: 0, total: 0 }
+    { id: 1, category: '웨딩홀', spent: 0, total: 0 },
+    { id: 2, category: '스튜디오', spent: 0, total: 0 },
+    { id: 3, category: '드레스', spent: 0, total: 0 },
+    { id: 4, category: '메이크업', spent: 0, total: 0 },
+    { id: 5, category: '상견례', spent: 0, total: 0 },
+    { id: 6, category: '웨딩밴드', spent: 0, total: 0 },
+    { id: 7, category: '예복', spent: 0, total: 0 },
+    { id: 8, category: '청첩장', spent: 0, total: 0 },
+    { id: 9, category: '답례품', spent: 0, total: 0 },
   ],
   
   setBudgets: (budgets) => set({ budgets }),
   
-  updateBudget: (id, updates) => set((state) => ({
-    budgets: state.budgets.map(budget => 
-      budget.id === id ? { ...budget, ...updates } : budget
-    )
-  })),
+  updateBudget: (id, updates) =>
+    set((state) => ({
+      budgets: state.budgets.map((budget) =>
+        budget.id === id ? { ...budget, ...updates } : budget
+      ),
+    })),
   
-  addBudget: (budget) => set((state) => ({
-    budgets: [...state.budgets, { ...budget, id: Date.now() }]
-  })),
+  addBudget: (budget) =>
+    set((state) => ({
+      budgets: [...state.budgets, { ...budget, id: Date.now() }],
+    })),
   
-  deleteBudget: (id) => set((state) => ({
-    budgets: state.budgets.filter(budget => budget.id !== id)
-  })),
+  deleteBudget: (id) =>
+    set((state) => ({
+      budgets: state.budgets.filter((budget) => budget.id !== id),
+    })),
   
   // Computed values
   getTotalBudget: () => {
@@ -62,5 +69,5 @@ export const useBudgetStore = create<BudgetStore>((set, get) => ({
   getRemainingBudget: () => {
     const { getTotalBudget, getTotalSpent } = get();
     return getTotalBudget() - getTotalSpent();
-  }
+  },
 }));

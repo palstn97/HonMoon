@@ -11,6 +11,11 @@ import {
   Palette,
   Home,
   MoreHorizontal,
+  Users,
+  Circle,
+  Briefcase,
+  Mail,
+  Gift,
 } from 'lucide-react';
 import { useBudgetStore } from '../../store/budgetStore';
 import BudgetAmount from './BudgetAmount';
@@ -74,11 +79,18 @@ const BudgetManager = () => {
     deleteBudget(budgetId);
   };
 
+  // ✅ 카테고리별 아이콘 + 색상 매핑
   const getCategoryIcon = (category: string) => {
     const iconClass =
       'w-8 h-8 rounded-full flex items-center justify-center text-white';
 
     switch (category) {
+      case '웨딩홀':
+        return (
+          <div className={`${iconClass} bg-blue-500`}>
+            <Home className="w-4 h-4" />
+          </div>
+        );
       case '스튜디오':
         return (
           <div className={`${iconClass} bg-purple-500`}>
@@ -97,16 +109,34 @@ const BudgetManager = () => {
             <Palette className="w-4 h-4" />
           </div>
         );
-      case '웨딩홀':
+      case '상견례':
         return (
-          <div className={`${iconClass} bg-blue-500`}>
-            <Home className="w-4 h-4" />
+          <div className={`${iconClass} bg-teal-500`}>
+            <Users className="w-4 h-4" />
           </div>
         );
-      case '기타':
+      case '웨딩밴드':
         return (
-          <div className={`${iconClass} bg-gray-500`}>
-            <MoreHorizontal className="w-4 h-4" />
+          <div className={`${iconClass} bg-yellow-600`}>
+            <Circle className="w-4 h-4" />
+          </div>
+        );
+      case '예복':
+        return (
+          <div className={`${iconClass} bg-gray-600`}>
+            <Briefcase className="w-4 h-4" />
+          </div>
+        );
+      case '청첩장':
+        return (
+          <div className={`${iconClass} bg-sky-500`}>
+            <Mail className="w-4 h-4" />
+          </div>
+        );
+      case '답례품':
+        return (
+          <div className={`${iconClass} bg-green-500`}>
+            <Gift className="w-4 h-4" />
           </div>
         );
       default:
@@ -127,7 +157,7 @@ const BudgetManager = () => {
             <div>
               <h1 className="text-2xl font-bold text-gray-900 mb-2">예산 관리</h1>
               <p className="text-gray-600 text-sm">
-                키워드별로 예산을 설정하고 관리하세요
+                카테고리별로 예산을 설정하고 관리하세요
               </p>
             </div>
             <button className="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors shadow-sm">

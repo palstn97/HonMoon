@@ -147,9 +147,11 @@ public class InviteService {
     public void createAccountCard(String userKey) {
         Map<String,Object> payload = new HashMap<>();
         Map<String,Object> payload2 = new HashMap<>();
+        Map<String,Object> payload3 = new HashMap<>();
         Map<String,Object> res = null;
         String url = "demandDeposit/createDemandDepositAccount";
         String url2 = "creditCard/createCreditCard";
+        String url3 = "demandDeposit/updateDemandDepositAccountDeposit";
 
         payload.put("accountTypeUniqueNo", "003-1-90d904ff4d4e47");
         res = apiUtil.post(url, payload, userKey);
@@ -157,6 +159,10 @@ public class InviteService {
         payload2.put("withdrawalAccountNo",String.valueOf(res.get("accountNo")));
         payload2.put("withdrawalDate",1);
         apiUtil.post(url2, payload2, userKey);
+        payload3.put("accountNo",String.valueOf(res.get("accountNo")));
+        payload3.put("transactionBalance","120000000");
+        payload3.put("transactionSummary","총 예산");
+        apiUtil.post(url3, payload3, userKey);
 
         payload.put("accountTypeUniqueNo", "001-1-c193b643743644");
         res = apiUtil.post(url, payload, userKey);
@@ -164,6 +170,10 @@ public class InviteService {
         payload2.put("withdrawalAccountNo",String.valueOf(res.get("accountNo")));
         payload2.put("withdrawalDate",1);
         apiUtil.post(url2, payload2, userKey);
+        payload3.put("accountNo",String.valueOf(res.get("accountNo")));
+        payload3.put("transactionBalance","120000000");
+        payload3.put("transactionSummary","총 예산");
+        apiUtil.post(url3, payload3, userKey);
 
         payload.put("accountTypeUniqueNo", "004-1-7f79597a2c594e");
         res = apiUtil.post(url, payload, userKey);
@@ -171,6 +181,10 @@ public class InviteService {
         payload2.put("withdrawalAccountNo",String.valueOf(res.get("accountNo")));
         payload2.put("withdrawalDate",1);
         apiUtil.post(url2, payload2, userKey);
+        payload3.put("accountNo",String.valueOf(res.get("accountNo")));
+        payload3.put("transactionBalance","120000000");
+        payload3.put("transactionSummary","총 예산");
+        apiUtil.post(url3, payload3, userKey);
 
     }
 }

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { TrendingUp, Trash2, Edit3, Check, X, Camera, Shirt, Palette, Home, MoreHorizontal } from 'lucide-react';
 
 const BudgetManager = () => {

@@ -8,19 +8,26 @@ export default function Budget() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* 카드 배너 */}
-      <CardBanner
-        onNavigate={() => {navigate('/budget/card-recommend');}}
-      />
+    <div className="min-h-screen bg-gray-50" >
+      <div className="w-full max-w-4xl mx-auto space-y-8">
 
-      {/* 예산 설정하기 */}
-      <BudgetManager />
+        <div>
+        {/* 카드 배너 */}
+        <CardBanner
+          onNavigate={() => {navigate('/budget/card-recommend');}}
+        />
+        </div>
 
-      {/* 지출 내역 보기 */}
-      <Expense />
-
-
+        <div>
+          {/* 예산 설정하기 */}
+          <BudgetManager />
+        </div>
+        
+        <div>
+          {/* 지출 내역 보기 */}
+          <Expense />
+        </div>
+      </div>
     </div>
   );
 }

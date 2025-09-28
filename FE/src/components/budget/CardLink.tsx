@@ -1,25 +1,18 @@
+// components/.../CardLink.tsx (경로는 프로젝트에 맞춰 조정)
 import { useState } from 'react';
 import { Plus, CreditCard, Check, AlertCircle, Wifi, ArrowLeft } from 'lucide-react';
-import { linkCard } from '../../api/cardApi'; // ✅ API 불러오기 (경로는 프로젝트 구조 맞게 조정)
-
-interface LinkedCard {
-  cardNo: string;
-  cvc: number;
-  cardIssuerName: string;
-  cardName: string;
-  id?: string;
-}
+import { linkCard, type LinkedCardResponse } from '../../api/cardApi'; // ✅ 응답 타입까지 사용
 
 type ViewState = 'empty' | 'form' | 'list';
 
 const CardLinkManager = () => {
   const [viewState, setViewState] = useState<ViewState>('empty');
-  const [linkedCards, setLinkedCards] = useState<LinkedCard[]>([]);
+  const [linkedCards, setLinkedCards] = useState<LinkedCardResponse[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
-  // 카드 등록 폼 상태
+  // 폼 상태
   const [cardData, setCardData] = useState({
     cardNo: '',
     cvc: '',
@@ -27,84 +20,53 @@ const CardLinkManager = () => {
     cardName: ''
   });
 
-  // 카드 번호 마스킹
+  // 카드 번호 마스킹(표시용)
   const maskCardNumber = (cardNo: string) => {
-    if (cardNo.length >= 16) {
-      return cardNo.substring(0, 4) + '-' + cardNo.substring(4, 8) + '-****-****';
+    const only = cardNo.replace(/\D/g, '');
+    if (only.length >= 16) {
+      return `${only.slice(0, 4)}-${only.slice(4, 8)}-****-****`;
     }
     return cardNo;
   };
 
-  // 카드 회사별 스타일
+  // 카드사별 스타일
   const getCardStyle = (issuer: string) => {
     const issuerLower = issuer.toLowerCase();
-    
     if (issuerLower.includes('kb') || issuerLower.includes('국민')) {
-      return {
-        gradient: 'bg-gradient-to-br from-yellow-400 via-yellow-500 to-orange-500',
-        textColor: 'text-white',
-        logo: 'KB'
-      };
+      return { gradient: 'bg-gradient-to-br from-yellow-400 via-yellow-500 to-orange-500', textColor: 'text-white', logo: 'KB' };
     } else if (issuerLower.includes('신한')) {
-      return {
-        gradient: 'bg-gradient-to-br from-blue-600 via-blue-700 to-blue-800',
-        textColor: 'text-white',
-        logo: 'SHINHAN'
-      };
+      return { gradient: 'bg-gradient-to-br from-blue-600 via-blue-700 to-blue-800', textColor: 'text-white', logo: 'SHINHAN' };
     } else if (issuerLower.includes('삼성')) {
-      return {
-        gradient: 'bg-gradient-to-br from-blue-500 via-blue-600 to-purple-600',
-        textColor: 'text-white',
-        logo: 'SAMSUNG'
-      };
+      return { gradient: 'bg-gradient-to-br from-blue-500 via-blue-600 to-purple-600', textColor: 'text-white', logo: 'SAMSUNG' };
     } else if (issuerLower.includes('현대')) {
-      return {
-        gradient: 'bg-gradient-to-br from-gray-700 via-gray-800 to-black',
-        textColor: 'text-white',
-        logo: 'HYUNDAI'
-      };
+      return { gradient: 'bg-gradient-to-br from-gray-700 via-gray-800 to-black', textColor: 'text-white', logo: 'HYUNDAI' };
     } else {
-      return {
-        gradient: 'bg-gradient-to-br from-gray-600 via-gray-700 to-gray-800',
-        textColor: 'text-white',
-        logo: 'CARD'
-      };
+      return { gradient: 'bg-gradient-to-br from-gray-600 via-gray-700 to-gray-800', textColor: 'text-white', logo: 'CARD' };
     }
   };
 
-  // 입력값 변경 핸들러
+  // 입력 핸들러
   const handleInputChange = (field: string, value: string) => {
-    setCardData(prev => ({
-      ...prev,
-      [field]: value
-    }));
+    setCardData(prev => ({ ...prev, [field]: value }));
     setError(null);
     setSuccess(false);
   };
 
-  // 카드 번호 포맷팅
+  // 포맷터
   const formatCardNumber = (value: string) => {
-    const cleaned = value.replace(/\D/g, '');
-    const limited = cleaned.substring(0, 16);
-    return limited.replace(/(\d{4})(?=\d)/g, '$1 ');
+    const cleaned = value.replace(/\D/g, '').slice(0, 16);
+    return cleaned.replace(/(\d{4})(?=\d)/g, '$1 ');
   };
+  const formatCVC = (value: string) => value.replace(/\D/g, '').slice(0, 3);
 
-  // CVC 포맷팅
-  const formatCVC = (value: string) => {
-    return value.replace(/\D/g, '').substring(0, 3);
-  };
+  // 유효성
+  const isFormValid = () =>
+    cardData.cardNo.replace(/\s/g, '').length === 16 &&
+    cardData.cvc.length === 3 &&
+    cardData.cardIssuerName.trim() !== '' &&
+    cardData.cardName.trim() !== '';
 
-  // 폼 유효성 검사
-  const isFormValid = () => {
-    return (
-      cardData.cardNo.replace(/\s/g, '').length === 16 &&
-      cardData.cvc.length === 3 &&
-      cardData.cardIssuerName.trim() !== '' &&
-      cardData.cardName.trim() !== ''
-    );
-  };
-
-  // 카드 등록 제출 (✅ API 연결 버전)
+  // 제출
   const handleSubmit = async () => {
     if (!isFormValid()) {
       setError('모든 필드를 올바르게 입력해주세요.');
@@ -115,34 +77,27 @@ const CardLinkManager = () => {
       setIsLoading(true);
       setError(null);
 
-      // ✅ 실제 API 호출
+      // ✅ 실제 DB 저장 요청
       const result = await linkCard({
         cardNo: cardData.cardNo.replace(/\s/g, ''),
-        cvc: parseInt(cardData.cvc),
+        cvc: parseInt(cardData.cvc, 10),
         cardIssuerName: cardData.cardIssuerName.trim(),
         cardName: cardData.cardName.trim(),
       });
 
-      console.log('카드 연동 응답:', result); // 응답 확인용
-
-      const newCard: LinkedCard = {
-        cardNo: maskCardNumber(cardData.cardNo.replace(/\s/g, '')),
-        cvc: parseInt(cardData.cvc),
-        cardIssuerName: cardData.cardIssuerName.trim(),
-        cardName: cardData.cardName.trim(),
-        id: Date.now().toString()
+      // ✅ “방금 추가한 카드 1개만” 화면에 표시 (응답을 사용)
+      const display: LinkedCardResponse = {
+        ...result,
+        cardNo: maskCardNumber(result.cardNo),
       };
+      setLinkedCards([display]); // ← 항상 1개만 유지
 
-      setLinkedCards(prev => [...prev, newCard]);
       setSuccess(true);
-
-      // 2초 후 카드 목록으로 이동
       setTimeout(() => {
         setViewState('list');
         setSuccess(false);
         setCardData({ cardNo: '', cvc: '', cardIssuerName: '', cardName: '' });
       }, 2000);
-
     } catch (err) {
       console.error('카드 연동 에러:', err);
       setError('카드 연동에 실패했습니다.');
@@ -151,7 +106,7 @@ const CardLinkManager = () => {
     }
   };
 
-  // 1. 초기 빈 상태
+  // 화면들
   const renderEmptyState = () => (
     <div className="w-full max-w-4xl mx-auto p-6">
       <div className="text-center py-12">
@@ -174,10 +129,8 @@ const CardLinkManager = () => {
     </div>
   );
 
-  // 2. 카드 등록 폼
   const renderCardForm = () => (
     <div className="w-full max-w-lg mx-auto p-6">
-      {/* 뒤로가기 버튼 */}
       <button
         onClick={() => setViewState('empty')}
         className="flex items-center gap-2 text-gray-600 hover:text-gray-800 mb-6"
@@ -186,7 +139,6 @@ const CardLinkManager = () => {
         뒤로가기
       </button>
 
-      {/* 헤더 */}
       <div className="text-center mb-8">
         <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
           <CreditCard className="w-8 h-8 text-blue-600" />
@@ -195,7 +147,6 @@ const CardLinkManager = () => {
         <p className="text-gray-600">새로운 카드를 등록하여 편리하게 관리하세요</p>
       </div>
 
-      {/* 상태 메시지 */}
       {error && (
         <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg flex items-center gap-3">
           <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0" />
@@ -210,7 +161,6 @@ const CardLinkManager = () => {
         </div>
       )}
 
-      {/* 카드 정보 입력 폼 */}
       <div className="space-y-6">
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">카드 번호</label>
@@ -269,10 +219,7 @@ const CardLinkManager = () => {
           disabled={!isFormValid() || isLoading}
           className={`
             w-full py-4 rounded-lg font-semibold text-white transition-all duration-200
-            ${isFormValid() && !isLoading
-              ? 'bg-blue-600 hover:bg-blue-700 hover:shadow-lg' 
-              : 'bg-gray-300 cursor-not-allowed'
-            }
+            ${isFormValid() && !isLoading ? 'bg-blue-600 hover:bg-blue-700 hover:shadow-lg' : 'bg-gray-300 cursor-not-allowed'}
           `}
         >
           {isLoading ? (
@@ -294,7 +241,6 @@ const CardLinkManager = () => {
     </div>
   );
 
-  // 3. 카드 목록
   const renderCardList = () => (
     <div className="w-full max-w-4xl mx-auto p-6">
       <div className="flex items-center justify-between mb-6">
@@ -314,21 +260,18 @@ const CardLinkManager = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {linkedCards.map((card) => {
           const style = getCardStyle(card.cardIssuerName);
-          
           return (
-            <div key={card.id} className="relative">
+            <div key={String(card.id ?? card.cardNo)} className="relative">
               <div className={`
                 w-full h-56 rounded-2xl p-6 shadow-xl transform transition-all duration-300 hover:scale-105
                 ${style.gradient} relative overflow-hidden
               `}>
                 <div className="absolute inset-0 opacity-10">
-                  <div className="w-full h-full bg-gradient-to-r from-transparent via-white to-transparent transform -skew-x-12"></div>
+                  <div className="w-full h-full bg-gradient-to-r from-transparent via-white to-transparent transform -skew-x-12" />
                 </div>
 
                 <div className="absolute top-4 left-4">
-                  <div className={`text-sm font-bold ${style.textColor} opacity-90`}>
-                    {style.logo}
-                  </div>
+                  <div className={`text-sm font-bold ${style.textColor} opacity-90`}>{style.logo}</div>
                 </div>
 
                 <div className="absolute top-4 right-4">
@@ -336,7 +279,7 @@ const CardLinkManager = () => {
                 </div>
 
                 <div className="absolute top-16 left-6">
-                  <div className="w-12 h-9 bg-gradient-to-br from-yellow-400 to-yellow-500 rounded-lg opacity-90"></div>
+                  <div className="w-12 h-9 bg-gradient-to-br from-yellow-400 to-yellow-500 rounded-lg opacity-90" />
                 </div>
 
                 <div className="absolute top-32 left-6">
@@ -350,16 +293,12 @@ const CardLinkManager = () => {
                     {card.cardName}
                   </div>
                   <div className="flex justify-between items-center">
-                    <div className={`text-xs ${style.textColor} opacity-80`}>
-                      VALID THRU 12/28
-                    </div>
-                    <div className={`text-xs ${style.textColor} opacity-80`}>
-                      {card.cardIssuerName}
-                    </div>
+                    <div className={`text-xs ${style.textColor} opacity-80`}>VALID THRU 12/28</div>
+                    <div className={`text-xs ${style.textColor} opacity-80`}>{card.cardIssuerName}</div>
                   </div>
                 </div>
 
-                <div className="absolute bottom-4 right-6 w-8 h-8 bg-gradient-to-br from-gray-300 to-gray-400 rounded opacity-60"></div>
+                <div className="absolute bottom-4 right-6 w-8 h-8 bg-gradient-to-br from-gray-300 to-gray-400 rounded opacity-60" />
               </div>
             </div>
           );
@@ -368,16 +307,11 @@ const CardLinkManager = () => {
     </div>
   );
 
-  // 상태에 따른 렌더링
   switch (viewState) {
-    case 'empty':
-      return renderEmptyState();
-    case 'form':
-      return renderCardForm();
-    case 'list':
-      return renderCardList();
-    default:
-      return renderEmptyState();
+    case 'empty': return renderEmptyState();
+    case 'form':  return renderCardForm();
+    case 'list':  return renderCardList();
+    default:      return renderEmptyState();
   }
 };
 

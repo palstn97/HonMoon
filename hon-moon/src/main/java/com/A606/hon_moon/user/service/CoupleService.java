@@ -56,6 +56,7 @@ public class CoupleService {
                     .isCompleted(false)
                     .importance(Importance.REQUIRED)
                     .build();
+            checklist = checklistRepository.save(checklist);
 
             Budget budget = Budget.builder()
                     .checklist(checklist)
@@ -64,7 +65,8 @@ public class CoupleService {
                     .spentAmount(0L)
                     .build();
             budgetRepository.save(budget);
-            result.add(new ChecklistResponseDto(checklistRepository.save(checklist)));
+
+            result.add(new ChecklistResponseDto(checklist));
         }
         return result;
     }

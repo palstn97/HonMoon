@@ -1,5 +1,7 @@
 package com.A606.hon_moon.checklist.service;
 
+import com.A606.hon_moon.budget.entity.Budget;
+import com.A606.hon_moon.budget.repository.BudgetRepository;
 import com.A606.hon_moon.checklist.dto.ChecklistRequestDto;
 import com.A606.hon_moon.checklist.dto.ChecklistResponseDto;
 import com.A606.hon_moon.checklist.entity.Checklist;
@@ -22,6 +24,7 @@ public class ChecklistService {
     private final ChecklistRepository checklistRepository;
     private final CategoryRepository categoryRepository;
     private final CoupleRepository coupleRepository;
+    private final BudgetRepository budgetRepository;
 
     // 체크리스트 항목 생성
     @Transactional
@@ -38,8 +41,15 @@ public class ChecklistService {
                 .isCompleted(requestDto.getIsCompleted())
                 .importance(requestDto.getImportance())
                 .build();
-        
         Checklist savedChecklist = checklistRepository.save(checklist);
+
+        Budget budget = Budget.builder()
+                .checklist(checklist)
+                .couple(couple)
+                .total(0L)
+                .spentAmount(0L)
+                .build();
+        budgetRepository.save(budget);
         return new ChecklistResponseDto(savedChecklist);
     }
 

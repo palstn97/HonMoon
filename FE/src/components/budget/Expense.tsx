@@ -208,7 +208,7 @@ const ExpenseList: React.FC<ExpenseListProps> = ({
                 </div>
                 
                 {/* Category Icons Grid - 금액별 크기 조정, 자연스러운 배치 */}
-                <div className="flex justify-center mb-16">
+                <div className="flex justify-center mb-8">
                   <div className="relative w-48 h-32">
                     {(() => {
                       const categoryStats = getCategoryStats();
@@ -244,7 +244,7 @@ const ExpenseList: React.FC<ExpenseListProps> = ({
                                           category.color.includes('blue') ? '#3b82f6' : '#6b7280' }}>
                               <IconComponent className="w-4 h-4 text-white" />
                             </div>
-                           
+
                           </div>
                         );
                       });

@@ -4,13 +4,16 @@ import CardLink from '../../components/budget/CardLink'
 import Expense from '../../components/budget/Expense'
 
 export default function CardRecommend() {
-    return (
-        <div className="min-h-screen bg-gray-50 p-4">
-            <div className="w-full max-w-4xl mx-auto space-y-6">
-                <CardLink />
-                <Expense />
-                <CardTest />
-            </div>
-        </div>
-    )
+  return (
+    <div className="min-h-screen bg-gray-50 py-10 px-4">
+      <div className="w-full max-w-4xl mx-auto space-y-8">
+        {/* 카드 연동 */}
+          <CardLink />
+        {/* 지출 내역 */}
+          <Expense />
+        {/* 카드 추천 */}
+          <CardTest />
+      </div>
+    </div>
+  )
 }

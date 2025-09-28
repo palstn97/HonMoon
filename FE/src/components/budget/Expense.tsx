@@ -244,7 +244,12 @@ const ExpenseList: React.FC<ExpenseListProps> = ({
                                           category.color.includes('blue') ? '#3b82f6' : '#6b7280' }}>
                               <IconComponent className="w-4 h-4 text-white" />
                             </div>
-
+                            {/* 금액 표시 */}
+                            <div className="absolute -bottom-6 left-1/2 transform -translate-x-1/2">
+                              <p className="text-xs text-gray-600 font-medium whitespace-nowrap">
+                                ₩{formatCurrency(category.total)}
+                              </p>
+                            </div>
                           </div>
                         );
                       });

@@ -36,19 +36,55 @@ const Decisions = () => {
     }
   };
 
+  // 이미지 경로 생성 함수 - 실제 파일과 매핑
+  const getImagePath = (type: string, id: number): string => {
+    // 실제 존재하는 파일에 매핑
+    const imageMap: { [key: string]: string } = {
+      'DRESS7': 'DRESS7',
+      'DRESS8': 'DRESS8', 
+      'DRESS9': 'DRESS9',
+      'STUDIO4': 'STUDIO4',
+      'STUDIO5': 'STUDIO5',
+      'STUDIO6': 'STUDIO6',
+      'MAKEUP10': 'MAKEUP10',
+      'MAKEUP11': 'MAKEUP11',
+      'MAKEUP12': 'MAKEUP12',
+      'WEDDING1': 'WEDDING1',
+      'WEDDING2': 'WEDDING2',
+      'WEDDING3': 'WEDDING3'
+    };
+    
+    const key = `${type}${id}`;
+    const actualFile = imageMap[key] || `${type}1`; // 기본값
+    return `/vendorImg/${actualFile}.jpg`;
+  };
+
+  // 이미지 로드 에러 시 기본 이미지로 대체 (ContentsCards와 동일)
+  const handleImageError = (e: React.SyntheticEvent<HTMLImageElement>) => {
+    e.currentTarget.src = '/vendorImg/default_image.png';
+  };
+
   useEffect(() => {
     const fetchDecisions = async () => {
       setLoading(true);
       setError(null);
       try {
         const items: DecisionItem[] = await getMyDecisions();
+        
+        // 디버깅용 콘솔 로그
+        console.log('API 응답 확인:', items);
+        items.forEach((item, idx) => {
+          console.log(`${idx}: vendorType=${item.vendorType}, checkId=${item.checkId}`);
+          console.log(`생성된 이미지 경로: /vendorImg/${item.vendorType}${item.checkId}.jpg`);
+        });
+        
         const mapped: Service[] = items.map((item, idx) => ({
-          id: idx + 1, // 서버에서 id가 없을 수 있어 클라이언트에서 임시 생성
+          id: idx + 1,
           category: mapVendorTypeToCategory(item.vendorType),
           name: item.vendorName,
           description: item.information ?? item.memo ?? undefined,
           price: item.price ?? '가격 문의',
-          image: null,
+          image: getImagePath(item.vendorType, item.checkId), // ContentsCards와 똑같이
         }));
         setServices(mapped);
       } catch (e: any) {
@@ -147,6 +183,7 @@ const Decisions = () => {
                       src={service.image}
                       alt={`${service.category} - ${service.name}`}
                       className="w-full h-full object-cover"
+                      onError={handleImageError}
                       loading="lazy"
                     />
                   ) : (

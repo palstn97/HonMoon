@@ -1,4 +1,4 @@
-// src/components/card/ContentsCard.tsx
+// src/components/card/VendorCard.tsx
 import React from 'react';
 import { Plus, Check } from 'lucide-react';
 
@@ -105,14 +105,14 @@ export default function ContentsCards({
             </span>
           </div>
           
-          {/* 선택됨 오버레이 (선택사항) */}
-          {isSelected && (
+          {/* 선택됨 오버레이 제거 */}
+          {/* isSelected && (
             <div className="absolute inset-0 bg-green-500 bg-opacity-20 rounded-lg flex items-center justify-center">
               <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center">
                 <Check className="w-6 h-6 text-white" />
               </div>
             </div>
-          )}
+          ) */}
         </div>
       </div>
 

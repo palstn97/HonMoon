@@ -250,7 +250,7 @@ export default function JourneySimple(
                 onClick={onEdit}
                 aria-label="수정"
                 title="수정"
-                className="inline-flex h-9 w-9 items-center justify-center text-amber-600/70 hover:text-amber-600 hover:scale-105 active:scale-95 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/40"
+                className="inline-flex h-9 w-9 items-center justify-center text-amber-600/70 hover:text-amber-600 hover:scale-105 active:scale-95 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/40 cursor-pointer"
               >
                 <Pencil className="h-5 w-5 drop-shadow-sm" />
               </button>
@@ -260,7 +260,7 @@ export default function JourneySimple(
                 onClick={onDelete}
                 aria-label="삭제"
                 title="삭제"
-                className="inline-flex h-9 w-9 items-center justify-center text-rose-600/70 hover:text-rose-600 hover:scale-105 active:scale-95 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/40"
+                className="inline-flex h-9 w-9 items-center justify-center text-rose-600/70 hover:text-rose-600 hover:scale-105 active:scale-95 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/40 cursor-pointer"
               >
                 <X className="h-5 w-5 drop-shadow-sm" />
               </button>
@@ -332,7 +332,7 @@ export default function JourneySimple(
                     <button
                       type="button"
                       onClick={() => setIsEditingDesc(true)}
-                      className="rounded-md border border-slate-200 bg-white px-2 py-1 text-xs text-slate-600 hover:bg-slate-50 inline-flex items-center gap-1"
+                      className="rounded-md border border-slate-200 bg-white px-2 py-1 text-xs text-slate-600 hover:bg-slate-50 inline-flex items-center gap-1 cursor-pointer"
                     >
                       <Pencil className="h-3.5 w-3.5" />
                       수정
@@ -342,7 +342,7 @@ export default function JourneySimple(
                       <button
                         type="button"
                         onClick={saveDescription}
-                        className="rounded-md bg-amber-500 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-amber-600 inline-flex items-center gap-1"
+                        className="rounded-md bg-amber-500 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-amber-600 inline-flex items-center gap-1 cursor-pointer"
                       >
                         <Check className="h-3.5 w-3.5" />
                         저장
@@ -353,7 +353,7 @@ export default function JourneySimple(
                           setDesc(subtitle ?? '');
                           setIsEditingDesc(false);
                         }}
-                        className="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50"
+                        className="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 cursor-pointer"
                       >
                         취소
                       </button>
@@ -403,7 +403,7 @@ export default function JourneySimple(
                         type="checkbox"
                         checked={it.completed}
                         onChange={() => toggleCompleted(i)}
-                        className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-400"
+                        className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-400 cursor-pointer"
                       />
                       <span
                         className={clsx(
@@ -419,7 +419,7 @@ export default function JourneySimple(
                     <button
                       type="button"
                       title="항목 삭제"
-                      className="ml-auto p-1 hover:scale-105 active:scale-95 transition text-rose-600/80 hover:text-rose-600"
+                      className="ml-auto p-1 hover:scale-105 active:scale-95 transition text-rose-600/80 hover:text-rose-600 cursor-pointer"
                       onClick={() => deleteItem(i)}
                     >
                       <Trash2 className="h-4 w-4" />
@@ -442,7 +442,7 @@ export default function JourneySimple(
                 <button
                   type="button"
                   onClick={addItem}
-                  className="inline-flex items-center gap-1 rounded-md bg-amber-500 px-3 py-2 text-xs font-semibold text-white hover:bg-amber-600"
+                  className="inline-flex items-center gap-1 rounded-md bg-amber-500 px-3 py-2 text-xs font-semibold text-white hover:bg-amber-600 cursor-pointer"
                   title="항목 추가"
                 >
                   <Plus className="h-4 w-4" />

@@ -58,7 +58,7 @@ const idToVariant = (id: string): 'bright' | 'dark' | 'outdoor' => {
 const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
   const navigate = useNavigate();
   const { login } = useUserStore();
-  const [showHelp, setShowHelp] = useState(false);
+
   // 진행 스텝
   const [currentStep, setCurrentStep] = useState(0);
 
@@ -102,11 +102,11 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
     try {
       await login(email, password); // useUserStore.login
       setLoginOpen(false);
-      return { ok: true }; // ✅ 반드시 객체 반환
+      return { ok: true };
     } catch (e) {
       if (import.meta.env.DEV) console.error(e);
       const message = e instanceof Error ? e.message : '로그인 실패';
-      return { ok: false, message }; // ✅ 실패도 객체 반환
+      return { ok: false, message };
     }
   };
 
@@ -673,10 +673,7 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
                   onClick: () => openPreview('outdoor_wedding'),
                 },
               ]}
-              // ✅ 기존 top/translate 끊고, 컨테이너 기준으로 더 안쪽
               className="top-auto translate-y-0 bottom-16 right-8 md:bottom-20 md:right-24 lg:right-40"
-              // 컨테이너(max-w-[1100px]) 우측에서 24px 안쪽 고정 (선택)
-              // style={{ right: 'max(1rem, calc((100vw - 1100px)/2 + 24px))' }}
             />
           )}
 
@@ -698,6 +695,7 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
             onNext={handleNextImage}
           />
 
+          {/* SignupPromptModal: title prop 제거 버전 */}
           <SignupPromptModal
             open={signupOpen}
             onClose={() => setSignupOpen(false)}
@@ -705,22 +703,6 @@ const Checklist: React.FC<ChecklistProps> = ({ onComplete }) => {
             panelClassName="mx-4 md:mx-12"
             themeLabel={themeTitle ?? undefined}
             categoriesLabel={selectedCategoryTitles.join(', ')}
-            title={
-              <div className="flex items-center gap-2">
-                <span className="font-semibold">선택 내용 확인</span>
-                <button
-                  type="button"
-                  onClick={() => setShowHelp((v) => !v)}
-                  aria-expanded={showHelp}
-                  className="inline-flex items-center justify-center w-5 h-5 rounded-full text-xs
-                   bg-amber-500 text-white hover:bg-amber-600 focus:outline-none
-                   focus-visible:ring-2 focus-visible:ring-amber-500/50"
-                  aria-label="도움말 열기"
-                >
-                  ?
-                </button>
-              </div>
-            }
           />
         </div>
 

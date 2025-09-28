@@ -10,6 +10,16 @@ import JourneyEditable from '../components/card/JourneyEditable';
 import EditChecklistModal from '../components/modal/EditChecklistModal';
 
 /* =========================
+   공용 Status 타입 & 가드
+   ========================= */
+type Status = 'upcoming' | 'in-progress' | 'completed' | 'cancelled';
+const isStatus = (v: unknown): v is Status =>
+  v === 'upcoming' ||
+  v === 'in-progress' ||
+  v === 'completed' ||
+  v === 'cancelled';
+
+/* =========================
    결혼예정일 저장/계산 유틸
    ========================= */
 const WEDDING_DATE_KEY = 'wedding_planned_date';
@@ -57,11 +67,10 @@ const parseBadge = (badge: string) => {
   if (full) {
     const [_, y, m, d, hh, mm] = full;
     return new Date(+y, +m - 1, +d, +hh, +mm).getTime();
-    // eslint-disable-next-line no-unreachable
   }
   const ym = badge.match(/^(\d{4})\.(\d{2})$/);
   if (ym) {
-    const [_, y, m] = ym;
+    const [__, y, m] = ym;
     return new Date(+y, +m - 1, 1, 0, 0).getTime();
   }
   return Number.POSITIVE_INFINITY;
@@ -70,7 +79,7 @@ const parseBadge = (badge: string) => {
 export default function Home() {
   const { isLoggedIn, user } = useUserStore();
 
-  // ✅ journeys 상태에 구독을 건다 (리하이드레이션 반영)
+  // journeys 상태
   const journeys = useJourneyStore((s) => s.journeys);
   const addJourney = useJourneyStore((s) => s.addJourney);
   const deleteJourney = useJourneyStore((s) => s.deleteJourney);
@@ -91,7 +100,6 @@ export default function Home() {
     isCategoryHidden,
   } = useChecklistMetaStore();
 
-  // ✅ 구독된 journeys로 정렬 값을 메모이즈
   const sortedJourneys = useMemo(
     () =>
       [...journeys].sort((a, b) => parseBadge(a.badge) - parseBadge(b.badge)),
@@ -119,7 +127,6 @@ export default function Home() {
   );
   const dateInputRef = useRef<HTMLInputElement | null>(null);
 
-  // 버튼 → 네이티브 캘린더 열기
   const openNativeDatePicker = () => {
     const el = dateInputRef.current;
     if (!el) return;
@@ -218,15 +225,13 @@ export default function Home() {
       : 0;
   };
 
-  const getCategoryStatus = (
-    category: string,
-  ): 'upcoming' | 'in-progress' | 'completed' => {
+  const getCategoryStatus = (category: string): Status => {
     const meta = getCategoryMeta(category);
     if (meta && meta.status) {
-      const status = meta.status as string;
-      if (status === 'pending' || status === 'upcoming') return 'upcoming';
-      if (status === 'in-progress') return 'in-progress';
-      if (status === 'completed') return 'completed';
+      const s = String(meta.status);
+      if (s === 'in-progress') return 'in-progress';
+      if (s === 'completed') return 'completed';
+      if (s === 'cancelled') return 'cancelled';
       return 'upcoming';
     }
     const progress = getCategoryProgress(category);
@@ -257,7 +262,7 @@ export default function Home() {
     return themes[category] || 'blue';
   };
 
-  // YYYY-MM → 문자열
+  // YYYY-MM
   const formatDate = () => new Date().toISOString().slice(0, 7);
 
   // Hero Slider
@@ -442,6 +447,7 @@ export default function Home() {
                       결혼준비 여행을 시작하기 위해 웨딩 일정을 등록해 주세요
                     </p>
                     <button
+                      className="cursor-pointer"
                       onClick={handleAddJourneyOpen}
                       style={{
                         padding: '10px 14px',
@@ -462,6 +468,7 @@ export default function Home() {
               </div>
 
               <button
+                className="cursor-pointer"
                 onClick={prev}
                 style={{
                   position: 'absolute',
@@ -486,6 +493,7 @@ export default function Home() {
               </button>
 
               <button
+                className="cursor-pointer"
                 onClick={next}
                 style={{
                   position: 'absolute',
@@ -522,6 +530,7 @@ export default function Home() {
               >
                 {heroImages.map((_, i) => (
                   <button
+                    className="cursor-pointer"
                     key={i}
                     onClick={() => go(i)}
                     style={{
@@ -568,6 +577,7 @@ export default function Home() {
               <div style={{ fontSize: '24px', marginBottom: '16px' }}>⚠️</div>
               <p style={{ color: '#dc2626', marginBottom: '16px' }}>{error}</p>
               <button
+                className="cursor-pointer"
                 onClick={() => fetchItems()}
                 style={{
                   padding: '8px 16px',
@@ -629,6 +639,7 @@ export default function Home() {
                   />
 
                   <button
+                    className="cursor-pointer"
                     type="button"
                     onClick={openNativeDatePicker}
                     style={{
@@ -693,11 +704,16 @@ export default function Home() {
                       badge={j.badge}
                       items={j.items}
                       theme={j.theme}
-                      status={j.status === 'done' ? 'completed' : j.status}
+                      status={
+                        j.status === 'done'
+                          ? 'completed'
+                          : isStatus(j.status)
+                          ? j.status
+                          : 'upcoming'
+                      }
                       progress={j.progress}
                       onEdit={() => handleEditJourney(j)}
                       onDelete={() => deleteJourney(j.id)}
-                      /* ✅ 인라인 변경을 스토어에 즉시 반영 */
                       onUpdateDescription={(next) => {
                         updateJourney(j.id, { subtitle: next });
                       }}
@@ -759,6 +775,7 @@ export default function Home() {
                         체크리스트를 완료하거나 새로운 웨딩 일정을 등록해 보세요
                       </p>
                       <button
+                        className="cursor-pointer"
                         onClick={handleAddJourneyOpen}
                         style={{
                           padding: '8px 16px',
@@ -794,13 +811,16 @@ export default function Home() {
             onClose={() =>
               setEditModal({ isOpen: false, type: 'checklist', data: null })
             }
-            initial={
-              editModal.data as {
-                badge: string;
-                status: 'upcoming' | 'in-progress' | 'completed';
-                progress: number;
-              }
-            }
+            initial={{
+              badge: editModal.data?.badge ?? formatDate(),
+              status: isStatus(editModal.data?.status)
+                ? editModal.data.status
+                : getCategoryStatus(editModal.category!),
+              progress:
+                typeof editModal.data?.progress === 'number'
+                  ? editModal.data.progress
+                  : getCategoryProgress(editModal.category!),
+            }}
             onSave={handleSaveEdit}
           />
         )}
@@ -815,8 +835,13 @@ export default function Home() {
               title: editModal.data?.title ?? '',
               subtitle: editModal.data?.subtitle ?? '',
               badge: editModal.data?.badge ?? '',
-              status: (editModal.data?.status as unknown) ?? 'upcoming',
-              progress: editModal.data?.progress ?? 0,
+              status: isStatus(editModal.data?.status)
+                ? editModal.data.status
+                : 'upcoming',
+              progress:
+                typeof editModal.data?.progress === 'number'
+                  ? editModal.data.progress
+                  : 0,
             }}
             onSave={handleSaveEdit}
           />
@@ -825,7 +850,7 @@ export default function Home() {
     );
   }
 
-  // 로그인하지 않은 경우 (원래 랜딩 섹션)
+  // 로그인하지 않은 경우 (랜딩)
   return (
     <div className="min-h-screen bg-gradient-to-br from-pink-50 to-pink-100">
       <div className="container mx-auto px-6 py-16">

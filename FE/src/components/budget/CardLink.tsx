@@ -1,9 +1,151 @@
-// components/.../CardLink.tsx (경로는 프로젝트에 맞춰 조정)
 import { useState } from 'react';
-import { Plus, CreditCard, Check, AlertCircle, Wifi, ArrowLeft } from 'lucide-react';
-import { linkCard, type LinkedCardResponse } from '../../api/cardApi'; // ✅ 응답 타입까지 사용
+import { Plus, CreditCard, Check, AlertCircle, Wifi } from 'lucide-react';
 
 type ViewState = 'empty' | 'form' | 'list';
+
+interface LinkedCardResponse {
+  id: number;
+  cardNo: string;
+  cvc: number;
+  cardIssuerName: string;
+  cardName: string;
+}
+
+// 🔹 카드 등록 모달
+const CardFormModal = ({
+  onClose,
+  onSubmit,
+  cardData,
+  setCardData,
+  isLoading,
+  error,
+  success,
+}: any) => {
+  const formatCardNumber = (value: string) => {
+    const cleaned = value.replace(/\D/g, '').slice(0, 16);
+    return cleaned.replace(/(\d{4})(?=\d)/g, '$1 ');
+  };
+  const formatCVC = (value: string) => value.replace(/\D/g, '').slice(0, 3);
+
+  return (
+    <div
+      className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+      onClick={onClose}
+    >
+      <div
+        className="bg-white rounded-2xl shadow-lg w-full max-w-md p-6 relative max-h-[90vh] overflow-y-auto"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* 닫기 버튼 */}
+        <button
+          onClick={onClose}
+          className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-xl"
+        >
+          ×
+        </button>
+
+        <div className="text-center mb-6">
+          <div className="w-14 h-14 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <CreditCard className="w-7 h-7 text-blue-600" />
+          </div>
+          <h2 className="text-xl font-bold text-gray-900 mb-2">카드 연동</h2>
+          <p className="text-gray-600 text-sm">새로운 카드를 등록하여 편리하게 관리하세요</p>
+        </div>
+
+        {error && (
+          <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-red-500 flex-shrink-0" />
+            <p className="text-red-700 text-sm">{error}</p>
+          </div>
+        )}
+
+        {success && (
+          <div className="mb-4 p-3 bg-green-50 border border-green-200 rounded-lg flex items-center gap-2">
+            <Check className="w-4 h-4 text-green-500 flex-shrink-0" />
+            <p className="text-green-700 text-sm">카드가 성공적으로 연동되었습니다!</p>
+          </div>
+        )}
+
+        {/* 입력 폼 */}
+        <div className="space-y-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">카드 번호</label>
+            <input
+              type="text"
+              placeholder="1234 5678 9012 3456"
+              value={cardData.cardNo}
+              onChange={(e) =>
+                setCardData((prev: any) => ({
+                  ...prev,
+                  cardNo: formatCardNumber(e.target.value),
+                }))
+              }
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-base font-mono"
+              maxLength={19}
+              disabled={isLoading}
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">CVC</label>
+            <input
+              type="text"
+              placeholder="123"
+              value={cardData.cvc}
+              onChange={(e) =>
+                setCardData((prev: any) => ({
+                  ...prev,
+                  cvc: formatCVC(e.target.value),
+                }))
+              }
+              className="w-20 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-base font-mono"
+              maxLength={3}
+              disabled={isLoading}
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">카드 발급사</label>
+            <input
+              type="text"
+              placeholder="KB국민카드"
+              value={cardData.cardIssuerName}
+              onChange={(e) =>
+                setCardData((prev: any) => ({ ...prev, cardIssuerName: e.target.value }))
+              }
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              disabled={isLoading}
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">카드명</label>
+            <input
+              type="text"
+              placeholder="KB국민 리브 Next 카드"
+              value={cardData.cardName}
+              onChange={(e) =>
+                setCardData((prev: any) => ({ ...prev, cardName: e.target.value }))
+              }
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              disabled={isLoading}
+            />
+          </div>
+
+          <button
+            onClick={onSubmit}
+            disabled={isLoading}
+            className={`w-full py-3 rounded-lg font-semibold text-white transition-all ${
+              !isLoading ? 'bg-blue-600 hover:bg-blue-700' : 'bg-gray-300'
+            }`}
+          >
+            {isLoading ? '연동 중...' : '카드 연동하기'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
 
 const CardLinkManager = () => {
   const [viewState, setViewState] = useState<ViewState>('empty');
@@ -12,15 +154,13 @@ const CardLinkManager = () => {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
-  // 폼 상태
   const [cardData, setCardData] = useState({
     cardNo: '',
     cvc: '',
     cardIssuerName: '',
-    cardName: ''
+    cardName: '',
   });
 
-  // 카드 번호 마스킹(표시용)
   const maskCardNumber = (cardNo: string) => {
     const only = cardNo.replace(/\D/g, '');
     if (only.length >= 16) {
@@ -29,288 +169,193 @@ const CardLinkManager = () => {
     return cardNo;
   };
 
-  // 카드사별 스타일
   const getCardStyle = (issuer: string) => {
     const issuerLower = issuer.toLowerCase();
     if (issuerLower.includes('kb') || issuerLower.includes('국민')) {
-      return { gradient: 'bg-gradient-to-br from-yellow-400 via-yellow-500 to-orange-500', textColor: 'text-white', logo: 'KB' };
+      return {
+        gradient: 'bg-gradient-to-br from-yellow-400 via-yellow-500 to-orange-500',
+        textColor: 'text-white',
+        logo: 'KB',
+      };
     } else if (issuerLower.includes('신한')) {
-      return { gradient: 'bg-gradient-to-br from-blue-600 via-blue-700 to-blue-800', textColor: 'text-white', logo: 'SHINHAN' };
+      return {
+        gradient: 'bg-gradient-to-br from-blue-600 via-blue-700 to-blue-800',
+        textColor: 'text-white',
+        logo: 'SHINHAN',
+      };
     } else if (issuerLower.includes('삼성')) {
-      return { gradient: 'bg-gradient-to-br from-blue-500 via-blue-600 to-purple-600', textColor: 'text-white', logo: 'SAMSUNG' };
+      return {
+        gradient: 'bg-gradient-to-br from-blue-500 via-blue-600 to-purple-600',
+        textColor: 'text-white',
+        logo: 'SAMSUNG',
+      };
     } else if (issuerLower.includes('현대')) {
-      return { gradient: 'bg-gradient-to-br from-gray-700 via-gray-800 to-black', textColor: 'text-white', logo: 'HYUNDAI' };
+      return {
+        gradient: 'bg-gradient-to-br from-gray-700 via-gray-800 to-black',
+        textColor: 'text-white',
+        logo: 'HYUNDAI',
+      };
     } else {
-      return { gradient: 'bg-gradient-to-br from-gray-600 via-gray-700 to-gray-800', textColor: 'text-white', logo: 'CARD' };
+      return {
+        gradient: 'bg-gradient-to-br from-gray-600 via-gray-700 to-gray-800',
+        textColor: 'text-white',
+        logo: 'CARD',
+      };
     }
   };
 
-  // 입력 핸들러
-  const handleInputChange = (field: string, value: string) => {
-    setCardData(prev => ({ ...prev, [field]: value }));
-    setError(null);
-    setSuccess(false);
-  };
-
-  // 포맷터
-  const formatCardNumber = (value: string) => {
-    const cleaned = value.replace(/\D/g, '').slice(0, 16);
-    return cleaned.replace(/(\d{4})(?=\d)/g, '$1 ');
-  };
-  const formatCVC = (value: string) => value.replace(/\D/g, '').slice(0, 3);
-
-  // 유효성
   const isFormValid = () =>
     cardData.cardNo.replace(/\s/g, '').length === 16 &&
     cardData.cvc.length === 3 &&
     cardData.cardIssuerName.trim() !== '' &&
     cardData.cardName.trim() !== '';
 
-  // 제출
-  // 제출
-const handleSubmit = async () => {
-  if (!isFormValid()) {
-    setError('모든 필드를 올바르게 입력해주세요.');
-    return;
-  }
+  const handleSubmit = async () => {
+    if (!isFormValid()) {
+      setError('모든 필드를 올바르게 입력해주세요.');
+      return;
+    }
 
-  try {
-    setIsLoading(true);
-    setError(null);
+    try {
+      setIsLoading(true);
+      setError(null);
 
-    // ✅ 백엔드 대신 "프론트에서만" 등록된 것처럼 처리
-    const fakeCard: LinkedCardResponse = {
-      id: Date.now(), // 임의 ID
-      cardNo: maskCardNumber(cardData.cardNo.replace(/\s/g, '')),
-      cvc: parseInt(cardData.cvc, 10),
-      cardIssuerName: cardData.cardIssuerName.trim(),
-      cardName: cardData.cardName.trim(),
-    };
+      const fakeCard: LinkedCardResponse = {
+        id: Date.now(),
+        cardNo: maskCardNumber(cardData.cardNo.replace(/\s/g, '')),
+        cvc: parseInt(cardData.cvc, 10),
+        cardIssuerName: cardData.cardIssuerName.trim(),
+        cardName: cardData.cardName.trim(),
+      };
 
-    setLinkedCards([fakeCard]); // 항상 1개만 유지
+      setLinkedCards([fakeCard]);
+      setSuccess(true);
+      setTimeout(() => {
+        setViewState('list');
+        setSuccess(false);
+        setCardData({ cardNo: '', cvc: '', cardIssuerName: '', cardName: '' });
+      }, 1500);
+    } catch (err) {
+      console.error('카드 등록 에러:', err);
+      setError('카드 등록에 실패했습니다.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
-    setSuccess(true);
-    setTimeout(() => {
-      setViewState('list');
-      setSuccess(false);
-      setCardData({ cardNo: '', cvc: '', cardIssuerName: '', cardName: '' });
-    }, 1500);
-  } catch (err) {
-    console.error('카드 등록 에러:', err);
-    setError('카드 등록에 실패했습니다.');
-  } finally {
-    setIsLoading(false);
-  }
-};
-
-
-  // 화면들
   const renderEmptyState = () => (
-    <div className="w-full max-w-4xl mx-auto p-6">
-      <div className="text-center py-12">
-        <div className="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
-          <CreditCard className="w-10 h-10 text-blue-600" />
-        </div>
-        <h2 className="text-2xl font-bold text-gray-900 mb-3">연동된 카드가 없습니다</h2>
-        <p className="text-gray-600 mb-8 max-w-md mx-auto">
-          카드를 연동하여 지출 내역을 자동으로 관리하고<br />
-          예산을 효율적으로 계획해보세요
-        </p>
-        <button
-          onClick={() => setViewState('form')}
-          className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-lg font-semibold transition-colors flex items-center gap-3 mx-auto"
-        >
-          <Plus className="w-5 h-5" />
-          첫 번째 카드 연동하기
-        </button>
+    <div className="text-center py-12">
+      <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
+        <CreditCard className="w-8 h-8 text-blue-600" />
       </div>
-    </div>
-  );
-
-  const renderCardForm = () => (
-    <div className="w-full max-w-lg mx-auto p-6">
+      <h2 className="text-xl font-bold text-gray-900 mb-3">연동된 카드가 없습니다</h2>
+      <p className="text-gray-600 mb-8 text-sm px-4">
+        카드를 연동하여 지출 내역을 자동으로 관리하고
+        <br />
+        예산을 효율적으로 계획해보세요
+      </p>
       <button
-        onClick={() => setViewState('empty')}
-        className="flex items-center gap-2 text-gray-600 hover:text-gray-800 mb-6"
+        onClick={() => setViewState('form')}
+        className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors flex items-center gap-2 mx-auto"
       >
-        <ArrowLeft className="w-4 h-4" />
-        뒤로가기
+        <Plus className="w-4 h-4" />
+        첫 번째 카드 연동하기
       </button>
-
-      <div className="text-center mb-8">
-        <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-          <CreditCard className="w-8 h-8 text-blue-600" />
-        </div>
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">카드 연동</h2>
-        <p className="text-gray-600">새로운 카드를 등록하여 편리하게 관리하세요</p>
-      </div>
-
-      {error && (
-        <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg flex items-center gap-3">
-          <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0" />
-          <p className="text-red-700">{error}</p>
-        </div>
-      )}
-
-      {success && (
-        <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg flex items-center gap-3">
-          <Check className="w-5 h-5 text-green-500 flex-shrink-0" />
-          <p className="text-green-700">카드가 성공적으로 연동되었습니다!</p>
-        </div>
-      )}
-
-      <div className="space-y-6">
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">카드 번호</label>
-          <input
-            type="text"
-            placeholder="1234 5678 9012 3456"
-            value={cardData.cardNo}
-            onChange={(e) => handleInputChange('cardNo', formatCardNumber(e.target.value))}
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg font-mono"
-            maxLength={19}
-            disabled={isLoading}
-          />
-          <p className="text-xs text-gray-500 mt-1">16자리 숫자를 입력하세요</p>
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">CVC</label>
-          <input
-            type="text"
-            placeholder="123"
-            value={cardData.cvc}
-            onChange={(e) => handleInputChange('cvc', formatCVC(e.target.value))}
-            className="w-24 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg font-mono"
-            maxLength={3}
-            disabled={isLoading}
-          />
-          <p className="text-xs text-gray-500 mt-1">카드 뒷면 3자리 숫자</p>
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">카드 발급사</label>
-          <input
-            type="text"
-            placeholder="KB국민카드"
-            value={cardData.cardIssuerName}
-            onChange={(e) => handleInputChange('cardIssuerName', e.target.value)}
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            disabled={isLoading}
-          />
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">카드명</label>
-          <input
-            type="text"
-            placeholder="KB국민 리브 Next 카드"
-            value={cardData.cardName}
-            onChange={(e) => handleInputChange('cardName', e.target.value)}
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            disabled={isLoading}
-          />
-        </div>
-
-        <button
-          onClick={handleSubmit}
-          disabled={!isFormValid() || isLoading}
-          className={`
-            w-full py-4 rounded-lg font-semibold text-white transition-all duration-200
-            ${isFormValid() && !isLoading ? 'bg-blue-600 hover:bg-blue-700 hover:shadow-lg' : 'bg-gray-300 cursor-not-allowed'}
-          `}
-        >
-          {isLoading ? (
-            <div className="flex items-center justify-center gap-2">
-              <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-              연동 중...
-            </div>
-          ) : (
-            '카드 연동하기'
-          )}
-        </button>
-      </div>
-
-      <div className="mt-8 p-4 bg-gray-50 rounded-lg">
-        <p className="text-sm text-gray-600 text-center">
-          입력하신 카드 정보는 안전하게 암호화되어 저장됩니다.
-        </p>
-      </div>
     </div>
   );
 
   const renderCardList = () => (
-    <div className="w-full max-w-4xl mx-auto p-6">
-      <div className="flex items-center justify-between mb-6">
+    <>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900 mb-1">연동된 카드</h2>
-          <p className="text-gray-600">등록된 카드를 관리하세요</p>
+          <h2 className="text-xl font-bold text-gray-900 mb-1">연동된 카드</h2>
+          <p className="text-gray-600 text-sm">등록된 카드를 관리하세요</p>
         </div>
         <button
           onClick={() => setViewState('form')}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors w-fit"
         >
           <Plus className="w-4 h-4" />
           카드 추가
         </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {linkedCards.map((card) => {
           const style = getCardStyle(card.cardIssuerName);
           return (
             <div key={String(card.id ?? card.cardNo)} className="relative">
-              <div className={`
-                w-full h-56 rounded-2xl p-6 shadow-xl transform transition-all duration-300 hover:scale-105
+              <div
+                className={`
+                w-full h-48 rounded-2xl p-4 shadow-lg transform transition-all duration-300 hover:scale-105
                 ${style.gradient} relative overflow-hidden
-              `}>
+              `}
+              >
                 <div className="absolute inset-0 opacity-10">
                   <div className="w-full h-full bg-gradient-to-r from-transparent via-white to-transparent transform -skew-x-12" />
                 </div>
 
-                <div className="absolute top-4 left-4">
-                  <div className={`text-sm font-bold ${style.textColor} opacity-90`}>{style.logo}</div>
+                <div className="absolute top-3 left-4">
+                  <div className={`text-xs font-bold ${style.textColor} opacity-90`}>
+                    {style.logo}
+                  </div>
                 </div>
 
-                <div className="absolute top-4 right-4">
-                  <Wifi className={`w-6 h-6 ${style.textColor} opacity-70`} />
+                <div className="absolute top-3 right-4">
+                  <Wifi className={`w-5 h-5 ${style.textColor} opacity-70`} />
                 </div>
 
-                <div className="absolute top-16 left-6">
-                  <div className="w-12 h-9 bg-gradient-to-br from-yellow-400 to-yellow-500 rounded-lg opacity-90" />
+                <div className="absolute top-12 left-4">
+                  <div className="w-10 h-7 bg-gradient-to-br from-yellow-400 to-yellow-500 rounded-md opacity-90" />
                 </div>
 
-                <div className="absolute top-32 left-6">
-                  <div className={`text-lg font-mono tracking-wider ${style.textColor}`}>
+                <div className="absolute top-24 left-4">
+                  <div className={`text-sm font-mono tracking-wider ${style.textColor}`}>
                     {card.cardNo}
                   </div>
                 </div>
 
-                <div className="absolute bottom-6 left-6 right-6">
-                  <div className={`text-sm font-semibold ${style.textColor} mb-1 truncate`}>
+                <div className="absolute bottom-4 left-4 right-4">
+                  <div className={`text-xs font-semibold ${style.textColor} mb-1 truncate`}>
                     {card.cardName}
                   </div>
                   <div className="flex justify-between items-center">
                     <div className={`text-xs ${style.textColor} opacity-80`}>VALID THRU 12/28</div>
-                    <div className={`text-xs ${style.textColor} opacity-80`}>{card.cardIssuerName}</div>
+                    <div className={`text-xs ${style.textColor} opacity-80 truncate ml-2`}>
+                      {card.cardIssuerName}
+                    </div>
                   </div>
                 </div>
 
-                <div className="absolute bottom-4 right-6 w-8 h-8 bg-gradient-to-br from-gray-300 to-gray-400 rounded opacity-60" />
+                <div className="absolute bottom-3 right-4 w-6 h-6 bg-gradient-to-br from-gray-300 to-gray-400 rounded opacity-60" />
               </div>
             </div>
           );
         })}
       </div>
-    </div>
+    </>
   );
 
-  switch (viewState) {
-    case 'empty': return renderEmptyState();
-    case 'form':  return renderCardForm();
-    case 'list':  return renderCardList();
-    default:      return renderEmptyState();
-  }
+  return (
+    <div className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+      <div className="p-6">
+        {viewState === 'empty' && renderEmptyState()}
+        {viewState === 'list' && renderCardList()}
+      </div>
+
+      {viewState === 'form' && (
+        <CardFormModal
+          onClose={() => setViewState(linkedCards.length > 0 ? 'list' : 'empty')}
+          onSubmit={handleSubmit}
+          cardData={cardData}
+          setCardData={setCardData}
+          isLoading={isLoading}
+          error={error}
+          success={success}
+        />
+      )}
+    </div>
+  );
 };
 
 export default CardLinkManager;

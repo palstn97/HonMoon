@@ -148,28 +148,38 @@ public class InviteService {
         Map<String,Object> payload = new HashMap<>();
         Map<String,Object> payload2 = new HashMap<>();
         Map<String,Object> payload3 = new HashMap<>();
+        Map<String,Object> payload4 = new HashMap<>();
         Map<String,Object> res = null;
+        Map<String,Object> res2 = null;
+
         String url = "demandDeposit/createDemandDepositAccount";
         String url2 = "creditCard/createCreditCard";
         String url3 = "demandDeposit/updateDemandDepositAccountDeposit";
+        String url4 = "creditCard/createCreditCardTransaction";
 
         payload.put("accountTypeUniqueNo", "003-1-90d904ff4d4e47");
         res = apiUtil.post(url, payload, userKey);
         payload2.put("cardUniqueNo","1006-20a9d490fd744cf");
         payload2.put("withdrawalAccountNo",String.valueOf(res.get("accountNo")));
         payload2.put("withdrawalDate",1);
-        apiUtil.post(url2, payload2, userKey);
+        res2 = apiUtil.post(url2, payload2, userKey);
         payload3.put("accountNo",String.valueOf(res.get("accountNo")));
         payload3.put("transactionBalance","120000000");
         payload3.put("transactionSummary","총 예산");
         apiUtil.post(url3, payload3, userKey);
+
+        payload4.put("cardNo",res2.get("cardNo"));
+        payload4.put("cvc",res2.get("cvc"));
+        payload4.put("merchantId","1"); // 사용처 아이디
+        payload4.put("paymentBalance","500000");
+        apiUtil.post(url4, payload4, userKey);
 
         payload.put("accountTypeUniqueNo", "001-1-c193b643743644");
         res = apiUtil.post(url, payload, userKey);
         payload2.put("cardUniqueNo","1005-234b346cdc1c476");
         payload2.put("withdrawalAccountNo",String.valueOf(res.get("accountNo")));
         payload2.put("withdrawalDate",1);
-        apiUtil.post(url2, payload2, userKey);
+        res2 = apiUtil.post(url2, payload2, userKey);
         payload3.put("accountNo",String.valueOf(res.get("accountNo")));
         payload3.put("transactionBalance","120000000");
         payload3.put("transactionSummary","총 예산");
@@ -180,7 +190,7 @@ public class InviteService {
         payload2.put("cardUniqueNo","1001-53ad125730ed482");
         payload2.put("withdrawalAccountNo",String.valueOf(res.get("accountNo")));
         payload2.put("withdrawalDate",1);
-        apiUtil.post(url2, payload2, userKey);
+        res2 = apiUtil.post(url2, payload2, userKey);
         payload3.put("accountNo",String.valueOf(res.get("accountNo")));
         payload3.put("transactionBalance","120000000");
         payload3.put("transactionSummary","총 예산");

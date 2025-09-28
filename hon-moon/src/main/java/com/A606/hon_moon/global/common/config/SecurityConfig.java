@@ -46,6 +46,7 @@ public class SecurityConfig { // Spring Security 설정 - 인증/인가 정책, 
                         .requestMatchers("/api/couple/invite/accept/*").permitAll() // 커플 초대 수락 요청 허용
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll() // swagger 요청 허용
                         .requestMatchers("/api/checklist/**").permitAll() // 체크리스트 엔드포인트 허용
+                        .requestMatchers("/images/**").permitAll() // 이미지 허용
                         .anyRequest().authenticated() // 나머지 모든 요청은 인증 필요
                 )
                 // 커스텀 필터 등록: JwtFilter를 UsernamePasswordAuthenticationFilter 이전에 추가

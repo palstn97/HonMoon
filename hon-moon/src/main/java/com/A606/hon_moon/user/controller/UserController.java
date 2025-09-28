@@ -58,7 +58,15 @@ public class UserController {
         try {
             saved = userService.saveUser(user);
 
-            Map<String, Object> map = apiUtil.postForSsafyMember("/member", payload); // SSAFY 금융망 userKey 발급요청
+            Map<String, Object> map =  new HashMap<>();
+            try {
+                map = apiUtil.postForSsafyMember("/member", payload); // SSAFY 금융망 userKey 발급요청
+            } catch (HttpClientErrorException e) {
+                Map<String, Object> errorMap = apiUtil.getErrorMap(e);
+                String responseMessage = errorMap.get("responseMessage").toString();
+                System.out.println(responseMessage);
+                map = apiUtil.postForSsafyMember("/member/search", payload); // SSAFY 금융망 userKey 조회요청
+            }
             if (map.get("userKey") != null ) {
                 userKey = map.get("userKey").toString();
             }

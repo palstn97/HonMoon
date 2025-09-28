@@ -1,4 +1,4 @@
-// src/components/card/VendorCard.tsx
+// src/components/card/ContentsCard.tsx
 import React from 'react';
 import { Plus, Check } from 'lucide-react';
 
@@ -27,16 +27,6 @@ interface ContentsCardsProps {
   className?: string;
 }
 
-const pastelColors = [
-  'bg-red-200',
-  'bg-yellow-200',
-  'bg-green-200',
-  'bg-blue-200',
-  'bg-indigo-200',
-  'bg-purple-200',
-  'bg-pink-200',
-];
-
 export default function ContentsCards({
   id,
   name,
@@ -53,7 +43,15 @@ export default function ContentsCards({
   className = ""
 }: ContentsCardsProps) {
 
-  const bgColor = pastelColors[id % pastelColors.length];
+  // 이미지 경로 생성 함수
+  const getImagePath = (type: string, id: number): string => {
+    return `/vendorImg/${type}${id}.jpg`;
+  };
+
+  // 이미지 로드 에러 시 기본 이미지로 대체
+  const handleImageError = (e: React.SyntheticEvent<HTMLImageElement>) => {
+    e.currentTarget.src = '/vendorImg/default_image.png';
+  };
 
   const formatPrice = (price: number | undefined) => {
     if (!price || price === 0) return '0원';
@@ -85,11 +83,37 @@ export default function ContentsCards({
     }
   };
 
+  const imageSrc = getImagePath(type, id);
+
   return (
     <div className={`transition-all duration-200 ${className}`}>
-      {/* 이미지 영역 (파스텔 배경) */}
+      {/* 이미지 영역 - 실제 이미지로 교체 */}
       <div className="relative cursor-pointer mb-3" onClick={() => onClick(id)}>
-        <div className={`w-full h-48 rounded-lg ${bgColor}`} />
+        <div className="w-full h-48 rounded-lg overflow-hidden">
+          <img 
+            src={imageSrc}
+            alt={name}
+            className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
+            onError={handleImageError}
+            loading="lazy"
+          />
+          
+          {/* 타입 배지 (선택사항) */}
+          <div className="absolute top-2 left-2">
+            <span className="bg-black bg-opacity-60 text-white text-xs px-2 py-1 rounded-full">
+              {type}
+            </span>
+          </div>
+          
+          {/* 선택됨 오버레이 (선택사항) */}
+          {isSelected && (
+            <div className="absolute inset-0 bg-green-500 bg-opacity-20 rounded-lg flex items-center justify-center">
+              <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center">
+                <Check className="w-6 h-6 text-white" />
+              </div>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* 정보 영역 - 사진 아래 배치 */}

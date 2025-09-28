@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Plus, CreditCard, Check, AlertCircle, Wifi, ArrowLeft } from 'lucide-react';
+import { linkCard } from '../../api/cardApi'; // ✅ API 불러오기 (경로는 프로젝트 구조 맞게 조정)
 
 interface LinkedCard {
   cardNo: string;
@@ -103,7 +104,7 @@ const CardLinkManager = () => {
     );
   };
 
-  // 카드 등록 제출
+  // 카드 등록 제출 (✅ API 연결 버전)
   const handleSubmit = async () => {
     if (!isFormValid()) {
       setError('모든 필드를 올바르게 입력해주세요.');
@@ -113,10 +114,17 @@ const CardLinkManager = () => {
     try {
       setIsLoading(true);
       setError(null);
-      
-      // API 호출 시뮬레이션
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
+
+      // ✅ 실제 API 호출
+      const result = await linkCard({
+        cardNo: cardData.cardNo.replace(/\s/g, ''),
+        cvc: parseInt(cardData.cvc),
+        cardIssuerName: cardData.cardIssuerName.trim(),
+        cardName: cardData.cardName.trim(),
+      });
+
+      console.log('카드 연동 응답:', result); // 응답 확인용
+
       const newCard: LinkedCard = {
         cardNo: maskCardNumber(cardData.cardNo.replace(/\s/g, '')),
         cvc: parseInt(cardData.cvc),
@@ -127,15 +135,16 @@ const CardLinkManager = () => {
 
       setLinkedCards(prev => [...prev, newCard]);
       setSuccess(true);
-      
+
       // 2초 후 카드 목록으로 이동
       setTimeout(() => {
         setViewState('list');
         setSuccess(false);
         setCardData({ cardNo: '', cvc: '', cardIssuerName: '', cardName: '' });
       }, 2000);
-      
+
     } catch (err) {
+      console.error('카드 연동 에러:', err);
       setError('카드 연동에 실패했습니다.');
     } finally {
       setIsLoading(false);

@@ -1,0 +1,148 @@
+/* index.css */
+@import 'tailwindcss';
+
+/* MaruBuri Font Family - 네이버 웹폰트 */
+@font-face {
+  font-family: 'MaruBuri';
+  src: url(https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-ExtraLight.woff2);
+  font-weight: 200;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'MaruBuri';
+  src: url(https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Light.woff2);
+  font-weight: 300;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'MaruBuri';
+  src: url(https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Regular.woff2);
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'MaruBuri';
+  src: url(https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-SemiBold.woff2);
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'MaruBuri';
+  src: url(https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Bold.woff2);
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* 다른 폰트들 (기존 유지) */
+@font-face {
+  font-family: 'Champignon';
+  src: url('/fonts/Champignon.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'ChampignonAlt';
+  src: url('/fonts/champignonaltswash.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Derivia';
+  src: url('/fonts/Derivia-Regular.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@layer base {
+  * {
+    font-family: 'MaruBuri', -apple-system, BlinkMacSystemFont, system-ui,
+      Roboto, 'Helvetica Neue', 'Segoe UI', 'Apple SD Gothic Neo',
+      'Noto Sans KR', sans-serif !important;
+  }
+
+  html {
+    @apply font-sans;
+  }
+
+  body {
+    font-family: 'MaruBuri', -apple-system, BlinkMacSystemFont, system-ui,
+      Roboto, 'Helvetica Neue', 'Segoe UI', 'Apple SD Gothic Neo',
+      'Noto Sans KR', sans-serif !important;
+    font-weight: 400;
+  }
+}
+
+/* iOS Safari 전용: 입력 포커스 확대 방지 */
+@supports (-webkit-touch-callout: none) {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+    line-height: 1.25;
+    font-family: 'MaruBuri', -apple-system, BlinkMacSystemFont, system-ui,
+      sans-serif !important;
+  }
+}
+
+.font-exempt {
+  font-family: system-ui, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR',
+    'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif !important;
+}
+
+/* === Modal base animation === */
+:root {
+  --modal-duration: 200ms;
+}
+
+.modal-root {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  visibility: hidden;
+  opacity: 0;
+  transition: visibility 0s linear var(--modal-duration),
+    opacity var(--modal-duration) ease;
+}
+
+.modal-root.show {
+  visibility: visible;
+  opacity: 1;
+  transition: visibility 0s linear 0s, opacity var(--modal-duration) ease;
+}
+
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(2px);
+  transition: opacity var(--modal-duration) ease;
+}
+
+.modal-card {
+  position: relative;
+  transform: translateY(12px) scale(0.96);
+  opacity: 0;
+  transition: transform var(--modal-duration) ease,
+    opacity var(--modal-duration) ease;
+}
+
+.modal-root.show .modal-card {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
